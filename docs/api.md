@@ -18,6 +18,7 @@
 | 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) | O |
 | 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) | O |
 | 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) | O |
+| 이미지 | DELETE | `/api/images/{id}` | [미첨부 이미지 삭제](#미첨부-이미지-삭제) | O |
 | 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | O |
 | 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | O |
 | 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) | O |
@@ -479,6 +480,26 @@ Location: /login?error=access_denied
 
 ```json
 {"error": {"code": "NOT_FOUND", "message": "이미지를 찾을 수 없습니다."}}
+```
+
+### 미첨부 이미지 삭제
+
+`DELETE /api/images/{id}`
+
+본인이 올린 미첨부 이미지만 삭제한다.
+
+#### 삭제 성공: `204 No Content`
+
+#### 없거나 다른 사용자의 이미지: `404 Not Found`
+
+```json
+{"error":{"code":"NOT_FOUND","message":"이미지를 찾을 수 없습니다."}}
+```
+
+#### 이미 첨부된 이미지: `409 Conflict`
+
+```json
+{"error":{"code":"IMAGE_ATTACHED","message":"이미 등록한 고민의 이미지는 삭제할 수 없습니다."}}
 ```
 
 ## 매칭

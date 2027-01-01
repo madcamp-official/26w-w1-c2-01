@@ -44,6 +44,18 @@ async function encodeImage(input: Buffer) {
     .webp({ quality: 82 }).toBuffer()
 }
 
+async function removeDraft(id: number, uploaderId: number, storageKey: string, root: string) {
+  if (!/^[0-9a-f-]{36}\.webp$/.test(storageKey)) return false
+  return getDb().$transaction(async tx => {
+    const deleted = await tx.image.deleteMany({ where: { id, uploaderId, decisionId: null } })
+    if (!deleted.count) return false
+    await unlink(join(root, storageKey)).catch(error => {
+      if (error.code !== 'ENOENT') throw error
+    })
+    return true
+  })
+}
+
 export function imageRouter(root = uploadDir) {
   const router = Router()
   router.use(requireUser)
@@ -72,6 +84,20 @@ export function imageRouter(root = uploadDir) {
       throw error
     }
     res.status(201).json({ id: image.id, url: `/api/images/${image.id}` })
+  })
+
+  router.delete('/:id', async (req, res) => {
+    const id = Number(req.params.id)
+    if (!/^[1-9]\d*$/.test(req.params.id) || id > 0xffffffff) {
+      return fail(res, 400, 'INVALID_REQUEST', '이미지 ID를 확인해 주세요.')
+    }
+    const uploaderId = res.locals.user.id
+    const image = await getDb().image.findUnique({ where: { id, uploaderId } })
+    if (!image) return fail(res, 404, 'NOT_FOUND', '이미지를 찾을 수 없습니다.')
+    if (!await removeDraft(id, uploaderId, image.storageKey, root)) {
+      return fail(res, 409, 'IMAGE_ATTACHED', '이미 등록한 고민의 이미지는 삭제할 수 없습니다.')
+    }
+    res.status(204).end()
   })
 
   router.get('/:id', async (req, res, next) => {
