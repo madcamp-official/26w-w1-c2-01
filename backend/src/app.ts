@@ -5,6 +5,8 @@ import { digest, fail, login, logout, randomToken, readToken, refresh } from './
 import { users } from './users.js'
 import { imageRouter } from './images.js'
 import { decisions } from './decisions.js'
+import { juryDecisions, matching } from './jury.js'
+import { notifications } from './notifications.js'
 
 export function createApp(
   origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin,
@@ -63,7 +65,10 @@ export function createApp(
   app.post('/api/auth/logout', (req, res) => logout(req, res, cookies))
   app.post('/api/auth/refresh', (req, res) => refresh(req, res, cookies))
   app.use('/api/users', users)
+  app.use('/api/matching', matching)
+  app.use('/api/decisions', juryDecisions)
   app.use('/api/decisions', decisions)
+  app.use('/api/notifications', notifications)
   app.use('/api/images', imageRouter(uploadDir))
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '요청한 대상을 찾을 수 없습니다.'))
 

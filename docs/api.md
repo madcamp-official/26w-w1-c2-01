@@ -18,21 +18,21 @@
 | 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) | O |
 | 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) | O |
 | 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) | O |
-| 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | X |
-| 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | X |
-| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) | X |
-| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) | X |
-| 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) | X |
+| 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | O |
+| 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | O |
+| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) | O |
+| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) | O |
+| 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) | O |
 | 투표 | GET | `/api/decisions/{id}/status` | [참여 인원 및 투표 진행 상태 조회](#참여-인원-및-투표-진행-상태-조회) | O |
-| 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) | X |
+| 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) | O |
 | 활동 | GET | `/api/users/me/decisions` | [내가 등록한 고민 조회](#내가-등록한-고민-조회) | O |
-| 활동 | GET | `/api/users/me/votes` | [내가 참여한 투표 기록 조회](#내가-참여한-투표-기록-조회) | X |
-| 알림 | GET | `/api/notifications` | [알림 목록 조회](#알림-목록-조회) | X |
-| 알림 | GET | `/api/notifications/unread-count` | [읽지 않은 알림 개수 조회](#읽지-않은-알림-개수-조회) | X |
-| 알림 | PATCH | `/api/notifications/{id}/read` | [알림 읽음 처리](#알림-읽음-처리) | X |
-| 알림 | PATCH | `/api/notifications/read-all` | [전체 알림 읽음 처리](#전체-알림-읽음-처리) | X |
+| 활동 | GET | `/api/users/me/votes` | [내가 참여한 투표 기록 조회](#내가-참여한-투표-기록-조회) | O |
+| 알림 | GET | `/api/notifications` | [알림 목록 조회](#알림-목록-조회) | O |
+| 알림 | GET | `/api/notifications/unread-count` | [읽지 않은 알림 개수 조회](#읽지-않은-알림-개수-조회) | O |
+| 알림 | PATCH | `/api/notifications/{id}/read` | [알림 읽음 처리](#알림-읽음-처리) | O |
+| 알림 | PATCH | `/api/notifications/read-all` | [전체 알림 읽음 처리](#전체-알림-읽음-처리) | O |
 
-[Socket.IO 실시간 알림](#실시간-알림)
+[WebSocket 실시간 알림](#실시간-알림)
 
 ## 공통
 
@@ -850,6 +850,14 @@ Location: /login?error=access_denied
 
 `GET /api/users/me/votes`
 
+**쿼리**
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `status` | string | X | `WAITING`, `VOTING`, `CLOSED` 상태 필터 |
+| `cursor` | string | X | 이전 응답의 `nextCursor`. 첫 조회 시 생략 |
+| `limit` | integer | X | 요청할 기록 수, 기본 20개, 최대 100개 |
+
 **items 항목**
 
 | 필드 | 타입 | 필수 | 설명 |
@@ -978,7 +986,7 @@ Location: /login?error=access_denied
 
 ## 실시간 알림
 
-Socket.IO 연결 경로는 `/api/socket`이다. 서버는 연결 시 서비스 인증 쿠키를 검증하고 로그인한 사용자의 연결에만 이벤트를 보낸다.
+WebSocket 연결 경로는 `/api/socket`이다. 브라우저는 `new WebSocket('wss://호스트/api/socket')`으로 연결한다. 서버는 연결 시 서비스 인증 쿠키를 검증하고 로그인한 사용자의 연결에만 이벤트를 보낸다.
 
 ### 판정 이벤트
 
@@ -992,7 +1000,7 @@ Socket.IO 연결 경로는 `/api/socket`이다. 서버는 연결 시 서비스 �
 
 ### 알림 데이터
 
-REST 목록의 각 항목과 Socket.IO 이벤트는 같은 형식을 사용한다.
+REST 목록의 각 항목과 WebSocket 이벤트는 같은 JSON 형식을 사용한다.
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
