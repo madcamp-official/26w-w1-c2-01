@@ -19,14 +19,14 @@
 
 ## 기획안
 
-- **주제:**
-- **목적:**
+- **주제:** 익명 배심원단이 일상의 고민을 투표로 결정하는 웹 서비스
+- **목적:** 일상 속 선택의 부담을 줄이고 다른 사람의 결정에 참여하는 재미를 제공
 - **핵심 기능:**
-  -
-  -
-  -
-- **예상 사용자:**
-- **팀원별 역할:**
+  - 고민과 선택지를 등록하고 배심원 수, 마감 시간, 추가 제안 허용 여부 설정
+  - 익명 배심원 3명을 기본 배정하고, 작성자가 허용하면 첫 배심원이 선택지 추가
+  - 블라인드 투표로 최종 판결을 내리고 참여 기록 조회, 종료 안건 재체험 및 결과 공유
+- **예상 사용자:** 사소한 결정에 타인의 의견이 필요하거나 익명 투표를 즐기는 10~30대
+- **팀원별 역할:** 프론트엔드는 화면 설계와 투표·판결 연출을, 백엔드는 DB·API 설계와 배심원 배정·투표 집계를 담당
 
 
 ### 개발 일정
@@ -45,12 +45,10 @@
 
 ## 기능 명세서
 
-| 기능 | 설명 | 우선순위 |
-|---|---|---|
-|  |  | 필수 |
-|  |  | 필수 |
-|  |  | 선택 |
-|  |  | 선택 |
+### 필수
+
+- [ ] 로그인 (Google) / 아이디 중복 검사
+
 
 ---
 
@@ -113,10 +111,10 @@ CREATE TABLE users (
 
 ```bash
 # 환경 설정
-cp .env.example .env
+cp -n backend/.env.example backend/.env
 
 # 의존성 설치
-npm install   # 또는 pip install -r requirements.txt 등
+npm install
 
 # 실행
 npm run dev
@@ -127,9 +125,9 @@ npm run dev
 | 분류 | 사용 기술 |
 |---|---|
 | Frontend |  |
-| Backend |  |
-| Database |  |
-| Deployment |  |
+| Backend | Node.js, Express, TypeScript, Firebase Authentication |
+| Database | MySQL 9.7 LTS, Prisma ORM |
+| Deployment | Cloudflare DNS |
 | 기타 |  |
 
 ---

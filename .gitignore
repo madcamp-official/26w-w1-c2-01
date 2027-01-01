@@ -19,6 +19,7 @@ Desktop.ini
 
 # Node.js
 node_modules/
+dist/
 .next/
 .expo/
 npm-debug.log*
