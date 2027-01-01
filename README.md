@@ -82,23 +82,29 @@
 
 ## DB 스키마
 
-<!-- ERD 이미지 또는 테이블 정의 -->
+[![익명 배심원단 ERD · 테이블 8개와 관계 14개](docs/erd.svg)](docs/erd.svg)
 
-### 테이블 목록
+[ERD 확대 보기](docs/erd.svg) · [테이블별 필드 및 제약조건](docs/db-schema.md)
 
-| 테이블명 | 설명 |
-|---|---|
-|  |  |
-|  |  |
+### 사용자 테이블 예시
 
-### 주요 테이블 스키마
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `id` | INT UNSIGNED | O | PK · 자동 증가 |
+| `google_sub` | VARCHAR(255) | O | Google 계정 식별자 |
+| `username` | VARCHAR(20) | X | 영문·숫자·밑줄 3~20자 |
+| `created_at` | DATETIME(3) | O | 최초 로그인 시각 |
 
 ```sql
--- 예시
 CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  ...
-);
+	id           INT UNSIGNED   AUTO_INCREMENT PRIMARY KEY,
+	google_sub   VARCHAR(255)   CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+	username     VARCHAR(20)    CHARACTER SET ascii COLLATE ascii_general_ci NULL,
+	created_at   DATETIME(3)    NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+	UNIQUE (google_sub),
+	UNIQUE (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
 ---
@@ -123,12 +129,29 @@ cp -n backend/.env.example backend/.env
 # 의존성 설치
 npm install
 
+# backend/.env의 DATABASE_URL을 MySQL 개발 DB 주소로 설정한 뒤 실행
+npm run db:deploy -w backend
+
 # 실행
 npm run dev
 
 # 개별 실행 시 각각 별도 터미널에서 실행
 npm run dev:frontend  # http://localhost:3000
 npm run dev:backend   # http://localhost:8080
+```
+
+### Prisma
+
+[Prisma 스키마](backend/prisma/schema.prisma) · [초기 마이그레이션](backend/prisma/migrations/20270101000000_init/migration.sql)
+
+- `npm run db:validate -w backend`로 스키마를 검증한다. 백엔드 실행과 빌드 시 Prisma Client를 자동 생성한다.
+- 생성 열, CHECK, 컬럼별 COLLATE는 마이그레이션 SQL에 정의한다. 빈 DB도 `db:deploy`로 초기화한다.
+- 테스트는 이름이 `_test`로 끝나는 별도 MySQL DB에서 실행한다. 테스트 데이터는 트랜잭션 종료 시 롤백한다.
+
+```bash
+# TEST_DATABASE_URL에 테스트 DB 연결 주소를 설정한 뒤 실행
+DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:deploy -w backend
+DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:test -w backend
 ```
 
 ### 기술 스택

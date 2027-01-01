@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1614" height="1140" viewBox="0 0 1614 1140" font-family="DejaVu Sans, sans-serif"><title>Anonymous Jury · Database ERD</title><style>@media (prefers-color-scheme: dark) { text, .rel {fill:#e6edf3} path[stroke="#606060"], circle {stroke:#aab4be} path[fill="#606060"] {fill:#aab4be} }</style>
+<rect x="22" y="469" width="466" height="198" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M22 518h466 M22 554h466 M22 590h466 M22 626h466 M272 518V667 M410 518V667" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="36" y="502" font-size="25" font-weight="700" fill="#494949" text-anchor="start">users</text>
+<text x="34" y="543" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="400" y="542" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="476" y="542" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="34" y="579" font-size="19" font-weight="400" fill="#202020" text-anchor="start">google_sub</text>
+<text x="400" y="578" font-size="16" font-weight="400" fill="#494949" text-anchor="end">VARCHAR(255)</text>
+<text x="476" y="578" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<text x="34" y="615" font-size="19" font-weight="400" fill="#202020" text-anchor="start">username</text>
+<text x="400" y="614" font-size="16" font-weight="400" fill="#494949" text-anchor="end">VARCHAR(20)</text>
+<text x="476" y="614" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<text x="34" y="651" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="400" y="650" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="476" y="650" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<rect x="22" y="24" width="466" height="342" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M22 73h466 M22 109h466 M22 145h466 M22 181h466 M22 217h466 M22 253h466 M22 289h466 M22 325h466 M272 73V366 M410 73V366" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="36" y="57" font-size="25" font-weight="700" fill="#494949" text-anchor="start">sessions</text>
+<text x="34" y="98" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="400" y="97" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="476" y="97" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="34" y="134" font-size="19" font-weight="400" fill="#202020" text-anchor="start">user_id</text>
+<text x="400" y="133" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="476" y="133" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="34" y="170" font-size="19" font-weight="400" fill="#202020" text-anchor="start">access_token_hash</text>
+<text x="400" y="169" font-size="16" font-weight="400" fill="#494949" text-anchor="end">BINARY(32)</text>
+<text x="476" y="169" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<text x="34" y="206" font-size="19" font-weight="400" fill="#202020" text-anchor="start">refresh_token_hash</text>
+<text x="400" y="205" font-size="16" font-weight="400" fill="#494949" text-anchor="end">BINARY(32)</text>
+<text x="476" y="205" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<text x="34" y="242" font-size="19" font-weight="400" fill="#202020" text-anchor="start">expires_at</text>
+<text x="400" y="241" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="476" y="241" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="34" y="278" font-size="19" font-weight="400" fill="#202020" text-anchor="start">refresh_expires_at</text>
+<text x="400" y="277" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="476" y="277" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="34" y="314" font-size="19" font-weight="400" fill="#202020" text-anchor="start">revoked_at</text>
+<text x="400" y="313" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="476" y="313" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="34" y="350" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="400" y="349" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="476" y="349" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<rect x="552" y="575" width="466" height="450" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M552 624h466 M552 660h466 M552 696h466 M552 732h466 M552 768h466 M552 804h466 M552 840h466 M552 876h466 M552 912h466 M552 948h466 M552 984h466 M802 624V1025 M940 624V1025" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="566" y="608" font-size="25" font-weight="700" fill="#494949" text-anchor="start">decisions</text>
+<text x="564" y="649" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="930" y="648" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1006" y="648" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="564" y="685" font-size="19" font-weight="400" fill="#202020" text-anchor="start">author_id</text>
+<text x="930" y="684" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1006" y="684" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="564" y="721" font-size="19" font-weight="400" fill="#202020" text-anchor="start">title</text>
+<text x="930" y="720" font-size="16" font-weight="400" fill="#494949" text-anchor="end">VARCHAR(100)</text>
+<text x="1006" y="720" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="757" font-size="19" font-weight="400" fill="#202020" text-anchor="start">description</text>
+<text x="930" y="756" font-size="16" font-weight="400" fill="#494949" text-anchor="end">TEXT</text>
+<text x="1006" y="756" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="793" font-size="19" font-weight="400" fill="#202020" text-anchor="start">allow_suggestion</text>
+<text x="930" y="792" font-size="16" font-weight="400" fill="#494949" text-anchor="end">BOOLEAN</text>
+<text x="1006" y="792" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="829" font-size="19" font-weight="400" fill="#202020" text-anchor="start">jury_size</text>
+<text x="930" y="828" font-size="16" font-weight="400" fill="#494949" text-anchor="end">SMALLINT</text>
+<text x="1006" y="828" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="865" font-size="19" font-weight="400" fill="#202020" text-anchor="start">status</text>
+<text x="930" y="864" font-size="16" font-weight="400" fill="#494949" text-anchor="end">ENUM</text>
+<text x="1006" y="864" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="901" font-size="19" font-weight="400" fill="#202020" text-anchor="start">closes_at</text>
+<text x="930" y="900" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1006" y="900" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="937" font-size="19" font-weight="400" fill="#202020" text-anchor="start">closed_at</text>
+<text x="930" y="936" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1006" y="936" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="973" font-size="19" font-weight="400" fill="#202020" text-anchor="start">verdict</text>
+<text x="930" y="972" font-size="16" font-weight="400" fill="#494949" text-anchor="end">ENUM</text>
+<text x="1006" y="972" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="1009" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="930" y="1008" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1006" y="1008" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<rect x="22" y="826" width="466" height="270" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M22 875h466 M22 911h466 M22 947h466 M22 983h466 M22 1019h466 M22 1055h466 M272 875V1096 M410 875V1096" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="36" y="859" font-size="25" font-weight="700" fill="#494949" text-anchor="start">images</text>
+<text x="34" y="900" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="400" y="899" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="476" y="899" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="34" y="936" font-size="19" font-weight="400" fill="#202020" text-anchor="start">uploader_id</text>
+<text x="400" y="935" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="476" y="935" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="34" y="972" font-size="19" font-weight="400" fill="#202020" text-anchor="start">decision_id</text>
+<text x="400" y="971" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="476" y="971" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="34" y="1008" font-size="19" font-weight="400" fill="#202020" text-anchor="start">storage_key</text>
+<text x="400" y="1007" font-size="16" font-weight="400" fill="#494949" text-anchor="end">VARCHAR(512)</text>
+<text x="476" y="1007" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<text x="34" y="1044" font-size="19" font-weight="400" fill="#202020" text-anchor="start">position</text>
+<text x="400" y="1043" font-size="16" font-weight="400" fill="#494949" text-anchor="end">SMALLINT</text>
+<text x="476" y="1043" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="34" y="1080" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="400" y="1079" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="476" y="1079" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<rect x="1082" y="395" width="466" height="378" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M1082 444h466 M1082 480h466 M1082 516h466 M1082 552h466 M1082 588h466 M1082 624h466 M1082 660h466 M1082 696h466 M1082 732h466 M1332 444V773 M1470 444V773" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="1096" y="428" font-size="25" font-weight="700" fill="#494949" text-anchor="start">matchings</text>
+<text x="1094" y="469" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="1460" y="468" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="468" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="1094" y="505" font-size="19" font-weight="400" fill="#202020" text-anchor="start">decision_id</text>
+<text x="1460" y="504" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="504" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="1094" y="541" font-size="19" font-weight="400" fill="#202020" text-anchor="start">user_id</text>
+<text x="1460" y="540" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="540" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="1094" y="577" font-size="19" font-weight="400" fill="#202020" text-anchor="start">status</text>
+<text x="1460" y="576" font-size="16" font-weight="400" fill="#494949" text-anchor="end">ENUM</text>
+<text x="1536" y="576" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="613" font-size="19" font-weight="400" fill="#202020" text-anchor="start">suggestion_status</text>
+<text x="1460" y="612" font-size="16" font-weight="400" fill="#494949" text-anchor="end">ENUM</text>
+<text x="1536" y="612" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="649" font-size="19" font-weight="400" fill="#202020" text-anchor="start">expires_at</text>
+<text x="1460" y="648" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1536" y="648" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="685" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="1460" y="684" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1536" y="684" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="721" font-size="19" font-weight="400" fill="#202020" text-anchor="start">active_user_id</text>
+<text x="1460" y="720" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="720" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<text x="1094" y="757" font-size="19" font-weight="400" fill="#202020" text-anchor="start">suggestion_decision_id</text>
+<text x="1460" y="756" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="756" font-size="15" font-weight="700" fill="#494949" text-anchor="end">UK</text>
+<rect x="1082" y="846" width="466" height="270" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M1082 895h466 M1082 931h466 M1082 967h466 M1082 1003h466 M1082 1039h466 M1082 1075h466 M1332 895V1116 M1470 895V1116" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="1096" y="879" font-size="25" font-weight="700" fill="#494949" text-anchor="start">options</text>
+<text x="1094" y="920" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="1460" y="919" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="919" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="1094" y="956" font-size="19" font-weight="400" fill="#202020" text-anchor="start">decision_id</text>
+<text x="1460" y="955" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="955" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="1094" y="992" font-size="19" font-weight="400" fill="#202020" text-anchor="start">text</text>
+<text x="1460" y="991" font-size="16" font-weight="400" fill="#494949" text-anchor="end">VARCHAR(255)</text>
+<text x="1536" y="991" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="1028" font-size="19" font-weight="400" fill="#202020" text-anchor="start">position</text>
+<text x="1460" y="1027" font-size="16" font-weight="400" fill="#494949" text-anchor="end">SMALLINT</text>
+<text x="1536" y="1027" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="1064" font-size="18" font-weight="400" fill="#202020" text-anchor="start">proposed_by_matching_id</text>
+<text x="1460" y="1063" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="1063" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK/UK</text>
+<text x="1094" y="1100" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="1460" y="1099" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1536" y="1099" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<rect x="1082" y="24" width="466" height="306" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M1082 73h466 M1082 109h466 M1082 145h466 M1082 181h466 M1082 217h466 M1082 253h466 M1082 289h466 M1332 73V330 M1470 73V330" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="1096" y="57" font-size="25" font-weight="700" fill="#494949" text-anchor="start">votes</text>
+<text x="1094" y="98" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="1460" y="97" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="97" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="1094" y="134" font-size="19" font-weight="400" fill="#202020" text-anchor="start">decision_id</text>
+<text x="1460" y="133" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="133" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="1094" y="170" font-size="19" font-weight="400" fill="#202020" text-anchor="start">user_id</text>
+<text x="1460" y="169" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="169" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="1094" y="206" font-size="19" font-weight="400" fill="#202020" text-anchor="start">matching_id</text>
+<text x="1460" y="205" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="205" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK/UK</text>
+<text x="1094" y="242" font-size="19" font-weight="400" fill="#202020" text-anchor="start">option_id</text>
+<text x="1460" y="241" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1536" y="241" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="1094" y="278" font-size="19" font-weight="400" fill="#202020" text-anchor="start">reason</text>
+<text x="1460" y="277" font-size="16" font-weight="400" fill="#494949" text-anchor="end">VARCHAR(500)</text>
+<text x="1536" y="277" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="1094" y="314" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="1460" y="313" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1536" y="313" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<rect x="552" y="24" width="466" height="270" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M552 73h466 M552 109h466 M552 145h466 M552 181h466 M552 217h466 M552 253h466 M802 73V294 M940 73V294" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<text x="566" y="57" font-size="25" font-weight="700" fill="#494949" text-anchor="start">notifications</text>
+<text x="564" y="98" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
+<text x="930" y="97" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1006" y="97" font-size="15" font-weight="700" fill="#494949" text-anchor="end">PK</text>
+<text x="564" y="134" font-size="19" font-weight="400" fill="#202020" text-anchor="start">user_id</text>
+<text x="930" y="133" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1006" y="133" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="564" y="170" font-size="19" font-weight="400" fill="#202020" text-anchor="start">decision_id</text>
+<text x="930" y="169" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
+<text x="1006" y="169" font-size="15" font-weight="700" fill="#494949" text-anchor="end">FK</text>
+<text x="564" y="206" font-size="19" font-weight="400" fill="#202020" text-anchor="start">type</text>
+<text x="930" y="205" font-size="16" font-weight="400" fill="#494949" text-anchor="end">ENUM</text>
+<text x="1006" y="205" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="242" font-size="19" font-weight="400" fill="#202020" text-anchor="start">read_at</text>
+<text x="930" y="241" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1006" y="241" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="278" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
+<text x="930" y="277" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
+<text x="1006" y="277" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<path d="M235 366 L235 469" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="235" cy="366" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M235 469l7 -13l-14 0Z" fill="#606060"/>
+<path d="M235 826 L235 667" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="235" cy="826" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M235 667l-7 13l14 0Z" fill="#606060"/>
+<path d="M552 127 L504 127 L504 495 L488 495" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="552" cy="127" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M488 495l13 -7l0 14Z" fill="#606060"/>
+<path d="M552 678 L518 678 L518 630 L488 630" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="552" cy="678" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M488 630l13 -7l0 14Z" fill="#606060"/>
+<path d="M488 965 L552 965" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="488" cy="965" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M552 965l-13 7l0 -14Z" fill="#606060"/>
+<path d="M780 294 V329 M780 341 V377 M780 389 V575" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="780" cy="294" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M780 575l7 -13l-14 0Z" fill="#606060"/>
+<path d="M1082 127 H1034 V329 M1034 341 V377 M1034 389 V598 H1018" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1082" cy="127" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M1018 598l13 -7l0 14Z" fill="#606060"/>
+<path d="M1082 498 L1050 498 L1050 688 L1018 688" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1082" cy="498" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M1018 688l13 -7l0 14Z" fill="#606060"/>
+<path d="M1082 949 L1018 949" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1082" cy="949" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M1018 949l13 -7l0 14Z" fill="#606060"/>
+<path d="M1082 163 L1066 163 L1066 335 L520 335 L520 535 L488 535" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1082" cy="163" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M488 535l13 -7l0 14Z" fill="#606060"/>
+<path d="M1082 534 L1066 534 L1066 383 L536 383 L536 581 L488 581" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1082" cy="534" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M488 581l13 -7l0 14Z" fill="#606060"/>
+<path d="M1290 330 L1290 395" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1290" cy="330" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M1290 395l7 -13l-14 0Z" fill="#606060"/>
+<path d="M1290 846 L1290 773" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1290" cy="846" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M1290 773l-7 13l14 0Z" fill="#606060"/>
+<path d="M1548 235 L1570 235 L1570 910 L1548 910" fill="none" stroke="#606060" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1548" cy="235" r="5" fill="none" stroke="#606060" stroke-width="3"/><path d="M1548 910l13 -7l0 14Z" fill="#606060"/>
+<text class="rel" transform="translate(248 423)" text-anchor="start" font-size="16" fill="#404040">owner</text>
+<text class="rel" transform="translate(248 755)" text-anchor="start" font-size="16" fill="#404040">uploader</text>
+<text class="rel" transform="translate(527 205) rotate(-90)" text-anchor="middle" font-size="16" fill="#404040">recipient</text>
+<text class="rel" transform="translate(539 650) rotate(-90)" text-anchor="middle" font-size="16" fill="#404040">author</text>
+<text class="rel" transform="translate(520 949)" text-anchor="middle" font-size="16" fill="#404040">parent</text>
+<text class="rel" transform="translate(795 487)" text-anchor="start" font-size="16" fill="#404040">source</text>
+<text class="rel" transform="translate(1053 225) rotate(-90)" text-anchor="middle" font-size="16" fill="#404040">decision</text>
+<text class="rel" transform="translate(1069 625) rotate(-90)" text-anchor="middle" font-size="16" fill="#404040">decision</text>
+<text class="rel" transform="translate(1050 937)" text-anchor="middle" font-size="16" fill="#404040">parent</text>
+<text class="rel" transform="translate(650 325)" text-anchor="start" font-size="16" fill="#404040">voter</text>
+<text class="rel" transform="translate(838 373)" text-anchor="start" font-size="16" fill="#404040">juror</text>
+<text class="rel" transform="translate(1306 370)" text-anchor="start" font-size="16" fill="#404040">assignment</text>
+<text class="rel" transform="translate(1306 817)" text-anchor="start" font-size="16" fill="#404040">proposer</text>
+<text class="rel" transform="translate(1592 565) rotate(-90)" text-anchor="middle" font-size="16" fill="#404040">choice</text>
+</svg>
