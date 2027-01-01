@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from 'express'
 import { callbackPath, googleProvider } from './google.js'
 import { digest, fail, login, logout, randomToken, readToken, refresh } from './session.js'
 import { users } from './users.js'
+import { decisions } from './decisions.js'
 
 export function createApp(
   origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin,
@@ -60,6 +61,7 @@ export function createApp(
   app.post('/api/auth/logout', (req, res) => logout(req, res, cookies))
   app.post('/api/auth/refresh', (req, res) => refresh(req, res, cookies))
   app.use('/api/users', users)
+  app.use('/api/decisions', decisions)
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '요청한 대상을 찾을 수 없습니다.'))
 
   const onError: ErrorRequestHandler = (error, _req, res, next) => {

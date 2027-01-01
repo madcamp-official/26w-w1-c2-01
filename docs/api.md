@@ -267,11 +267,11 @@ Location: /login?error=access_denied
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
-| `title` | string | O | 고민 제목 |
-| `description` | string | O | 상황 설명 |
-| `options` | string[] | O | 서로 다른 선택지 2개 이상 |
+| `title` | string | O | 앞뒤 공백 제거 후 1~100자 |
+| `description` | string | O | 빈 문자열 불가, UTF-8 최대 65,535바이트 |
+| `options` | string[] | O | 서로 다른 선택지 2개 이상, 각 1~255자 |
 | `allowSuggestion` | boolean | O | 첫 배심원의 제안 허용 여부 |
-| `jurySize` | integer | X | 배심원 정원, 기본 3명 |
+| `jurySize` | integer | X | 배심원 정원 1~65,535명, 기본 3명 |
 | `closesAt` | string | O | 현재보다 미래인 마감 시각 |
 | `imageIds` | integer[] | X | 본인이 업로드한 이미지 ID 목록 |
 
@@ -306,16 +306,28 @@ Location: /login?error=access_denied
 {"error": {"code": "INVALID_OPTIONS", "message": "서로 다른 선택지를 2개 이상 입력해 주세요."}}
 ```
 
+#### 본인 소유의 미사용 이미지가 아닌 경우: `400 Bad Request`
+
+```json
+{"error": {"code": "INVALID_IMAGE", "message": "첨부할 수 없는 이미지입니다."}}
+```
+
+고민과 선택지 저장, 이미지 연결은 한 트랜잭션으로 처리한다.
+
 ### 고민 목록 조회
 
 `GET /api/decisions`
 
-목록 조회만으로 배심원이 배정되지는 않는다. 작성자와 후보별 득표 수는 공개하지 않는다.
+최신 ID부터 조회한다. 마지막 페이지의 `nextCursor`는 null이다. 목록 조회로 배심원이 배정되지는 않는다. 작성자와 후보별 득표 수는 공개하지 않는다.
 
-**추가 쿼리**
+목록·상세·진행 상태 조회에서 마감 시각이 지난 고민은 `CLOSED`로 표시한다. 조회 요청은 판정을 저장하지 않는다.
+
+**쿼리**
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
+| `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
+| `limit` | integer | X | 1~100개, 기본 20개 |
 | `status` | string | X | WAITING, VOTING, CLOSED 중 하나. 생략하면 전체 조회 |
 
 **items 항목**
@@ -351,7 +363,7 @@ Location: /login?error=access_denied
 
 `GET /api/decisions/{id}`
 
-작성자, 배정된 배심원, 제안자, 투표자만 조회할 수 있다.
+작성자, 유효한 배정을 가진 배심원, 제안자, 투표자만 조회할 수 있다. 그 외 사용자는 `403 FORBIDDEN`, 존재하지 않는 고민은 `404 NOT_FOUND`를 반환한다.
 
 **응답 필드**
 
@@ -752,10 +764,12 @@ Location: /login?error=access_denied
 
 로그인한 사용자가 작성한 고민만 반환한다.
 
-**추가 쿼리**
+**쿼리**
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
+| `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
+| `limit` | integer | X | 1~100개, 기본 20개 |
 | `status` | string | X | WAITING, VOTING, CLOSED 중 하나 |
 
 **items 항목**

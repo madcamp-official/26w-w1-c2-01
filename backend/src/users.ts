@@ -1,9 +1,11 @@
 import { Router, type Response } from 'express'
 import { getDb } from './db.js'
+import { listMyDecisions } from './decisions.js'
 import { fail, requireUser } from './session.js'
 
 export const users = Router()
 users.use(requireUser)
+users.get('/me/decisions', listMyDecisions)
 
 function validUsername(value: unknown): value is string {
   return typeof value === 'string' && /^[a-zA-Z0-9_]{3,20}$/.test(value)
