@@ -55,3 +55,6 @@ DerivedDataCache/
 
 # Godot
 .godot/
+
+/backend/src/generated/prisma/
+/backend/uploads/

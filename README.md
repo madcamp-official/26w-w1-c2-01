@@ -82,23 +82,29 @@
 
 ## DB 스키마
 
-<!-- ERD 이미지 또는 테이블 정의 -->
+[![익명 배심원단 ERD · 테이블 8개와 관계 14개](docs/erd.svg)](docs/erd.svg)
 
-### 테이블 목록
+[ERD 확대 보기](docs/erd.svg) · [테이블별 필드 및 제약조건](docs/db-schema.md)
 
-| 테이블명 | 설명 |
-|---|---|
-|  |  |
-|  |  |
+### 사용자 테이블 예시
 
-### 주요 테이블 스키마
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `id` | INT UNSIGNED | O | PK · 자동 증가 |
+| `google_sub` | VARCHAR(255) | O | Google 계정 식별자 |
+| `username` | VARCHAR(20) | X | 영문·숫자·밑줄 3~20자 |
+| `created_at` | DATETIME(3) | O | 최초 로그인 시각 |
 
 ```sql
--- 예시
 CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  ...
-);
+	id           INT UNSIGNED   AUTO_INCREMENT PRIMARY KEY,
+	google_sub   VARCHAR(255)   CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+	username     VARCHAR(20)    CHARACTER SET ascii COLLATE ascii_general_ci NULL,
+	created_at   DATETIME(3)    NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+	UNIQUE (google_sub),
+	UNIQUE (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
 ---
@@ -123,6 +129,9 @@ cp -n backend/.env.example backend/.env
 # 의존성 설치
 npm install
 
+# backend/.env의 DATABASE_URL을 MySQL 개발 DB 주소로 설정한 뒤 실행
+npm run db:deploy -w backend
+
 # 실행
 npm run dev
 
@@ -131,12 +140,49 @@ npm run dev:frontend  # http://localhost:3000
 npm run dev:backend   # http://localhost:8080
 ```
 
+### Google 로그인
+
+[Google Cloud 콘솔](https://console.cloud.google.com/auth/clients)에서 웹 애플리케이션용 OAuth 클라이언트를 만들고 `backend/.env`에 설정한다. Firebase 웹 API 키는 OAuth 클라이언트 시크릿으로 사용할 수 없다.
+
+```dotenv
+APP_ORIGIN=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+```
+
+| 환경 | APP_ORIGIN | 승인된 리디렉션 URI |
+|---|---|---|
+| 로컬 | `http://localhost:3000` | `http://localhost:3000/api/auth/google/callback` |
+| 테스트 | `https://test1206.madcamp-kaist.org` | `https://test1206.madcamp-kaist.org/api/auth/google/callback` |
+
+설정 후 백엔드를 재시작한다. 브라우저에서 같은 출처의 `/api/auth/google`로 이동하면 로그인 후 홈으로 돌아온다. `GET /api/users/me`의 `username`이 null이면 최초 아이디 등록이 필요하다.
+
+### Prisma
+
+[Prisma 스키마](backend/prisma/schema.prisma) · [초기 마이그레이션](backend/prisma/migrations/20270101000000_init/migration.sql)
+
+- `npm run db:validate -w backend`로 스키마를 검증한다. 백엔드 실행과 빌드 시 Prisma Client를 자동 생성한다.
+- 생성 열, CHECK, 컬럼별 COLLATE는 마이그레이션 SQL에 정의한다. 빈 DB도 `db:deploy`로 초기화한다.
+- 테스트는 이름이 `_test`로 끝나는 별도 MySQL DB에서 실행한다. 스키마 테스트는 롤백하고, 인증 테스트는 종료 시 생성한 계정과 세션을 삭제한다.
+
+```bash
+# TEST_DATABASE_URL에 테스트 DB 연결 주소를 설정한 뒤 실행
+DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:deploy -w backend
+DATABASE_URL="${TEST_DATABASE_URL:?}" npm test -w backend
+```
+
+### 이미지 저장
+
+`POST /api/images`로 업로드하면 서버가 WebP로 변환해 `backend/uploads/`에 저장한다. 고민 등록에는 응답의 `id`를, 이미지 표시에는 `url`을 사용한다. [이미지 API 명세](docs/api.md#이미지)
+
+업로드 폴더는 Git에서 제외된다. 서버를 이전할 때는 MySQL과 이 폴더를 함께 백업한다.
+
 ### 기술 스택
 
 | 분류 | 사용 기술 |
 |---|---|
 | Frontend | Vite |
-| Backend | Node.js 26, Express, TypeScript, Firebase Authentication |
+| Backend | Node.js 26, Express, TypeScript, Google OAuth 2.0 |
 | Database | MySQL 9.7 LTS, Prisma ORM |
 | Deployment | Cloudflare DNS |
 | 기타 |  |

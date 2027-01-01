@@ -4,32 +4,33 @@
 
 ## API 목록
 
-| 구분 | Method | Endpoint | 기능 |
-|---|---|---|---|
-| 인증 | GET | `/api/auth/google` | [구글 로그인 요청](#구글-로그인-요청) |
-| 인증 | GET | `/api/auth/google/callback` | [구글 인증 결과 처리 및 사용자 등록](#구글-인증-결과-처리-및-사용자-등록) |
-| 인증 | POST | `/api/auth/logout` | [로그아웃](#로그아웃) |
-| 인증 | POST | `/api/auth/refresh` | [서비스 토큰 갱신 (필요 시)](#서비스-토큰-갱신-필요-시) |
-| 사용자 | GET | `/api/users/me` | [현재 로그인한 사용자 정보 조회](#현재-로그인한-사용자-정보-조회) |
-| 사용자 | GET | `/api/users/duplication?username=test` | [아이디 중복 확인](#아이디-중복-확인) |
-| 사용자 | PUT | `/api/users/me/username` | [아이디 최초 등록](#아이디-최초-등록) |
-| 고민 | POST | `/api/decisions` | [고민 등록](#고민-등록) |
-| 고민 | GET | `/api/decisions` | [고민 목록 조회](#고민-목록-조회) |
-| 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) |
-| 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) |
-| 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) |
-| 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) |
-| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) |
-| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) |
-| 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) |
-| 투표 | GET | `/api/decisions/{id}/status` | [참여 인원 및 투표 진행 상태 조회](#참여-인원-및-투표-진행-상태-조회) |
-| 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) |
-| 활동 | GET | `/api/users/me/decisions` | [내가 등록한 고민 조회](#내가-등록한-고민-조회) |
-| 활동 | GET | `/api/users/me/votes` | [내가 참여한 투표 기록 조회](#내가-참여한-투표-기록-조회) |
-| 알림 | GET | `/api/notifications` | [알림 목록 조회](#알림-목록-조회) |
-| 알림 | GET | `/api/notifications/unread-count` | [읽지 않은 알림 개수 조회](#읽지-않은-알림-개수-조회) |
-| 알림 | PATCH | `/api/notifications/{id}/read` | [알림 읽음 처리](#알림-읽음-처리) |
-| 알림 | PATCH | `/api/notifications/read-all` | [전체 알림 읽음 처리](#전체-알림-읽음-처리) |
+| 구분 | Method | Endpoint | 기능 | 구현 여부(O/X) |
+|---|---|---|---|:---:|
+| 인증 | GET | `/api/auth/google` | [구글 로그인 요청](#구글-로그인-요청) | O |
+| 인증 | GET | `/api/auth/google/callback` | [구글 인증 결과 처리 및 사용자 등록](#google-인증-결과-처리-및-사용자-등록) | O |
+| 인증 | POST | `/api/auth/logout` | [로그아웃](#로그아웃) | O |
+| 인증 | POST | `/api/auth/refresh` | [서비스 토큰 갱신 (필요 시)](#서비스-토큰-갱신-필요-시) | O |
+| 사용자 | GET | `/api/users/me` | [현재 로그인한 사용자 정보 조회](#현재-로그인한-사용자-정보-조회) | O |
+| 사용자 | GET | `/api/users/duplication?username=test` | [아이디 중복 확인](#아이디-중복-확인) | O |
+| 사용자 | PUT | `/api/users/me/username` | [아이디 최초 등록](#아이디-최초-등록) | O |
+| 고민 | POST | `/api/decisions` | [고민 등록](#고민-등록) | O |
+| 고민 | GET | `/api/decisions` | [고민 목록 조회](#고민-목록-조회) | O |
+| 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) | O |
+| 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) | O |
+| 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) | O |
+| 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | X |
+| 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | X |
+| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) | X |
+| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) | X |
+| 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) | X |
+| 투표 | GET | `/api/decisions/{id}/status` | [참여 인원 및 투표 진행 상태 조회](#참여-인원-및-투표-진행-상태-조회) | O |
+| 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) | X |
+| 활동 | GET | `/api/users/me/decisions` | [내가 등록한 고민 조회](#내가-등록한-고민-조회) | O |
+| 활동 | GET | `/api/users/me/votes` | [내가 참여한 투표 기록 조회](#내가-참여한-투표-기록-조회) | X |
+| 알림 | GET | `/api/notifications` | [알림 목록 조회](#알림-목록-조회) | X |
+| 알림 | GET | `/api/notifications/unread-count` | [읽지 않은 알림 개수 조회](#읽지-않은-알림-개수-조회) | X |
+| 알림 | PATCH | `/api/notifications/{id}/read` | [알림 읽음 처리](#알림-읽음-처리) | X |
+| 알림 | PATCH | `/api/notifications/read-all` | [전체 알림 읽음 처리](#전체-알림-읽음-처리) | X |
 
 [Socket.IO 실시간 알림](#실시간-알림)
 
@@ -84,7 +85,7 @@
 
 `GET /api/auth/google`
 
-로그인 버튼을 누르면 브라우저에서 이 경로로 이동한다. 서버는 로그인 요청별로 state를 생성해 저장한다.
+브라우저에서 이 경로로 이동한다. 서버는 state와 PKCE 검증값을 10분간 HttpOnly 쿠키에 보관한다.
 
 #### 구글 인증 화면으로 이동: `302 Found`
 
@@ -92,11 +93,17 @@
 Location: https://accounts.google.com/o/oauth2/v2/auth?...
 ```
 
+#### Google OAuth 환경 변수가 없는 경우: `503 Service Unavailable`
+
+```json
+{"error": {"code": "OAUTH_NOT_CONFIGURED", "message": "Google 로그인 설정이 필요합니다."}}
+```
+
 ### Google 인증 결과 처리 및 사용자 등록
 
 `GET /api/auth/google/callback`
 
-구글이 호출하는 리다이렉트 경로다. 서버는 state와 인증 결과를 검증하고 구글 계정 식별자(sub)로 사용자를 조회한다. 최초 로그인 시 사용자 레코드를 생성한다.
+Google 인증 후 브라우저가 돌아오는 경로다. 서버는 state와 인증 결과를 검증하고 구글 계정 식별자(sub)로 사용자를 조회한다. 최초 로그인 시 사용자 레코드를 생성한다.
 
 **콜백 쿼리**
 
@@ -108,11 +115,12 @@ Location: https://accounts.google.com/o/oauth2/v2/auth?...
 
 #### 가입 또는 로그인 성공: `302 Found`
 
-서비스 토큰을 HttpOnly 쿠키로 설정하고 홈으로 이동한다. 운영 환경에서는 Secure와 SameSite=Lax를 적용한다.
+인증 쿠키(15분)와 갱신 쿠키(14일)를 설정하고 홈으로 이동한다. 두 쿠키에 HttpOnly와 SameSite=Lax를 적용하며 HTTPS 환경에서는 Secure도 적용한다.
 
 ```http
 Location: /
 Set-Cookie: accessToken=<token>; Path=/api; HttpOnly; Secure; SameSite=Lax
+Set-Cookie: refreshToken=<token>; Path=/api/auth; HttpOnly; Secure; SameSite=Lax
 ```
 
 #### 사용자가 로그인을 취소한 경우: `302 Found`
@@ -139,7 +147,7 @@ Location: /login?error=access_denied
 
 `POST /api/auth/refresh`
 
-갱신 기능을 사용하는 경우에만 호출한다. 로그인 시 받은 갱신 쿠키로 서비스 토큰을 재발급한다.
+갱신 쿠키를 확인하고 인증·갱신 쿠키를 모두 교체한다. 이전 토큰은 즉시 만료된다.
 
 #### 인증 쿠키 재발급 성공: `204 No Content`
 
@@ -260,11 +268,11 @@ Location: /login?error=access_denied
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
-| `title` | string | O | 고민 제목 |
-| `description` | string | O | 상황 설명 |
-| `options` | string[] | O | 서로 다른 선택지 2개 이상 |
+| `title` | string | O | 앞뒤 공백 제거 후 1~100자 |
+| `description` | string | O | 빈 문자열 불가, UTF-8 최대 65,535바이트 |
+| `options` | string[] | O | 서로 다른 선택지 2개 이상, 각 1~255자 |
 | `allowSuggestion` | boolean | O | 첫 배심원의 제안 허용 여부 |
-| `jurySize` | integer | X | 배심원 정원, 기본 3명 |
+| `jurySize` | integer | X | 배심원 정원 1~65,535명, 기본 3명 |
 | `closesAt` | string | O | 현재보다 미래인 마감 시각 |
 | `imageIds` | integer[] | X | 본인이 업로드한 이미지 ID 목록 |
 
@@ -299,16 +307,28 @@ Location: /login?error=access_denied
 {"error": {"code": "INVALID_OPTIONS", "message": "서로 다른 선택지를 2개 이상 입력해 주세요."}}
 ```
 
+#### 본인 소유의 미사용 이미지가 아닌 경우: `400 Bad Request`
+
+```json
+{"error": {"code": "INVALID_IMAGE", "message": "첨부할 수 없는 이미지입니다."}}
+```
+
+고민과 선택지 저장, 이미지 연결은 한 트랜잭션으로 처리한다.
+
 ### 고민 목록 조회
 
 `GET /api/decisions`
 
-목록 조회만으로 배심원이 배정되지는 않는다. 작성자와 후보별 득표 수는 공개하지 않는다.
+최신 ID부터 조회한다. 마지막 페이지의 `nextCursor`는 null이다. 목록 조회로 배심원이 배정되지는 않는다. 작성자와 후보별 득표 수는 공개하지 않는다.
 
-**추가 쿼리**
+목록·상세·진행 상태 조회에서 마감 시각이 지난 고민은 `CLOSED`로 표시한다. 조회 요청은 판정을 저장하지 않는다.
+
+**쿼리**
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
+| `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
+| `limit` | integer | X | 1~100개, 기본 20개 |
 | `status` | string | X | WAITING, VOTING, CLOSED 중 하나. 생략하면 전체 조회 |
 
 **items 항목**
@@ -344,7 +364,7 @@ Location: /login?error=access_denied
 
 `GET /api/decisions/{id}`
 
-작성자, 배정된 배심원, 제안자, 투표자만 조회할 수 있다.
+작성자, 유효한 배정을 가진 배심원, 제안자, 투표자만 조회할 수 있다. 그 외 사용자는 `403 FORBIDDEN`, 존재하지 않는 고민은 `404 NOT_FOUND`를 반환한다.
 
 **응답 필드**
 
@@ -375,7 +395,7 @@ Location: /login?error=access_denied
   "jurySize": 3,
   "closesAt": "2027-02-01T12:00:00Z",
   "description": "실내에서 두 시간 정도 보내고 싶어요.",
-  "imageUrls": ["/uploads/img1.jpg"],
+  "imageUrls": ["/api/images/1"],
   "allowSuggestion": true,
   "options": [
     {"id": 1, "text": "전시 관람"},
@@ -396,7 +416,7 @@ Location: /login?error=access_denied
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
-| `file` | binary | O | 업로드할 이미지 1개 |
+| `file` | binary | O | JPEG·PNG·WebP 한 장, 최대 5 MiB 및 2,500만 픽셀 |
 
 **응답 필드**
 
@@ -408,13 +428,57 @@ Location: /login?error=access_denied
 #### 이미지 업로드 성공: `201 Created`
 
 ```json
-{"id": 1, "url": "/uploads/img1.jpg"}
+{"id": 1, "url": "/api/images/1"}
 ```
 
-#### 지원하지 않는 형식: `415 Unsupported Media Type`
+#### file 누락 또는 여러 파일 전송: `400 Bad Request`
+
+```json
+{"error": {"code": "INVALID_REQUEST", "message": "file 필드에 이미지 한 장을 첨부해 주세요."}}
+```
+
+#### 용량 초과: `413 Payload Too Large`
+
+```json
+{"error": {"code": "IMAGE_TOO_LARGE", "message": "이미지는 5 MiB 이하만 업로드할 수 있습니다."}}
+```
+
+#### 지원하지 않는 형식, 손상된 이미지 또는 픽셀 제한 초과: `415 Unsupported Media Type`
 
 ```json
 {"error": {"code": "UNSUPPORTED_IMAGE", "message": "지원하지 않는 이미지 형식입니다."}}
+```
+
+### 이미지 조회
+
+`GET /api/images/{id}`
+
+첨부 전에는 업로더만, 첨부 후에는 고민 상세 조회 권한이 있는 사용자만 열 수 있다.
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `id` | integer | O | 업로드 응답의 이미지 ID |
+
+#### 조회 성공: `200 OK`
+
+`Content-Type: image/webp` 형식의 이미지 파일을 반환한다. 긴 변은 최대 1,600px이다.
+
+#### 잘못된 이미지 ID: `400 Bad Request`
+
+```json
+{"error": {"code": "INVALID_REQUEST", "message": "이미지 ID를 확인해 주세요."}}
+```
+
+#### 조회 권한 없음: `403 Forbidden`
+
+```json
+{"error": {"code": "FORBIDDEN", "message": "접근 권한이 없습니다."}}
+```
+
+#### 이미지 또는 파일 없음: `404 Not Found`
+
+```json
+{"error": {"code": "NOT_FOUND", "message": "이미지를 찾을 수 없습니다."}}
 ```
 
 ## 매칭
@@ -745,10 +809,12 @@ Location: /login?error=access_denied
 
 로그인한 사용자가 작성한 고민만 반환한다.
 
-**추가 쿼리**
+**쿼리**
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
+| `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
+| `limit` | integer | X | 1~100개, 기본 20개 |
 | `status` | string | X | WAITING, VOTING, CLOSED 중 하나 |
 
 **items 항목**
