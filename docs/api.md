@@ -17,6 +17,7 @@
 | 고민 | GET | `/api/decisions` | [고민 목록 조회](#고민-목록-조회) |
 | 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) |
 | 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) |
+| 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) |
 | 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) |
 | 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) |
 | 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) |
@@ -394,7 +395,7 @@ Location: /login?error=access_denied
   "jurySize": 3,
   "closesAt": "2027-02-01T12:00:00Z",
   "description": "실내에서 두 시간 정도 보내고 싶어요.",
-  "imageUrls": ["/uploads/img1.jpg"],
+  "imageUrls": ["/api/images/1"],
   "allowSuggestion": true,
   "options": [
     {"id": 1, "text": "전시 관람"},
@@ -415,7 +416,7 @@ Location: /login?error=access_denied
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
-| `file` | binary | O | 업로드할 이미지 1개 |
+| `file` | binary | O | JPEG·PNG·WebP 한 장, 최대 5 MiB 및 2,500만 픽셀 |
 
 **응답 필드**
 
@@ -427,13 +428,57 @@ Location: /login?error=access_denied
 #### 이미지 업로드 성공: `201 Created`
 
 ```json
-{"id": 1, "url": "/uploads/img1.jpg"}
+{"id": 1, "url": "/api/images/1"}
 ```
 
-#### 지원하지 않는 형식: `415 Unsupported Media Type`
+#### file 누락 또는 여러 파일 전송: `400 Bad Request`
+
+```json
+{"error": {"code": "INVALID_REQUEST", "message": "file 필드에 이미지 한 장을 첨부해 주세요."}}
+```
+
+#### 용량 초과: `413 Payload Too Large`
+
+```json
+{"error": {"code": "IMAGE_TOO_LARGE", "message": "이미지는 5 MiB 이하만 업로드할 수 있습니다."}}
+```
+
+#### 지원하지 않는 형식, 손상된 이미지 또는 픽셀 제한 초과: `415 Unsupported Media Type`
 
 ```json
 {"error": {"code": "UNSUPPORTED_IMAGE", "message": "지원하지 않는 이미지 형식입니다."}}
+```
+
+### 이미지 조회
+
+`GET /api/images/{id}`
+
+첨부 전에는 업로더만, 첨부 후에는 고민 상세 조회 권한이 있는 사용자만 열 수 있다.
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `id` | integer | O | 업로드 응답의 이미지 ID |
+
+#### 조회 성공: `200 OK`
+
+`Content-Type: image/webp` 형식의 이미지 파일을 반환한다. 긴 변은 최대 1,600px이다.
+
+#### 잘못된 이미지 ID: `400 Bad Request`
+
+```json
+{"error": {"code": "INVALID_REQUEST", "message": "이미지 ID를 확인해 주세요."}}
+```
+
+#### 조회 권한 없음: `403 Forbidden`
+
+```json
+{"error": {"code": "FORBIDDEN", "message": "접근 권한이 없습니다."}}
+```
+
+#### 이미지 또는 파일 없음: `404 Not Found`
+
+```json
+{"error": {"code": "NOT_FOUND", "message": "이미지를 찾을 수 없습니다."}}
 ```
 
 ## 매칭

@@ -3,11 +3,13 @@ import express, { type ErrorRequestHandler } from 'express'
 import { callbackPath, googleProvider } from './google.js'
 import { digest, fail, login, logout, randomToken, readToken, refresh } from './session.js'
 import { users } from './users.js'
+import { imageRouter } from './images.js'
 import { decisions } from './decisions.js'
 
 export function createApp(
   origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin,
   google = googleProvider(origin, process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET),
+  uploadDir?: string,
 ) {
   const app = express()
   const cookies = { httpOnly: true, sameSite: 'lax' as const, secure: origin.startsWith('https:') }
@@ -62,6 +64,7 @@ export function createApp(
   app.post('/api/auth/refresh', (req, res) => refresh(req, res, cookies))
   app.use('/api/users', users)
   app.use('/api/decisions', decisions)
+  app.use('/api/images', imageRouter(uploadDir))
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '요청한 대상을 찾을 수 없습니다.'))
 
   const onError: ErrorRequestHandler = (error, _req, res, next) => {

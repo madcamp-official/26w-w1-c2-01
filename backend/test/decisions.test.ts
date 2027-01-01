@@ -92,7 +92,7 @@ test('decision API with MySQL', async t => {
     const { body } = await api.get(firstUrl).set('Cookie', author.cookie).expect(200)
     assert.equal(body.jurySize, 3)
     assert.equal(body.closesAt, data.closesAt)
-    assert.deepEqual(body.imageUrls, [two.storageKey, one.storageKey])
+    assert.deepEqual(body.imageUrls, [`/api/images/${two.id}`, `/api/images/${one.id}`])
     assert.deepEqual(body.options.map((x: { text: string }) => x.text), ['독서', '영화'])
     assert.equal(body.myOptionId, null)
     assert.equal(body.voteCount, 0)

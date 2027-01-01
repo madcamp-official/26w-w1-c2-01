@@ -171,6 +171,12 @@ DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:deploy -w backend
 DATABASE_URL="${TEST_DATABASE_URL:?}" npm test -w backend
 ```
 
+### 이미지 저장
+
+`POST /api/images`로 업로드하면 서버가 WebP로 변환해 `backend/uploads/`에 저장한다. 고민 등록에는 응답의 `id`를, 이미지 표시에는 `url`을 사용한다. [이미지 API 명세](docs/api.md#이미지)
+
+업로드 폴더는 Git에서 제외된다. 서버를 이전할 때는 MySQL과 이 폴더를 함께 백업한다.
+
 ### 기술 스택
 
 | 분류 | 사용 기술 |

@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express'
 import { z } from 'zod'
+import { canReadDecision, decisionAccess } from './decision-access.js'
 import { getDb } from './db.js'
 import { DecisionStatus, Prisma } from './generated/prisma/client.js'
 import { fail, requireUser } from './session.js'
@@ -146,31 +147,17 @@ decisions.get('/:id', async (req, res) => {
   const row = await getDb().decision.findUnique({
     where: { id: parsed.data },
     select: {
-      ...summary, authorId: true, description: true, allowSuggestion: true,
-      images: { orderBy: { position: 'asc' }, select: { storageKey: true } },
+      ...summary, ...decisionAccess(userId, now), description: true, allowSuggestion: true,
+      images: { orderBy: { position: 'asc' }, select: { id: true } },
       options: { orderBy: { position: 'asc' }, select: { id: true, text: true } },
-      matchings: {
-        where: {
-          userId,
-          OR: [
-            { status: 'ACTIVE', expiresAt: { gt: now } },
-            { suggestionStatus: 'PROPOSED' },
-            { vote: { isNot: null } },
-          ],
-        },
-        select: { status: true, suggestionStatus: true, vote: { select: { optionId: true } } },
-      },
     },
   })
   if (!row) return fail(res, 404, 'NOT_FOUND', '고민을 찾을 수 없습니다.')
   const info = toSummary(row, now)
-  const allowed = row.authorId === userId || row.matchings.some(m =>
-    m.vote || m.suggestionStatus === 'PROPOSED' || (info.status !== 'CLOSED' && m.status === 'ACTIVE'),
-  )
-  if (!allowed) return fail(res, 403, 'FORBIDDEN', '접근 권한이 없습니다.')
+  if (!canReadDecision(row, userId, now)) return fail(res, 403, 'FORBIDDEN', '접근 권한이 없습니다.')
   res.json({
     ...info, description: row.description, allowSuggestion: row.allowSuggestion,
-    options: row.options, imageUrls: row.images.map(image => image.storageKey),
+    options: row.options, imageUrls: row.images.map(image => `/api/images/${image.id}`),
     myOptionId: row.matchings.find(m => m.vote)?.vote?.optionId ?? null,
   })
 })
