@@ -4,33 +4,33 @@
 
 ## API 목록
 
-| 구분 | Method | Endpoint | 기능 |
-|---|---|---|---|
-| 인증 | GET | `/api/auth/google` | [구글 로그인 요청](#구글-로그인-요청) |
-| 인증 | GET | `/api/auth/google/callback` | [구글 인증 결과 처리 및 사용자 등록](#google-인증-결과-처리-및-사용자-등록) |
-| 인증 | POST | `/api/auth/logout` | [로그아웃](#로그아웃) |
-| 인증 | POST | `/api/auth/refresh` | [서비스 토큰 갱신 (필요 시)](#서비스-토큰-갱신-필요-시) |
-| 사용자 | GET | `/api/users/me` | [현재 로그인한 사용자 정보 조회](#현재-로그인한-사용자-정보-조회) |
-| 사용자 | GET | `/api/users/duplication?username=test` | [아이디 중복 확인](#아이디-중복-확인) |
-| 사용자 | PUT | `/api/users/me/username` | [아이디 최초 등록](#아이디-최초-등록) |
-| 고민 | POST | `/api/decisions` | [고민 등록](#고민-등록) |
-| 고민 | GET | `/api/decisions` | [고민 목록 조회](#고민-목록-조회) |
-| 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) |
-| 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) |
-| 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) |
-| 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) |
-| 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) |
-| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) |
-| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) |
-| 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) |
-| 투표 | GET | `/api/decisions/{id}/status` | [참여 인원 및 투표 진행 상태 조회](#참여-인원-및-투표-진행-상태-조회) |
-| 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) |
-| 활동 | GET | `/api/users/me/decisions` | [내가 등록한 고민 조회](#내가-등록한-고민-조회) |
-| 활동 | GET | `/api/users/me/votes` | [내가 참여한 투표 기록 조회](#내가-참여한-투표-기록-조회) |
-| 알림 | GET | `/api/notifications` | [알림 목록 조회](#알림-목록-조회) |
-| 알림 | GET | `/api/notifications/unread-count` | [읽지 않은 알림 개수 조회](#읽지-않은-알림-개수-조회) |
-| 알림 | PATCH | `/api/notifications/{id}/read` | [알림 읽음 처리](#알림-읽음-처리) |
-| 알림 | PATCH | `/api/notifications/read-all` | [전체 알림 읽음 처리](#전체-알림-읽음-처리) |
+| 구분 | Method | Endpoint | 기능 | 구현 여부(O/X) |
+|---|---|---|---|:---:|
+| 인증 | GET | `/api/auth/google` | [구글 로그인 요청](#구글-로그인-요청) | O |
+| 인증 | GET | `/api/auth/google/callback` | [구글 인증 결과 처리 및 사용자 등록](#google-인증-결과-처리-및-사용자-등록) | O |
+| 인증 | POST | `/api/auth/logout` | [로그아웃](#로그아웃) | O |
+| 인증 | POST | `/api/auth/refresh` | [서비스 토큰 갱신 (필요 시)](#서비스-토큰-갱신-필요-시) | O |
+| 사용자 | GET | `/api/users/me` | [현재 로그인한 사용자 정보 조회](#현재-로그인한-사용자-정보-조회) | O |
+| 사용자 | GET | `/api/users/duplication?username=test` | [아이디 중복 확인](#아이디-중복-확인) | O |
+| 사용자 | PUT | `/api/users/me/username` | [아이디 최초 등록](#아이디-최초-등록) | O |
+| 고민 | POST | `/api/decisions` | [고민 등록](#고민-등록) | O |
+| 고민 | GET | `/api/decisions` | [고민 목록 조회](#고민-목록-조회) | O |
+| 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) | O |
+| 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) | O |
+| 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) | O |
+| 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | X |
+| 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | X |
+| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) | X |
+| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) | X |
+| 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) | X |
+| 투표 | GET | `/api/decisions/{id}/status` | [참여 인원 및 투표 진행 상태 조회](#참여-인원-및-투표-진행-상태-조회) | O |
+| 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) | X |
+| 활동 | GET | `/api/users/me/decisions` | [내가 등록한 고민 조회](#내가-등록한-고민-조회) | O |
+| 활동 | GET | `/api/users/me/votes` | [내가 참여한 투표 기록 조회](#내가-참여한-투표-기록-조회) | X |
+| 알림 | GET | `/api/notifications` | [알림 목록 조회](#알림-목록-조회) | X |
+| 알림 | GET | `/api/notifications/unread-count` | [읽지 않은 알림 개수 조회](#읽지-않은-알림-개수-조회) | X |
+| 알림 | PATCH | `/api/notifications/{id}/read` | [알림 읽음 처리](#알림-읽음-처리) | X |
+| 알림 | PATCH | `/api/notifications/read-all` | [전체 알림 읽음 처리](#전체-알림-읽음-처리) | X |
 
 [Socket.IO 실시간 알림](#실시간-알림)
 
