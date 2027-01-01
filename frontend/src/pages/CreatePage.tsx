@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -31,7 +31,7 @@ export default function CreatePage() {
   const [deadlineHours, setDeadlineHours] = useState(24)
 
   const [error, setError] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [submittedId, setSubmittedId] = useState('')
 
   const nextOptionId = useRef(3)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -166,11 +166,11 @@ export default function CreatePage() {
 
     console.log('등록된 고민:', decision)
 
-    setSubmitted(true)
+    setSubmittedId(decision.id)
   }
 
   // 등록 완료 화면
-  if (submitted) {
+  if (submittedId) {
     return (
       <div className="mx-auto max-w-lg py-10">
         <Card className="text-center">
@@ -188,6 +188,7 @@ export default function CreatePage() {
             현재는 API 연동 전 테스트 상태입니다.
           </p>
 
+          <Link className="mt-5 inline-block underline" to={`/result/${submittedId}`}>투표 진행 확인하기</Link>
           <Link
             to="/"
             className="
