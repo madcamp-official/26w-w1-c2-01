@@ -1,3 +1,4 @@
+import { badgesFor } from './badges.js'
 import { Router, type Response } from 'express'
 import { z } from 'zod'
 import { getDb } from './db.js'
@@ -120,28 +121,7 @@ async function listMyVotes(req: import('express').Request, res: Response) {
     const decisionVotes = votesByDecision.get(Number(row.decisionId)) ?? []
     const optionId = Number(row.optionId)
     const suggestedOptionId = row.suggestedOptionId === null ? null : Number(row.suggestedOptionId)
-    const totals = new Map<number, number>()
-    for (const vote of decisionVotes) totals.set(vote.optionId, (totals.get(vote.optionId) ?? 0) + 1)
-    const highest = Math.max(0, ...totals.values())
-    const winners = [...totals].filter(([, count]) => count === highest).map(([optionId]) => optionId)
-    const badges: string[] = []
-    if (closed && highest > 0) {
-      if (suggestedOptionId !== null && winners.length === 1 && winners[0] === suggestedOptionId) {
-        badges.push('WILDCARD_WIN')
-      }
-      if (!winners.includes(optionId)) badges.push('MINORITY')
-      if (decisionVotes.length === Number(row.jurySize) && winners.length === 1) badges.push('UNANIMOUS')
-      const userVote = decisionVotes.find(vote => vote.id === Number(row.voteId))
-      if (userVote && decisionVotes.at(-1)?.id === userVote.id) {
-        const previousTotals = new Map<number, number>()
-        for (const vote of decisionVotes.slice(0, -1)) {
-          previousTotals.set(vote.optionId, (previousTotals.get(vote.optionId) ?? 0) + 1)
-        }
-        const previousHighest = Math.max(0, ...previousTotals.values())
-        const previousWinners = [...previousTotals.values()].filter(count => count === previousHighest).length
-        if (previousWinners > 1 && winners.length === 1) badges.push('CASTING_VOTE')
-      }
-    }
+    const badges = badgesFor(decisionVotes, Number(row.jurySize), { id: Number(row.voteId), optionId }, suggestedOptionId)
     return {
       decisionId: Number(row.decisionId),
       title: row.title,

@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express'
 import { z } from 'zod'
-import { decisionAccess } from './decision-access.js'
+import { badgesFor } from './badges.js'
 import { getDb } from './db.js'
 import { Prisma } from './generated/prisma/client.js'
 import { fail, requireUser } from './session.js'
@@ -88,14 +88,13 @@ matching.post('/', async (_req, res) => {
 
   const candidateRows = await db.$queryRaw<Array<{ id: number }>>(Prisma.sql`
     SELECT d.id FROM decisions d
-    LEFT JOIN matchings m ON m.decision_id = d.id AND m.status = 'ACTIVE' AND m.expires_at > ${now}
+    LEFT JOIN matchings m ON m.decision_id = d.id
+      AND (m.status = 'VOTED' OR (m.status = 'ACTIVE' AND m.expires_at > ${now}))
     WHERE d.status IN ('WAITING', 'VOTING') AND d.closes_at > ${now} AND d.author_id <> ${userId}
       AND NOT EXISTS (SELECT 1 FROM matchings old WHERE old.decision_id = d.id AND old.user_id = ${userId})
-      AND (d.status = 'WAITING' OR (SELECT COUNT(*) FROM matchings occupied
-        WHERE occupied.decision_id = d.id AND occupied.status IN ('ACTIVE', 'VOTED')
-          AND (occupied.status = 'VOTED' OR occupied.expires_at > ${now})) < d.jury_size)
     GROUP BY d.id, d.status, d.jury_size, d.closes_at
-    ORDER BY (d.jury_size - COUNT(m.id)) ASC, d.closes_at ASC, d.id ASC
+    HAVING COUNT(m.id) < IF(d.status = 'WAITING', 1, d.jury_size)
+    ORDER BY COUNT(m.id) / d.jury_size ASC, d.closes_at ASC, d.id ASC
     LIMIT 20
   `)
   for (const candidate of candidateRows) {
@@ -104,6 +103,7 @@ matching.post('/', async (_req, res) => {
     try {
       assigned = await db.$transaction(async tx => {
       await tx.$queryRaw(Prisma.sql`SELECT id FROM decisions WHERE id = ${decisionId} FOR UPDATE`)
+      const now = new Date()
       const decision = await tx.decision.findUnique({ where: { id: decisionId }, select: { id: true, authorId: true, status: true, allowSuggestion: true, jurySize: true, closesAt: true } })
       if (!decision || decision.authorId === userId || decision.closesAt <= now || (decision.status !== 'WAITING' && decision.status !== 'VOTING')) return null
       let first = decision.status === 'WAITING' && decision.allowSuggestion
@@ -156,11 +156,11 @@ matching.post('/:id/skip', async (req, res) => {
   const parsed = id.safeParse(req.params.id)
   if (!parsed.success) return fail(res, 400, 'INVALID_REQUEST', '배정 ID를 확인해 주세요.')
   const userId: number = res.locals.user.id
-  const now = new Date()
+  const row = await getDb().matching.findFirst({ where: { id: parsed.data, userId }, select: { id: true, decisionId: true, status: true, expiresAt: true, suggestionStatus: true } })
+  if (!row) return fail(res, 404, 'NOT_FOUND', '배정 정보를 찾을 수 없습니다.')
   const result = await getDb().$transaction(async tx => {
-    const row = await tx.matching.findFirst({ where: { id: parsed.data, userId }, select: { id: true, decisionId: true, status: true, expiresAt: true, suggestionStatus: true } })
-    if (!row) return 'NOT_FOUND' as const
     await tx.$queryRaw(Prisma.sql`SELECT id FROM decisions WHERE id = ${row.decisionId} FOR UPDATE`)
+    const now = new Date()
     const current = await tx.matching.findUnique({ where: { id: row.id }, select: { status: true, expiresAt: true, suggestionStatus: true } })
     const decision = await tx.decision.findUnique({ where: { id: row.decisionId }, select: { status: true, closesAt: true } })
     if (!decision || decision.status === 'CLOSED' || decision.closesAt <= now) return 'CLOSED' as const
@@ -169,7 +169,6 @@ matching.post('/:id/skip', async (req, res) => {
     if (decision.status === 'WAITING') await tx.decision.update({ where: { id: row.decisionId }, data: { status: 'VOTING' } })
     return 'OK' as const
   })
-  if (result === 'NOT_FOUND') return fail(res, 404, 'NOT_FOUND', '배정 정보를 찾을 수 없습니다.')
   if (result === 'CLOSED') return fail(res, 410, 'DECISION_CLOSED', '이미 종료된 고민입니다.')
   if (result === 'EXPIRED') return fail(res, 410, 'MATCHING_EXPIRED', '배정이 만료되었습니다.')
   res.status(204).end()
@@ -186,10 +185,10 @@ async function submitSuggestion(req: Request, res: Response, pass: boolean) {
   const parsed = pass ? null : suggestionInput.safeParse(req.body)
   if (parsed && !parsed.success) return fail(res, 400, 'INVALID_REQUEST', '선택지 내용을 확인해 주세요.')
   const userId: number = res.locals.user.id
-  const now = new Date()
   try {
     const result = await getDb().$transaction(async tx => {
       await tx.$queryRaw(Prisma.sql`SELECT id FROM decisions WHERE id = ${parsedId.data} FOR UPDATE`)
+      const now = new Date()
       const decision = await tx.decision.findUnique({ where: { id: parsedId.data }, select: { id: true, status: true, closesAt: true, allowSuggestion: true } })
       if (!decision) return { error: 'NOT_FOUND' as const }
       if (decision.status === 'CLOSED' || decision.closesAt <= now) return { error: 'CLOSED' as const }
@@ -228,15 +227,16 @@ juryDecisions.post('/:id/votes', async (req, res) => {
   const body = voteInput.safeParse(req.body)
   if (!parsedId.success || !body.success) return fail(res, 400, 'INVALID_REQUEST', '투표 내용을 확인해 주세요.')
   const userId: number = res.locals.user.id
-  const now = new Date()
   const result = await getDb().$transaction(async tx => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM decisions WHERE id = ${parsedId.data} FOR UPDATE`)
+    const now = new Date()
     const decision = await tx.decision.findUnique({ where: { id: parsedId.data }, select: { status: true, closesAt: true, jurySize: true } })
     if (!decision) return { error: 'NOT_FOUND' as const }
     if (decision.status === 'CLOSED' || decision.closesAt <= now) return { error: 'CLOSED' as const }
     if (decision.status !== 'VOTING') return { error: 'PENDING' as const }
     const active = await tx.matching.findFirst({ where: { decisionId: parsedId.data, userId }, select: { id: true, status: true, expiresAt: true } })
     if (!active) return { error: 'NO_MATCHING' as const }
+    if (active.status === 'VOTED') return { error: 'ALREADY_VOTED' as const }
     if (active.status !== 'ACTIVE' || active.expiresAt <= now) return { error: 'EXPIRED' as const }
     const option = await tx.option.findFirst({ where: { id: body.data.optionId, decisionId: parsedId.data }, select: { id: true } })
     if (!option) return { error: 'INVALID_OPTION' as const }
@@ -269,7 +269,7 @@ juryDecisions.get('/:id/result', async (req, res) => {
   const userId: number = res.locals.user.id
   const now = new Date()
   const row = await getDb().decision.findUnique({ where: { id: parsedId.data }, select: {
-    ...decisionAccess(userId, now), jurySize: true, verdict: true,
+    authorId: true, status: true, closesAt: true, jurySize: true, verdict: true,
     options: { orderBy: { position: 'asc' }, select: { id: true } },
     matchings: { where: { OR: [{ vote: { isNot: null } }, { suggestionStatus: 'PROPOSED' }] }, orderBy: { id: 'asc' },
       select: { userId: true, status: true, suggestionStatus: true, suggestion: { select: { id: true } }, vote: { select: { id: true, optionId: true, reason: true } } } },
@@ -284,20 +284,8 @@ juryDecisions.get('/:id/result', async (req, res) => {
   const winnerOptionIds = tally.filter(item => item.votes === highest && highest > 0).map(item => item.optionId)
   const verdict = row.verdict ?? (highest === 0 ? 'NO_VOTES' : votes.length === 1 ? 'SINGLE' : winnerOptionIds.length > 1 ? 'JOINT' : votes.length < row.jurySize ? 'CONSENSUS' : 'WINNER')
   const myVote = votes.find(vote => vote.userId === userId)
-  const badges: string[] = []
-  if (myVote) {
-    const proposedOptionId = myVote.suggestedOptionId
-    if (proposedOptionId && winnerOptionIds.length === 1 && winnerOptionIds[0] === proposedOptionId) badges.push('WILDCARD_WIN')
-    if (!winnerOptionIds.includes(myVote.optionId)) badges.push('MINORITY')
-    if (votes.length === row.jurySize && winnerOptionIds.length === 1) badges.push('UNANIMOUS')
-    if (votes.at(-1)?.userId === userId) {
-      const before = new Map<number, number>()
-      for (const vote of votes.slice(0, -1)) before.set(vote.optionId, (before.get(vote.optionId) ?? 0) + 1)
-      const oldHigh = Math.max(0, ...before.values())
-      const oldTops = [...before.values()].filter(v => v === oldHigh).length
-      if (oldTops > 1 && winnerOptionIds.length === 1) badges.push('CASTING_VOTE')
-    }
-  }
+  const suggestion = row.matchings.find(m => m.userId === userId && m.suggestion)?.suggestion
+  const badges = badgesFor(votes, row.jurySize, myVote, suggestion?.id)
   res.json({ verdict, winnerOptionIds, voteCount: votes.length, jurySize: row.jurySize, tally,
     myOptionId: myVote?.optionId ?? null, badges })
 })

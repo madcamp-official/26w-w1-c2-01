@@ -86,3 +86,65 @@ test('jury workflow, results, activity and notifications with MySQL', async t =>
   await api.get('/api/notifications/unread-count').set('Cookie', jurorCookie).expect(200, { unreadCount: 0 })
   await api.patch('/api/notifications/read-all').set('Cookie', authorCookie).expect(204)
 })
+
+test('concurrent matching, duplicate ballots, casting vote and deadline', async t => {
+  assert.match(new URL(process.env.DATABASE_URL!).pathname, /_test$/)
+  const db = getDb()
+  const ids: number[] = []
+  const cookies: string[] = []
+  const expiresAt = new Date(Date.now() + 600000)
+  t.after(async () => {
+    const userId = { in: ids }
+    await db.notification.deleteMany({ where: { userId } })
+    await db.vote.deleteMany({ where: { userId } })
+    await db.option.deleteMany({ where: { decision: { authorId: userId } } })
+    await db.matching.deleteMany({ where: { userId } })
+    await db.decision.deleteMany({ where: { authorId: userId } })
+    await db.session.deleteMany({ where: { userId } })
+    await db.user.deleteMany({ where: { id: userId } })
+    await db.$disconnect()
+  })
+  for (let i = 0; i < 5; i++) {
+    const token = randomToken()
+    const user = await db.user.create({ data: { googleSub: randomUUID(),
+      sessions: { create: { accessTokenHash: digest(token), expiresAt } } } })
+    ids.push(user.id)
+    cookies.push('accessToken=' + token)
+  }
+  async function create() {
+    const result = await api.post(base).set('Cookie', cookies[0]).send({
+      title: 'vote', description: 'pick', options: ['A','B'], allowSuggestion: false,
+      closesAt: expiresAt.toISOString(),
+    }).expect(201)
+    return result.body.id as number
+  }
+  const first = await create()
+  const match = (cookie: string) => api.post('/api/matching').set('Cookie', cookie)
+  const assignments = await Promise.all(cookies.slice(1).map(match))
+  assert.deepEqual(assignments.map(r => r.status).sort(), [201,201,201,204])
+  const [last, a, b] = assignments.map((r,i) => ({ ...r.body, cookie: cookies[i+1] }))
+    .filter(r => r.id).sort((x,y) => x.id-y.id)
+  const path = base + '/' + first
+  const [one,two] = (await api.get(path).set('Cookie', cookies[0]).expect(200)).body.options
+  const vote = (cookie: string, optionId: number) => api.post(path + '/votes').set('Cookie',cookie).send({optionId})
+  const pair = await Promise.all([vote(a.cookie,one.id),vote(a.cookie,one.id)])
+  assert.deepEqual(pair.map(r => r.status).sort(), [201,409])
+  assert.equal(pair.find(r => r.status === 409)?.body.error.code, 'ALREADY_VOTED')
+  await vote(b.cookie,two.id).expect(201)
+  await vote(last.cookie,one.id).expect(201)
+  for (const [person,expected] of [[last,['CASTING_VOTE']], [a,[]], [b,['MINORITY']]]) {
+    const result = await api.get(path+'/result').set('Cookie',person.cookie).expect(200)
+    const history = await api.get('/api/users/me/votes').set('Cookie',person.cookie).expect(200)
+    assert.deepEqual(result.body.badges,expected)
+    assert.deepEqual(history.body.items[0].badges,expected)
+  }
+  const second = await create()
+  await match(a.cookie).expect(201)
+  const third = await create()
+  assert.equal((await match(b.cookie).expect(201)).body.decisionId,third)
+  await db.decision.update({where:{id:second},data:{closesAt:new Date(Date.now()-1000)}})
+  const { finalizeExpiredDecisions } = await import('../src/jury.js')
+  await Promise.all([finalizeExpiredDecisions(),finalizeExpiredDecisions()])
+  assert.equal(await db.notification.count({where:{decisionId:second}}),1)
+  assert.equal((await db.decision.findUniqueOrThrow({where:{id:second}})).verdict,'NO_VOTES')
+})

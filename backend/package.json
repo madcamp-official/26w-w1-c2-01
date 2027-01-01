@@ -12,7 +12,7 @@
     "prebuild": "prisma generate",
     "predev": "prisma generate",
     "db:test": "prisma generate && tsx --test test/schema.test.ts",
-    "test": "prisma generate && tsx --test test/*.test.ts"
+    "test": "prisma generate && tsx --test --test-concurrency=1 test/*.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",

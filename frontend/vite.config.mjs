@@ -12,6 +12,7 @@ export default defineConfig({
       ],
     },
     proxy: {
+      '/api/socket': { target: 'http://127.0.0.1:8080', ws: true },
       '/api': 'http://127.0.0.1:8080',
     },
   },
