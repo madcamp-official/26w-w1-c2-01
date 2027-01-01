@@ -1,0 +1,477 @@
+import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
+import { Link } from 'react-router'
+import {
+  ArrowLeft,
+  Plus,
+  Trash2,
+  CheckCircle,
+} from 'lucide-react'
+
+import Button from '../components/ui/Button'
+import Input from '../components/ui/Input'
+import Card from '../components/ui/Card'
+import { createMockDecision } from '../mocks/decisions'
+
+export default function CreatePage() {
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+
+  const [image, setImage] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState('')
+
+  const [options, setOptions] = useState([
+    { id: 1, content: '' },
+    { id: 2, content: '' },
+  ])
+
+  const [allowSuggestion, setAllowSuggestion] = useState(true)
+
+  const [participantLimit, setParticipantLimit] = useState(3)
+  const [deadlineHours, setDeadlineHours] = useState(24)
+
+  const [error, setError] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+
+  const nextOptionId = useRef(3)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // 이미지 미리보기 URL 정리
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl)
+      }
+    }
+  }, [previewUrl])
+
+  // 선택지 추가
+  const addOption = () => {
+    if (options.length >= 5) return
+
+    const id = nextOptionId.current++
+
+    setOptions((prev) => [
+      ...prev,
+      { id, content: '' },
+    ])
+  }
+
+  // 선택지 삭제
+  const removeOption = (id: number) => {
+    if (options.length <= 2) return
+
+    setOptions((prev) =>
+      prev.filter((option) => option.id !== id)
+    )
+  }
+
+  // 선택지 내용 변경
+  const updateOption = (id: number, content: string) => {
+    setOptions((prev) =>
+      prev.map((option) =>
+        option.id === id
+          ? { ...option, content }
+          : option
+      )
+    )
+  }
+
+  // 이미지 첨부
+  const handleImageChange = (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+
+    if (!file) return
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+    ]
+
+    if (!allowedTypes.includes(file.type)) {
+      setError('JPG, PNG, WEBP 이미지만 첨부할 수 있습니다.')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('이미지는 최대 5MB까지 첨부할 수 있습니다.')
+      event.target.value = ''
+      return
+    }
+
+    setImage(file)
+    setPreviewUrl(URL.createObjectURL(file))
+    setError('')
+  }
+
+  // 이미지 삭제
+  const removeImage = () => {
+    setImage(null)
+    setPreviewUrl('')
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
+
+  // 고민 등록
+  const handleSubmit = (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault()
+    setError('')
+
+    const cleanedOptions = options.map(
+      (option) => option.content.trim()
+    )
+
+    if (!title.trim() || !description.trim()) {
+      setError('고민 제목과 상황 설명을 입력해주세요.')
+      return
+    }
+
+    if (cleanedOptions.some((option) => !option)) {
+      setError('모든 선택지를 입력해주세요.')
+      return
+    }
+
+    const normalizedOptions = cleanedOptions.map(
+      (option) => option.toLowerCase()
+    )
+
+    if (
+      new Set(normalizedOptions).size !== cleanedOptions.length
+    ) {
+      setError('중복된 선택지가 있습니다.')
+      return
+    }
+
+    const deadline = new Date(
+      Date.now() + deadlineHours * 60 * 60 * 1000
+    ).toISOString()
+
+    const decision = createMockDecision({
+      title: title.trim(),
+      description: description.trim(),
+      image,
+      options: cleanedOptions,
+      allowSuggestion,
+      participantLimit,
+      deadline,
+    })
+
+    console.log('등록된 고민:', decision)
+
+    setSubmitted(true)
+  }
+
+  // 등록 완료 화면
+  if (submitted) {
+    return (
+      <div className="mx-auto max-w-lg py-10">
+        <Card className="text-center">
+          <CheckCircle
+            size={48}
+            className="mx-auto text-green-600"
+          />
+
+          <h1 className="mt-4 text-2xl font-bold">
+            테스트 등록 완료!
+          </h1>
+
+          <p className="mt-3 text-sm text-gray-500">
+            고민 등록 데이터가 정상적으로 생성되었습니다.
+            현재는 API 연동 전 테스트 상태입니다.
+          </p>
+
+          <Link
+            to="/"
+            className="
+              mt-6 block rounded-lg bg-gray-900
+              px-5 py-3 text-white
+            "
+          >
+            메인으로 돌아가기
+          </Link>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <section className="mx-auto max-w-2xl">
+      <Link
+        to="/"
+        className="
+          mb-6 inline-flex items-center gap-2
+          text-sm text-gray-500
+        "
+      >
+        <ArrowLeft size={16} />
+        메인으로 돌아가기
+      </Link>
+
+      <h1 className="text-3xl font-bold">
+        고민 등록하기
+      </h1>
+
+      <p className="mt-2 text-gray-500">
+        결정하기 어려운 고민을 다른 사람에게 맡겨보세요.
+      </p>
+
+      <form
+        onSubmit={handleSubmit}
+        className="mt-8 flex flex-col gap-5"
+      >
+        {/* 고민 내용 */}
+        <Card className="space-y-5">
+          <h2 className="text-lg font-bold">
+            고민 내용
+          </h2>
+
+          <Input
+            label="고민 제목 *"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="앞머리를 자를까 말까?"
+            maxLength={60}
+            required
+          />
+
+          <div>
+            <label
+              htmlFor="description"
+              className="text-sm font-medium"
+            >
+              상황 설명 *
+            </label>
+
+            <textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="고민하게 된 이유나 상황을 알려주세요."
+              maxLength={500}
+              rows={4}
+              required
+              className="
+                mt-2 w-full resize-y rounded-lg
+                border border-gray-300 px-4 py-3
+                focus:outline-2 focus:outline-gray-700
+              "
+            />
+
+            <p className="text-right text-xs text-gray-400">
+              {description.length}/500
+            </p>
+          </div>
+
+          {/* 이미지 첨부 */}
+          <div>
+            <label
+              htmlFor="decision-image"
+              className="text-sm font-medium"
+            >
+              이미지 첨부 (선택)
+            </label>
+
+            <input
+              ref={fileInputRef}
+              id="decision-image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              className="
+                mt-2 block w-full rounded-lg border
+                border-gray-300 p-3 text-sm
+                file:mr-3 file:rounded-md file:border-0
+                file:bg-gray-100 file:px-3 file:py-2
+              "
+            />
+
+            <p className="mt-2 text-xs text-gray-500">
+              JPG, PNG, WEBP / 최대 5MB
+            </p>
+
+            {previewUrl && (
+              <div className="mt-4">
+                <img
+                  src={previewUrl}
+                  alt="첨부 이미지 미리보기"
+                  className="
+                    max-h-60 w-full rounded-lg
+                    bg-gray-100 object-contain
+                  "
+                />
+
+                <Button
+                  variant="secondary"
+                  onClick={removeImage}
+                  className="mt-3 text-sm"
+                >
+                  이미지 삭제
+                </Button>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        {/* 선택지 */}
+        <Card className="space-y-5">
+          <div>
+            <h2 className="text-lg font-bold">
+              선택지
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              최소 2개, 최대 5개의 선택지를 입력해주세요.
+            </p>
+          </div>
+
+          {options.map((option, index) => (
+            <div
+              key={option.id}
+              className="flex items-end gap-3"
+            >
+              <div className="min-w-0 flex-1">
+                <Input
+                  label={`선택지 ${index + 1}`}
+                  value={option.content}
+                  onChange={(e) =>
+                    updateOption(option.id, e.target.value)
+                  }
+                  placeholder="선택지를 입력해주세요."
+                  maxLength={80}
+                  required
+                />
+              </div>
+
+              <Button
+                variant="secondary"
+                disabled={options.length <= 2}
+                onClick={() => removeOption(option.id)}
+                aria-label={`선택지 ${index + 1} 삭제`}
+              >
+                <Trash2 size={18} />
+              </Button>
+            </div>
+          ))}
+
+          <Button
+            variant="secondary"
+            className="flex w-full items-center justify-center gap-2"
+            onClick={addOption}
+            disabled={options.length >= 5}
+          >
+            <Plus size={18} />
+            선택지 추가
+          </Button>
+
+          <label
+            className="
+              flex items-center justify-between gap-4
+              border-t border-gray-200 pt-5
+            "
+          >
+            <div>
+              <p className="font-medium">
+                추가 선택지 제안 허용
+              </p>
+
+              <p className="mt-1 text-sm text-gray-500">
+                다른 사람이 새로운 선택지를 제안할 수 있어요.
+              </p>
+            </div>
+
+            <input
+              type="checkbox"
+              checked={allowSuggestion}
+              onChange={(e) =>
+                setAllowSuggestion(e.target.checked)
+              }
+              className="h-5 w-5 shrink-0 accent-gray-900"
+            />
+          </label>
+        </Card>
+
+        {/* 투표 설정 */}
+        <Card className="space-y-5">
+          <h2 className="text-lg font-bold">
+            투표 설정
+          </h2>
+
+          <fieldset>
+            <legend className="text-sm font-medium">
+              참여 인원
+            </legend>
+
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {[3, 5, 7].map((count) => (
+                <Button
+                  key={count}
+                  variant={
+                    participantLimit === count
+                      ? 'primary'
+                      : 'secondary'
+                  }
+                  aria-pressed={participantLimit === count}
+                  onClick={() => setParticipantLimit(count)}
+                >
+                  {count}명
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="text-sm font-medium">
+              투표 마감 시간
+            </legend>
+
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {[1, 6, 24].map((hour) => (
+                <Button
+                  key={hour}
+                  variant={
+                    deadlineHours === hour
+                      ? 'primary'
+                      : 'secondary'
+                  }
+                  aria-pressed={deadlineHours === hour}
+                  onClick={() => setDeadlineHours(hour)}
+                >
+                  {hour}시간
+                </Button>
+              ))}
+            </div>
+
+            <p className="mt-3 text-xs text-gray-500">
+              고민 등록 시점부터 마감 시간이 계산됩니다.
+            </p>
+          </fieldset>
+        </Card>
+
+        {/* 오류 메시지 */}
+        {error && (
+          <p
+            role="alert"
+            className="
+              rounded-lg border border-red-200
+              bg-red-50 p-4 text-sm text-red-600
+            "
+          >
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" className="w-full">
+          고민 등록하기
+        </Button>
+      </form>
+    </section>
+  )
+}

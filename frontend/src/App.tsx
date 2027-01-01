@@ -1,0 +1,35 @@
+import { Routes, Route } from 'react-router'
+
+import MainLayout from './components/layout/MainLayout'
+
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import CreatePage from './pages/CreatePage'
+import MatchPage from './pages/MatchPage'
+import VotePage from './pages/VotePage'
+import ResultPage from './pages/ResultPage'
+import ArchivePage from './pages/ArchivePage'
+import ReplayPage from './pages/ReplayPage'
+import ActivityPage from './pages/ActivityPage'
+import NotFoundPage from './pages/NotFoundPage'
+
+function App() {
+  return (
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/create" element={<CreatePage />} />
+        <Route path="/match" element={<MatchPage />} />
+        <Route path="/vote/:id" element={<VotePage />} />
+        <Route path="/result/:id" element={<ResultPage />} />
+        <Route path="/archive" element={<ArchivePage />} />
+        <Route path="/archive/:id" element={<ReplayPage />} />
+        <Route path="/activity" element={<ActivityPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}
+
+export default App
