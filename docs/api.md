@@ -7,7 +7,7 @@
 | 구분 | Method | Endpoint | 기능 |
 |---|---|---|---|
 | 인증 | GET | `/api/auth/google` | [구글 로그인 요청](#구글-로그인-요청) |
-| 인증 | GET | `/api/auth/google/callback` | [구글 인증 결과 처리 및 사용자 등록](#구글-인증-결과-처리-및-사용자-등록) |
+| 인증 | GET | `/api/auth/google/callback` | [구글 인증 결과 처리 및 사용자 등록](#google-인증-결과-처리-및-사용자-등록) |
 | 인증 | POST | `/api/auth/logout` | [로그아웃](#로그아웃) |
 | 인증 | POST | `/api/auth/refresh` | [서비스 토큰 갱신 (필요 시)](#서비스-토큰-갱신-필요-시) |
 | 사용자 | GET | `/api/users/me` | [현재 로그인한 사용자 정보 조회](#현재-로그인한-사용자-정보-조회) |
@@ -84,7 +84,7 @@
 
 `GET /api/auth/google`
 
-로그인 버튼을 누르면 브라우저에서 이 경로로 이동한다. 서버는 로그인 요청별로 state를 생성해 저장한다.
+브라우저에서 이 경로로 이동한다. 서버는 state와 PKCE 검증값을 10분간 HttpOnly 쿠키에 보관한다.
 
 #### 구글 인증 화면으로 이동: `302 Found`
 
@@ -92,11 +92,17 @@
 Location: https://accounts.google.com/o/oauth2/v2/auth?...
 ```
 
+#### Google OAuth 환경 변수가 없는 경우: `503 Service Unavailable`
+
+```json
+{"error": {"code": "OAUTH_NOT_CONFIGURED", "message": "Google 로그인 설정이 필요합니다."}}
+```
+
 ### Google 인증 결과 처리 및 사용자 등록
 
 `GET /api/auth/google/callback`
 
-구글이 호출하는 리다이렉트 경로다. 서버는 state와 인증 결과를 검증하고 구글 계정 식별자(sub)로 사용자를 조회한다. 최초 로그인 시 사용자 레코드를 생성한다.
+Google 인증 후 브라우저가 돌아오는 경로다. 서버는 state와 인증 결과를 검증하고 구글 계정 식별자(sub)로 사용자를 조회한다. 최초 로그인 시 사용자 레코드를 생성한다.
 
 **콜백 쿼리**
 
@@ -108,11 +114,12 @@ Location: https://accounts.google.com/o/oauth2/v2/auth?...
 
 #### 가입 또는 로그인 성공: `302 Found`
 
-서비스 토큰을 HttpOnly 쿠키로 설정하고 홈으로 이동한다. 운영 환경에서는 Secure와 SameSite=Lax를 적용한다.
+인증 쿠키(15분)와 갱신 쿠키(14일)를 설정하고 홈으로 이동한다. 두 쿠키에 HttpOnly와 SameSite=Lax를 적용하며 HTTPS 환경에서는 Secure도 적용한다.
 
 ```http
 Location: /
 Set-Cookie: accessToken=<token>; Path=/api; HttpOnly; Secure; SameSite=Lax
+Set-Cookie: refreshToken=<token>; Path=/api/auth; HttpOnly; Secure; SameSite=Lax
 ```
 
 #### 사용자가 로그인을 취소한 경우: `302 Found`
@@ -139,7 +146,7 @@ Location: /login?error=access_denied
 
 `POST /api/auth/refresh`
 
-갱신 기능을 사용하는 경우에만 호출한다. 로그인 시 받은 갱신 쿠키로 서비스 토큰을 재발급한다.
+갱신 쿠키를 확인하고 인증·갱신 쿠키를 모두 교체한다. 이전 토큰은 즉시 만료된다.
 
 #### 인증 쿠키 재발급 성공: `204 No Content`
 

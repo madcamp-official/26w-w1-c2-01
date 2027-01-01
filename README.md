@@ -140,18 +140,35 @@ npm run dev:frontend  # http://localhost:3000
 npm run dev:backend   # http://localhost:8080
 ```
 
+### Google 로그인
+
+[Google Cloud 콘솔](https://console.cloud.google.com/auth/clients)에서 웹 애플리케이션용 OAuth 클라이언트를 만들고 `backend/.env`에 설정한다. Firebase 웹 API 키는 OAuth 클라이언트 시크릿으로 사용할 수 없다.
+
+```dotenv
+APP_ORIGIN=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+```
+
+| 환경 | APP_ORIGIN | 승인된 리디렉션 URI |
+|---|---|---|
+| 로컬 | `http://localhost:3000` | `http://localhost:3000/api/auth/google/callback` |
+| 테스트 | `https://test1206.madcamp-kaist.org` | `https://test1206.madcamp-kaist.org/api/auth/google/callback` |
+
+설정 후 백엔드를 재시작한다. 브라우저에서 같은 출처의 `/api/auth/google`로 이동하면 로그인 후 홈으로 돌아온다. `GET /api/users/me`의 `username`이 null이면 최초 아이디 등록이 필요하다.
+
 ### Prisma
 
 [Prisma 스키마](backend/prisma/schema.prisma) · [초기 마이그레이션](backend/prisma/migrations/20270101000000_init/migration.sql)
 
 - `npm run db:validate -w backend`로 스키마를 검증한다. 백엔드 실행과 빌드 시 Prisma Client를 자동 생성한다.
 - 생성 열, CHECK, 컬럼별 COLLATE는 마이그레이션 SQL에 정의한다. 빈 DB도 `db:deploy`로 초기화한다.
-- 테스트는 이름이 `_test`로 끝나는 별도 MySQL DB에서 실행한다. 테스트 데이터는 트랜잭션 종료 시 롤백한다.
+- 테스트는 이름이 `_test`로 끝나는 별도 MySQL DB에서 실행한다. 스키마 테스트는 롤백하고, 인증 테스트는 종료 시 생성한 계정과 세션을 삭제한다.
 
 ```bash
 # TEST_DATABASE_URL에 테스트 DB 연결 주소를 설정한 뒤 실행
 DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:deploy -w backend
-DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:test -w backend
+DATABASE_URL="${TEST_DATABASE_URL:?}" npm test -w backend
 ```
 
 ### 기술 스택
@@ -159,7 +176,7 @@ DATABASE_URL="${TEST_DATABASE_URL:?}" npm run db:test -w backend
 | 분류 | 사용 기술 |
 |---|---|
 | Frontend | Vite |
-| Backend | Node.js 26, Express, TypeScript, Firebase Authentication |
+| Backend | Node.js 26, Express, TypeScript, Google OAuth 2.0 |
 | Database | MySQL 9.7 LTS, Prisma ORM |
 | Deployment | Cloudflare DNS |
 | 기타 |  |
