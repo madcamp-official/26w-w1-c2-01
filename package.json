@@ -8,11 +8,15 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "npm run dev -w backend",
-    "build": "npm run build -w backend"
+    "dev": "concurrently -k \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build": "npm run build -w backend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "vite frontend"
   },
   "devDependencies": {
     "@types/node": "^24",
-    "typescript": "^5.9.3"
+    "concurrently": "^10.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
   }
 }

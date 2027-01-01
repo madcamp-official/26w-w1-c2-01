@@ -47,7 +47,7 @@
 
 ### 핵심 기능
 
-- [ ] 로그인: Google 로그인 후 아이디 중복 확인
+- [ ] 로그인: Google 로그인 후 아이디 중복 확인 및 최초 1회 등록 (변경 불가)
 - [ ] 안건 등록: 제목·상황·선택지 입력, 제안 허용 여부·배심원 수·마감 설정
 - [ ] 익명 배정: 기본 3명 배정, 참여 부족·마감 임박 안건 우선 배정 및 건너뛰기
 - [ ] 와일드카드: 제안 허용 시 첫 배심원이 선택지 1개 추가 또는 제안 포기
@@ -105,12 +105,7 @@ CREATE TABLE users (
 
 ## API 문서
 
-| Method | Endpoint | 설명 | 요청 | 응답 | 인증 |
-|---|---|---|---|---|---|
-| GET |  |  |  |  |  |
-| POST |  |  |  |  |  |
-| PUT |  |  |  |  |  |
-| DELETE |  |  |  |  |  |
+[기능별 API 명세서](docs/api.md)
 
 ---
 
@@ -130,14 +125,18 @@ npm install
 
 # 실행
 npm run dev
+
+# 개별 실행 시 각각 별도 터미널에서 실행
+npm run dev:frontend  # http://localhost:3000
+npm run dev:backend   # http://localhost:8080
 ```
 
 ### 기술 스택
 
 | 분류 | 사용 기술 |
 |---|---|
-| Frontend |  |
-| Backend | Node.js, Express, TypeScript, Firebase Authentication |
+| Frontend | Vite |
+| Backend | Node.js 26, Express, TypeScript, Firebase Authentication |
 | Database | MySQL 9.7 LTS, Prisma ORM |
 | Deployment | Cloudflare DNS |
 | 기타 |  |

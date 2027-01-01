@@ -1,12 +1,7 @@
-import { fileURLToPath } from 'node:url'
 import express from 'express'
 
 const app = express()
-const port = Number(process.env.PORT ?? 3000)
-
-app.get('/', (_req, res) => {
-  res.sendFile(fileURLToPath(new URL('../../frontend/index.html', import.meta.url)))
-})
+const port = Number(process.env.PORT ?? 8080)
 
 app.get('/api/health', (_req, res) => {
   res.set('Cache-Control', 'no-store').json({ status: 'ok' })
