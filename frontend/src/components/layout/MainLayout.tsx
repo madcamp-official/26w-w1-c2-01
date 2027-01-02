@@ -6,7 +6,7 @@ export default function MainLayout() {
   const isCover = path === '/'
   if (isCover) return <main><Outlet /></main>
   return (
-    <div className={`flex min-h-screen flex-col ${(['/archive', '/create', '/match', '/activity'].includes(path) || path.startsWith('/vote/') || path.startsWith('/result/')) ? 'court-interior' : ''}`}>
+    <div className={`flex min-h-screen flex-col court-interior`}>
       <Header />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">

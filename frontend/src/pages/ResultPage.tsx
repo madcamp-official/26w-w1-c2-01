@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { PageTurn, PixelBook } from '../components/PixelBook'
 import TimeBar from '../components/TimeBar'
 import CaseReference from '../components/CaseReference'
 import ParticipationMarks from '../components/ParticipationMarks'
@@ -78,7 +79,7 @@ function ResultContent({ id }: { id: string }) {
   return <section className="mx-auto max-w-2xl space-y-5">
 
 
-    <Card className="jury-document space-y-5"><header className="jury-heading"><span aria-hidden="true" className={data?.kind === 'waiting' ? 'pixel-hourglass' : 'pixel-seal'}>{data?.kind === 'final' ? '判' : ''}</span><h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
+    <Card className="pixel-book space-y-5"><PixelBook />{!loading && <PageTurn key={request} />}<header className="jury-heading"><span aria-hidden="true" className={data?.kind === 'waiting' ? 'pixel-hourglass' : 'pixel-seal'}>{data?.kind === 'final' ? '判' : ''}</span><h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
       {(data?.kind === 'final' || data?.kind === 'waiting') && <CaseReference id={id} status={data.kind === 'final' ? '판정 완료' : '판정 대기 중'} />}
       {loading && <p role="status">결과를 조회하고 있어요.</p>}
       {error && <p role="alert">결과를 불러오지 못했어요.</p>}

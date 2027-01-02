@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Button from '../components/ui/Button'
+import { PageTurn, PixelBook } from '../components/PixelBook'
 import VotingForm from '../components/VotingForm'
 import Card from '../components/ui/Card'
 import { findMatch } from '../api/decisions'
@@ -41,7 +42,7 @@ export default function MatchPage() {
 
   return (
     <section className="jury-room mx-auto max-w-2xl space-y-5">
-      <Card className="jury-document space-y-5"><h1 className="sr-only">배심원 참여</h1>
+      <Card className="pixel-book space-y-5"><PixelBook />{status !== 'loading' && <PageTurn key={decision?.id ?? status} />}<h1 className="sr-only">배심원 참여</h1>
         {status === 'loading' && <p role="status" className="locating">배심원으로 참여할 안건을 찾고 있습니다.</p>}
         {status === 'error' && <>
           <p role="alert">고민을 불러오지 못했어요.</p>

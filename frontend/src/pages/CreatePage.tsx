@@ -12,6 +12,7 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Card from '../components/ui/Card'
 import { categories, type Category } from '../types/category'
+import { PageTurn, PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
 
 export default function CreatePage() {
@@ -180,7 +181,7 @@ export default function CreatePage() {
   if (submittedId) {
     return (
       <div className="mx-auto max-w-lg py-10">
-        <Card className="text-center">
+        <Card className="pixel-book text-center"><PixelBook /><PageTurn />
           <CheckCircle
             size={48}
             className="mx-auto text-green-600"
@@ -198,8 +199,7 @@ export default function CreatePage() {
           <Link
             to="/"
             className="
-              mt-6 block rounded-lg bg-gray-900
-              px-5 py-3 text-white
+              decision-primary mt-6 block px-5 py-3
             "
           >
             메인으로 돌아가기
@@ -210,7 +210,7 @@ export default function CreatePage() {
   }
 
   return (
-    <section className="intake-document mx-auto max-w-3xl">
+    <section className="pixel-book intake-document mx-auto max-w-3xl"><PixelBook /><PageTurn />
       <Link
         to="/archive"
         className="

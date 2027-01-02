@@ -1,6 +1,7 @@
 import { ApiError, request } from '../api/client'
 import { startTransition, useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
+import { PixelBook } from './PixelBook'
 import Button from './ui/Button'
 
 import { Auth, intentKey, useAuth, type Session } from './auth'
@@ -85,15 +86,15 @@ export function AuthLayout() {
   }
   return <Auth.Provider value={{ session, open, signedOut }}>
     <Outlet />
-    <dialog ref={dialog} aria-labelledby="welcome" className="login-document" onCancel={dismiss} onClose={dismiss}>
+    <dialog ref={dialog} aria-labelledby="welcome" className="pixel-book login-document" onCancel={dismiss} onClose={dismiss}><PixelBook />
       <h2 id="welcome" className="text-2xl font-bold">결정청에 오신 것을 환영합니다.</h2>
       <p className="my-5">Google 계정으로 로그인하면 익명으로 참여할 수 있어요. 다른 배심원에게 실명과 이메일은 공개되지 않습니다.</p>
       {session === 'unavailable' && <p role="status" className="mb-4">인증 서버 연결을 확인해 주세요. <button className="underline" onClick={() => {setSession('checking'); setAttempt(n => n+1)}}>다시 확인</button></p>}
-      <Button disabled={session !== 'guest'} onClick={() => {
+      <div className="flex flex-wrap gap-3"><Button disabled={session !== 'guest'} onClick={() => {
         sessionStorage.setItem(intentKey, target || '/')
         window.location.assign('/api/auth/google')
       }}>Google 계정으로 계속하기</Button>
-      <Button className="ml-2" variant="secondary" onClick={dismiss}>닫기</Button>
+      <Button variant="secondary" onClick={dismiss}>닫기</Button></div>
     </dialog>
   </Auth.Provider>
 }
