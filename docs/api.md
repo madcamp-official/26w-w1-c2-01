@@ -1054,7 +1054,14 @@ Location: /login?error=access_denied
 
 ## 실시간 알림
 
-WebSocket 연결 경로는 `/api/socket`이다. 브라우저는 `new WebSocket('wss://호스트/api/socket')`으로 연결한다. 서버는 연결 시 서비스 인증 쿠키를 검증하고 로그인한 사용자의 연결에만 이벤트를 보낸다.
+브라우저는 로그인 후 같은 호스트의 `/api/socket`에 연결한다. 서버는 연결 시 인증 쿠키를 검증한다. 여러 사용자와 동일 계정의 여러 탭이 동시에 연결할 수 있다. 각 탭은 해당 계정의 알림만 받는다.
+
+```js
+const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+const socket = new WebSocket(`${protocol}//${location.host}/api/socket`)
+```
+
+개발 서버는 `APP_ORIGIN`과 `http://localhost:3000`을 허용한다. 외부 PC에서는 Vite의 `/api/` 프록시에 `ws: true`를 설정하고 로그인과 소켓에 같은 프록시를 사용한다. 허용되지 않은 Origin은 `403`, 인증 쿠키가 없거나 만료되면 `401`로 연결을 거부한다.
 
 ### 판정 이벤트
 

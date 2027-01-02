@@ -21,12 +21,14 @@ function accessToken(req: IncomingMessage) {
 }
 
 export function attachSocket(server: Server, origin: string) {
+  const allowedOrigins = new Set([origin])
+  if (process.env.NODE_ENV !== 'production') allowedOrigins.add('http://localhost:3000')
   const wss = new WebSocketServer({ noServer: true })
   server.on('upgrade', async (req, socket, head) => {
     let pathname: string
     try { pathname = new URL(req.url ?? '/', 'http://localhost').pathname } catch { socket.destroy(); return }
     if (pathname !== '/api/socket') { socket.destroy(); return }
-    if (req.headers.origin && req.headers.origin !== origin) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return }
+    if (req.headers.origin && !allowedOrigins.has(req.headers.origin)) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return }
     const token = accessToken(req)
     const session = token && await getDb().session.findUnique({
       where: { accessTokenHash: digest(token), revokedAt: null, expiresAt: { gt: new Date() } },
