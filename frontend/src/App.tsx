@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router'
+import { Navigate, Routes, Route } from 'react-router'
 
 import { AuthLayout, ProtectedRoute } from './components/AuthLayout'
 import MainLayout from './components/layout/MainLayout'
@@ -12,7 +12,7 @@ import ResultPage from './pages/ResultPage'
 import ArchivePage from './pages/ArchivePage'
 import CaseListPage from './pages/CaseListPage'
 import ReplayPage from './pages/ReplayPage'
-import ActivityPage from './pages/ActivityPage'
+import ProfilePage from './pages/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
@@ -26,11 +26,12 @@ function App() {
           <Route path="/records" element={<CaseListPage />} />
           <Route path="/archive/:id" element={<ReplayPage />} />
           <Route path="/result/:id" element={<ResultPage />} />
+          <Route path="/activity" element={<Navigate replace to="/profile" />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/create" element={<CreatePage />} />
             <Route path="/match" element={<MatchPage />} />
             <Route path="/vote/:id" element={<VotePage />} />
-            <Route path="/activity" element={<ActivityPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

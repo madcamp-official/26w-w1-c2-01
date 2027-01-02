@@ -95,7 +95,6 @@ export default function ArchivePage() {
     : size === 1 ? (turn.back ? turn.page : page)
     : turn.back ? [page[0], turn.page[1]] : [turn.page[0], page[1]]
   return <section className="archive-room">
-    <div className="mb-5 flex justify-end"><Button className="text-xl font-bold!" onClick={() => open('/create')}>고민 접수</Button></div>
     {submitted && <p role="status" className="intake-notice">고민이 접수되었습니다(접수번호 {submitted}). 판정이 완료되면 이곳에 기록됩니다. <Link className="underline" to={'/result/'+submitted}>진행 상황 보기</Link></p>}
     <div className="casebook">
       <nav aria-label="사건 카테고리" className="case-index">{filters.map(([value,name]) =>

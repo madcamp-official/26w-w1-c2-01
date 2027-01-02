@@ -106,7 +106,7 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 .file-index button { flex:1 1 9rem; }
 .file-entry { display:flex; align-items:center; gap:1rem; min-height:7rem; padding:1rem .75rem; border-top:1px solid #bda477; }
 .file-entry:hover { background:#f1deba; }
-.file-entry:hover h2 { text-decoration:underline; text-underline-offset:.25em; }
+.file-entry:hover :is(h2,h3) { text-decoration:underline; text-underline-offset:.25em; }
 /* Pixel rubber stamp: 4px stepped corners, a double frame and missing ink pixels. */
 .verdict-stamp { --px:4px; flex:none; display:grid; place-content:center; width:80px; height:80px; color:var(--color-burgundy); font:700 1.25rem/1.25 var(--font-display); letter-spacing:.1em; text-indent:.1em; text-align:center; rotate:-8deg;
   border:var(--px) solid currentColor; outline:2px solid currentColor; outline-offset:-10px;

@@ -7,7 +7,7 @@ import Button from './ui/Button'
 import { Auth, intentKey, useAuth, type Session } from './auth'
 
 function localPath(path: string | null) {
-  return path && /^\/(?:create|match|activity|records|archive(?:\/[\w-]+)?|(?:vote|result)\/[\w-]+)?$/.test(path) ? path : '/'
+  return path && /^\/(?:create|match|profile|records|archive(?:\/[\w-]+)?|(?:vote|result)\/[\w-]+)?$/.test(path) ? path : '/'
 }
 
 export function ProtectedRoute() {

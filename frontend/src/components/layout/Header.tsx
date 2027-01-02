@@ -9,7 +9,7 @@ export default function Header() {
     { name: '사건 기록실', path: '/archive' },
     { name: '사건 목록', path: '/records' },
     { name: '배심원 참여', path: '/match', member: true },
-    { name: '내 활동', path: '/activity', member: true },
+    { name: '고민 접수', path: '/create', member: true },
   ]
 
   return (
