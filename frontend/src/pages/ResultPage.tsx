@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { PixelBook } from '../components/PixelBook'
 import TimeBar from '../components/TimeBar'
 import DeleteCaseButton from '../components/DeleteCaseButton'
+import ReportButton from '../components/ReportButton'
 import ShareButton from '../components/ShareButton'
 import CaseReference from '../components/CaseReference'
 import { useAuth } from '../components/auth'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
-import { readResult } from '../api/results'
+import { sampleName } from '../mocks/samples'
+import { isMine, readResult } from '../api/results'
 import type { FinalResult, WaitingResult } from '../types/result'
 
 function Waiting({ data }: { data: WaitingResult }) {
@@ -61,7 +63,7 @@ function Final({ data }: { data: FinalResult }) {
 }
 
 function ResultContent({ id }: { id: string }) {
-  const { open } = useAuth()
+  const { open, session } = useAuth()
   const navigate = useNavigate()
   // Set by the case list, so the way back keeps its search and order, and by the profile.
   const from: string | undefined = useLocation().state?.from
@@ -77,6 +79,19 @@ function ResultContent({ id }: { id: string }) {
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [id, request])
+  // Authors cannot report their own case. Guests may be authors, but must log in first.
+  const [mine, setMine] = useState<boolean>()
+  const finished = data?.kind === 'final'
+  useEffect(() => {
+    if (session !== 'member' || !finished) return
+    let active = true
+    void isMine(Number(id)).then(value => { if (active) setMine(value) })
+    return () => { active = false }
+  }, [id, session, finished])
+  const reportable = !sampleName(id) && (data?.kind === 'waiting' ? !data.canDelete
+    : finished && (session === 'guest' || (session === 'member' && mine === false)))
+  const report = reportable && (data?.kind === 'waiting' || data?.kind === 'final')
+    && <ReportButton id={id} title={data.title} onBlocked={() => navigate(from ?? '/archive', { replace: true })} />
   return <section className="mx-auto max-w-2xl space-y-5">
 
 
@@ -97,9 +112,11 @@ function ResultContent({ id }: { id: string }) {
       <Link className="decision-secondary px-5 py-3" to={from ?? '/archive'}>돌아가기</Link>
       {data.canDelete && <DeleteCaseButton id={id} title={data.title} deadline={data.deadline}
         onDeleted={() => navigate('/profile', { replace: true })} />}
+      {report}
     </nav> : (data || error) && <nav className="flex flex-wrap gap-4">
       <Button onClick={() => open('/match')}>다른 안건 참여하기</Button>
       <Link className="decision-secondary px-5 py-3" to={listPath ?? '/archive'}>{listPath ? '사건 목록으로 돌아가기' : '사건 기록실로 돌아가기'}</Link>
+      {report}
     </nav>}
   </section>
 }

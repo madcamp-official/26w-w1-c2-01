@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import Button from '../components/ui/Button'
 import LogoutButton from '../components/LogoutButton'
 import { PixelBook } from '../components/PixelBook'
+import BlockedAuthors from '../components/BlockedAuthors'
 import CaseReference from '../components/CaseReference'
 import Card from '../components/ui/Card'
 import { readMyActivity, type ActivityResponse } from '../api/results'
@@ -55,5 +56,6 @@ export default function ProfilePage() {
           {item.finished && <span className="verdict-stamp"><span>판정</span> <span>완료</span></span>}
         </Link>)}
     </>}
+    <BlockedAuthors />
   </section>
 }

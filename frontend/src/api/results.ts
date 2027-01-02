@@ -12,7 +12,7 @@ interface Result {
   voteCount:number
 }
 
-async function isMine(id:number) {
+export async function isMine(id:number) {
   const mine=await list<Summary>('users/me/decisions').catch(()=>[])
   return mine.some(item=>item.id===id)
 }

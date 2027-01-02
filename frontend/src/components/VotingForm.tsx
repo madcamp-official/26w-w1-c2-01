@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Button from './ui/Button'
 import TimeBar from './TimeBar'
 import CaseReference from './CaseReference'
+import ReportButton from './ReportButton'
 import { pendingName } from '../api/archive'
 import Input from './ui/Input'
 import { categoryName } from '../types/category'
@@ -16,6 +17,7 @@ type Props = { id: string } & (
 )
 
 export default function VotingForm({ id, assignment, onNext }: Props) {
+  const navigate = useNavigate()
   const [data, setData] = useState<Awaited<ReturnType<typeof readVote>>>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -112,8 +114,13 @@ export default function VotingForm({ id, assignment, onNext }: Props) {
   return <>
     {renderContent()}
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    {assignment && (voted || inactive
-      ? <Button disabled={busy} onClick={() => onNext()}>{voted ? '다른 고민에 참여하기' : '다시 배정받기'}</Button>
-      : <Button disabled={busy} variant="secondary" onClick={() => onNext(assignment.id)}>건너뛰기</Button>)}
+    <div className="flex flex-wrap items-center gap-3">
+      {assignment && (voted || inactive
+        ? <Button disabled={busy} onClick={() => onNext()}>{voted ? '다른 고민에 참여하기' : '다시 배정받기'}</Button>
+        : <Button disabled={busy} variant="secondary" onClick={() => onNext(assignment.id)}>건너뛰기</Button>)}
+      {data && data !== 'denied' && data.phase !== 'denied' && (voted || !inactive) &&
+        /* Blocking also skips the current assignment, so the next one can be requested at once. */
+        <ReportButton id={id} title={data.title} onBlocked={() => onNext ? onNext() : navigate('/match')} />}
+    </div>
   </>
 }

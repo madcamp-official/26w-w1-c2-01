@@ -151,7 +151,7 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 
 /* Notched pixel frames: the four shadows leave the corners empty. */
 .decision-primary, .decision-secondary, .case-index button, .jury-option, .case-reference span,
-.pixel-book :is(input:not([type=radio],[type=file],[type=range]), textarea, select) { border:0; border-radius:0; --edge:var(--ink); --px:3px;
+.pixel-book :is(input:not([type=radio],[type=checkbox],[type=file],[type=range]), textarea, select) { border:0; border-radius:0; --edge:var(--ink); --px:3px;
   box-shadow:0 calc(-1 * var(--px)) var(--edge),0 var(--px) var(--edge),calc(-1 * var(--px)) 0 var(--edge),var(--px) 0 var(--edge),var(--inner,0 0 #0000); }
 .decision-primary { background:var(--color-gold); color:var(--ink); --inner:inset 3px 3px #ffe9a8,inset -3px -3px #d9731f; }
 .decision-secondary { background:#4a2a3a; color:var(--color-paper); --inner:inset 3px 3px #7a4a5a,inset -3px -3px #321a2b; }
@@ -160,7 +160,7 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 :is(.decision-primary,.decision-secondary):active:not(:disabled) { translate:0 3px; --inner:inset 3px 3px #0004; }
 .decision-cover .decision-secondary { background:#4a2a3a; }
 .file-index { gap:.75rem; padding-bottom:.75rem; }
-.pixel-book :is(input:not([type=radio],[type=file],[type=range]), textarea, select) { background:#fdeecb; color:var(--ink); --edge:var(--color-brown); --inner:inset 3px 3px #e3bf92; }
+.pixel-book :is(input:not([type=radio],[type=checkbox],[type=file],[type=range]), textarea, select) { background:#fdeecb; color:var(--ink); --edge:var(--color-brown); --inner:inset 3px 3px #e3bf92; }
 .pixel-book input[type=file]::file-selector-button { border-radius:0; background:#4a2a3a; color:var(--color-paper); }
 .pixel-book input[type=file] { border:3px dashed var(--color-brown); border-radius:0; }
 .pixel-book :is(.text-gray-400,.text-gray-500,.text-gray-600) { color:var(--color-brown); }
@@ -168,8 +168,8 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 fieldset .jury-option + .jury-option { margin-top:.9rem; }
 label.jury-option.is-selected { border:0; background:#ffd57a; --edge:var(--ink); --inner:inset 3px 3px #fff0b8; }
 .case-reference span { --px:2px; --edge:currentColor; margin:2px; }
-.pixel-book input[type=radio] { appearance:none; flex:none; width:15px; height:15px; background:#fff6dd; box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink); }
-.pixel-book input[type=radio]:checked { background:var(--color-burgundy); }
+.pixel-book input:is([type=radio],[type=checkbox]) { appearance:none; flex:none; width:15px; height:15px; background:#fff6dd; box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink); }
+.pixel-book input:is([type=radio],[type=checkbox]):checked { background:var(--color-burgundy); }
 
 /* Index tabs stick out from behind the cover. */
 .case-index { gap:.9rem; margin-top:2.5rem; }
