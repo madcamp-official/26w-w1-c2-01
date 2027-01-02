@@ -1,8 +1,12 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { list } from '../api/client'
-import type { Summary } from '../api/decisions'
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import type { ClosedCase } from '../api/archive'
+import { readCase } from '../api/decisions'
+import { PageTurn, PixelBook } from '../components/PixelBook'
+import { canTurnPages } from '../utils/pixelBook'
 import { useAuth } from '../components/auth'
+import { useClosedCases } from '../components/useClosedCases'
+import { categories, categoryName } from '../types/category'
 import Button from '../components/ui/Button'
 
 const mobile = window.matchMedia('(max-width: 767px)')
@@ -10,67 +14,109 @@ function subscribe(change: () => void) {
   mobile.addEventListener('change', change)
   return () => mobile.removeEventListener('change', change)
 }
-const filters = { 전체: '', '투표 중': 'VOTING', 종료: 'CLOSED' } as const
+const filters = [['', '전체'], ...Object.entries(categories)]
 
-function CaseSheet({ item, now }: { item: Summary; now: number }) {
-  const minutes = Math.max(0, Math.ceil((Date.parse(item.closesAt)-now)/60000))
-  const closed = !minutes || item.status === 'CLOSED'
+// Each case keeps one random place until the page is reloaded, so coming back from
+// a verdict does not reshuffle the notebook.
+const places = new Map<number, number>()
+function place(id: number) {
+  if (!places.has(id)) places.set(id, Math.random())
+  return places.get(id)!
+}
+
+type Detail = Awaited<ReturnType<typeof readCase>> | 'failed'
+
+function CaseSheet({ item, detail }: { item?: ClosedCase; detail?: Detail }) {
+  if (!item) return <div className="case-sheet" aria-hidden="true" />
   return <article className="case-sheet">
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <p className="text-sm text-brown">사건 제 {item.id}호</p>
-      <p className="mt-4 font-bold text-burgundy">{closed ? '마감' : '투표 중'}</p>
-      <h2 className="mt-2 text-2xl font-bold">{item.title}</h2>
-      <p className="my-4">{closed ? '작성자와 투표자만 결과를 확인할 수 있습니다.' : '배심원으로 배정된 후 상세 내용과 선택지를 확인할 수 있습니다.'}</p>
+    <header>
+      <div className="flex items-start justify-between gap-3">
+        <p className="flex flex-wrap gap-x-3 pt-1 text-sm"><span className="text-brown">{item.name}</span>
+          <span className="font-bold text-burgundy">{categoryName(item.category)}</span></p>
+        <Link className="decision-primary shrink-0 px-3 py-1.5 text-sm font-bold" to={'/result/'+item.id}>판정 결과 확인</Link>
+      </div>
+      <h2 className="mt-4 text-2xl font-bold">{item.title}</h2>
+    </header>
+    <div className="case-body">
+      {!detail ? <p className="text-sm text-brown">상세 내용을 불러오는 중…</p>
+        : detail === 'failed' ? <p className="text-sm text-brown">상세 내용을 불러오지 못했어요.</p> : <>
+        {detail.imageUrl && <img className="case-photo" src={detail.imageUrl} alt="고민에 첨부된 사진" />}
+        <p className="whitespace-pre-wrap">{detail.description}</p>
+      </>}
     </div>
-    <p className="pt-5 text-sm">{item.voteCount} / {item.jurySize}명 참여 · {closed ? '투표 마감' : `마감까지 ${minutes}분`}</p>
-    <Link className="decision-primary mt-3 rounded p-3 text-center font-bold" to={closed ? '/result/'+item.id : '/match'}>
-      {closed ? '판정 결과 확인' : '익명 매칭으로 참여'}
-    </Link>
   </article>
 }
 
+function Arrow({ back = false }: { back?: boolean }) {
+  return <svg aria-hidden="true" viewBox="0 0 11 10" width="44" height="40" shapeRendering="crispEdges" fill="currentColor" className={back ? '-scale-x-100' : ''}>
+    <path d="M0 4h6v-3h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v-3h-6z" />
+  </svg>
+}
+
 export default function ArchivePage() {
-  const { open, session } = useAuth()
+  const { open } = useAuth()
   const [query, setQuery] = useSearchParams()
-  const category = query.get('status')?.toUpperCase() || ''
+  const submitted: number | undefined = useLocation().state?.submitted
+  const requestedCategory = query.get('category')?.toUpperCase() ?? ''
+  const category = Object.hasOwn(categories, requestedCategory) ? requestedCategory : ''
   const [start, setStart] = useState(0)
-  const [now, setNow] = useState(Date.now)
-  const [records, setRecords] = useState<Summary[]>()
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    if (session !== 'member') return
-    let active = true
-    list<Summary>('decisions').then(rows => { if (active) setRecords(rows) })
-      .catch(() => { if (active) setFailed(true) })
-    const timer = window.setInterval(() => setNow(Date.now()), 30000)
-    return () => { active = false; window.clearInterval(timer) }
-  }, [session, attempt])
+  const { cases, failed, retry } = useClosedCases()
+  const filtered = useMemo(() => (cases ?? []).filter(item => !category || item.category === category)
+    .sort((a, b) => place(a.id) - place(b.id)), [cases, category])
   const size = useSyncExternalStore(subscribe, () => mobile.matches) ? 1 : 2
-  const filtered = (records ?? []).filter(r => !category || (Date.parse(r.closesAt)<=now ? 'CLOSED' : r.status) === category)
   const offset = Math.floor(Math.min(start, Math.max(0,filtered.length-1))/size)*size
   const page = filtered.slice(offset,offset+size)
+  // Load the visible pages and their neighbours, so a turned page already has its content.
+  const [details, setDetails] = useState<Record<number, Detail>>({})
+  const requested = useRef(new Set<number>())
+  const nearby = filtered.slice(Math.max(0, offset - size), offset + 2 * size).map(r => r.id).join()
+  useEffect(() => {
+    for (const id of nearby.split(',').filter(Boolean).map(Number)) {
+      if (requested.current.has(id)) continue
+      requested.current.add(id)
+      readCase(id).catch(() => { requested.current.delete(id); return 'failed' as const })
+        .then(detail => setDetails(all => ({ ...all, [id]: detail })))
+    }
+  }, [nearby])
+  const sheet = (item?: ClosedCase) => <CaseSheet key={item?.id ?? 'blank'} item={item} detail={item && details[item.id]} />
+  const [turn, setTurn] = useState<{ page: ClosedCase[]; back: boolean }>()
+  function turnTo(back: boolean, change: () => void) {
+    if (turn) return
+    if (canTurnPages() && page.length) setTurn({ page, back })
+    change()
+  }
+  function choose(value: string) {
+    if (value === category) return
+    const position = (name: string) => filters.findIndex(filter => filter[0] === name)
+    turnTo(position(value) < position(category), () => { setQuery(value ? { category: value.toLowerCase() } : {}); setStart(0) })
+  }
+  // While a page is in the air, the side it will cover keeps the previous case.
+  const shown = !turn ? page
+    : size === 1 ? (turn.back ? turn.page : page)
+    : turn.back ? [page[0], turn.page[1]] : [turn.page[0], page[1]]
   return <section className="archive-room">
+    {submitted && <p role="status" className="intake-notice">고민이 접수되었습니다(접수번호 {submitted}). 판정이 완료되면 이곳에 기록됩니다. <Link className="underline" to={'/result/'+submitted}>진행 상황 보기</Link></p>}
     <div className="casebook">
-      <nav aria-label="사건 상태" className="case-index">{Object.entries(filters).map(([name,value]) =>
-        <button key={name} aria-pressed={category === value} onClick={() => {setQuery(value ? {status:value.toLowerCase()} : {});setStart(0)}}>{name}</button>)}</nav>
-      <div className="case-binding"><div className="case-spread" key={category+'-'+offset}>
-        {page.map(item => <CaseSheet key={item.id} item={item} now={now} />)}
-        {!page.length && <div className="case-sheet">
-          {session==='guest' ? <Button onClick={()=>open('/archive')}>로그인 후 기록 보기</Button>
-            : failed || session==='unavailable' ? <Button onClick={()=>{setFailed(false);setAttempt(n=>n+1);if(session==='unavailable') open('/archive')}}>조회 실패 · 다시 시도</Button>
-            : !records ? '기록을 불러오는 중…' : '해당하는 사건이 없습니다.'}
+      <nav aria-label="사건 카테고리" className="case-index">{filters.map(([value,name]) =>
+        <button key={value} aria-pressed={category === value} disabled={!!turn} onClick={() => choose(value)}>{name}</button>)}</nav>
+      <div className="pixel-book"><PixelBook spread={size===2} /><div className="case-spread" inert={!!turn}>
+        {shown.map((item, i) => <Fragment key={i}>{sheet(item)}</Fragment>)}
+        {!shown.length && <div className="case-sheet">
+          {failed==='login' ? <Button onClick={()=>open('/archive')}>로그인 후 기록 보기</Button>
+            : failed ? <Button onClick={retry}>조회 실패 · 다시 시도</Button>
+            : !cases ? '기록을 불러오는 중…' : '해당하는 사건이 없습니다.'}
         </div>}
-        {size===2 && page.length<2 && <div className="case-sheet" aria-hidden="true" />}
-      </div></div>
+        {size===2 && shown.length<2 && <div className="case-sheet" aria-hidden="true" />}
+      </div>
+        <nav aria-label="수첩 페이지" className="page-arrows">
+          <button type="button" aria-label="이전 페이지" disabled={!offset} onClick={() => turnTo(true, () => setStart(offset-size))}><Arrow back /></button>
+          <span aria-live="polite" className="sr-only">{filtered.length ? `${offset+1}–${Math.min(offset+size,filtered.length)} / ${filtered.length}` : '0 / 0'}</span>
+          <button type="button" aria-label="다음 페이지" disabled={offset+size>=filtered.length} onClick={() => turnTo(false, () => setStart(offset+size))}><Arrow /></button>
+        </nav>
+        {turn && <PageTurn spread={size===2} back={turn.back}
+          front={sheet(size === 1 ? (turn.back ? page : turn.page)[0] : turn.page[turn.back ? 0 : 1])}
+          behind={size === 2 && sheet(page[turn.back ? 1 : 0])} onDone={() => setTurn(undefined)} />}
+      </div>
     </div>
-    <footer className="archive-actions">
-      <nav aria-label="수첩 페이지" className="flex items-center gap-2 sm:gap-4">
-        <Button variant="secondary" disabled={!offset} onClick={() => setStart(offset-size)}>이전</Button>
-        <span aria-live="polite">{filtered.length ? `${offset+1}–${Math.min(offset+size,filtered.length)} / ${filtered.length}` : '0 / 0'}</span>
-        <Button variant="secondary" disabled={offset+size>=filtered.length} onClick={() => setStart(offset+size)}>다음</Button>
-      </nav>
-      <Button onClick={() => open('/create')}>고민 접수</Button>
-    </footer>
   </section>
 }

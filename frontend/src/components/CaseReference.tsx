@@ -1,6 +1,6 @@
-export default function CaseReference({ id, status }: { id: string; status: string }) {
+export default function CaseReference({ name, status }: { name: string; status?: string }) {
   return <p className="case-reference">
-    사건 제 {id}호
-    <span>{status}</span>
+    {name}
+    {status && <span>{status}</span>}
   </p>
 }

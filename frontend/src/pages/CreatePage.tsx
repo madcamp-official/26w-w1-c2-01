@@ -1,21 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
-import { Link } from 'react-router'
+import type { ChangeEvent, CSSProperties, FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import {
   ArrowLeft,
   Plus,
   Trash2,
-  CheckCircle,
 } from 'lucide-react'
 
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import Card from '../components/ui/Card'
+import { categories, type Category } from '../types/category'
+import { PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
+
+const deadlines = [
+  { label: '10분', minutes: 10 },
+  { label: '30분', minutes: 30 },
+  { label: '1시간', minutes: 60 },
+  { label: '3시간', minutes: 180 },
+  { label: '6시간', minutes: 360 },
+  { label: '12시간', minutes: 720 },
+  { label: '24시간', minutes: 1440 },
+]
 
 export default function CreatePage() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [category, setCategory] = useState<Category | ''>('')
 
   const [image, setImage] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
@@ -26,11 +37,10 @@ export default function CreatePage() {
   ])
 
 
-  const [participantLimit, setParticipantLimit] = useState(3)
-  const [deadlineHours, setDeadlineHours] = useState(24)
+  const [deadlineIndex, setDeadlineIndex] = useState(deadlines.length - 1)
 
   const [error, setError] = useState('')
-  const [submittedId, setSubmittedId] = useState('')
+  const navigate = useNavigate()
 
   const nextOptionId = useRef(3)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -135,6 +145,11 @@ export default function CreatePage() {
       return
     }
 
+    if (!category) {
+      setError('카테고리를 선택해주세요.')
+      return
+    }
+
     if (cleanedOptions.some((option) => !option)) {
       setError('모든 선택지를 입력해주세요.')
       return
@@ -152,16 +167,16 @@ export default function CreatePage() {
     }
 
     const deadline = new Date(
-      Date.now() + deadlineHours * 60 * 60 * 1000
+      Date.now() + deadlines[deadlineIndex].minutes * 60 * 1000
     ).toISOString()
 
     setBusy(true)
     try {
       const decision = await createDecision({
-        title: title.trim(), description: description.trim(), image, options: cleanedOptions,
-        participantLimit, deadline,
+        category, title: title.trim(), description: description.trim(), image, options: cleanedOptions,
+        deadline,
       })
-      setSubmittedId(String(decision.id))
+      navigate('/archive', { replace: true, state: { submitted: decision.id } })
     } catch (e) {
       setError(e instanceof Error ? e.message : '고민을 등록하지 못했습니다.')
     } finally {
@@ -169,41 +184,8 @@ export default function CreatePage() {
     }
   }
 
-  // 등록 완료 화면
-  if (submittedId) {
-    return (
-      <div className="mx-auto max-w-lg py-10">
-        <Card className="text-center">
-          <CheckCircle
-            size={48}
-            className="mx-auto text-green-600"
-          />
-
-          <h1 className="mt-4 text-2xl font-bold">
-            고민 접수 완료!
-          </h1>
-
-          <p className="mt-3 text-sm text-gray-500">
-            사건 제 {submittedId}호로 접수되었습니다.
-          </p>
-
-          <Link className="mt-5 inline-block underline" to={`/result/${submittedId}`}>투표 진행 확인하기</Link>
-          <Link
-            to="/"
-            className="
-              mt-6 block rounded-lg bg-gray-900
-              px-5 py-3 text-white
-            "
-          >
-            메인으로 돌아가기
-          </Link>
-        </Card>
-      </div>
-    )
-  }
-
   return (
-    <section className="intake-document mx-auto max-w-3xl">
+    <section className="pixel-book intake-document mx-auto max-w-3xl"><PixelBook />
       <Link
         to="/archive"
         className="
@@ -221,6 +203,9 @@ export default function CreatePage() {
 
       <p className="mt-2 text-gray-500">
         결정하기 어려운 고민을 다른 사람에게 맡겨보세요.
+      </p>
+      <p className="mt-2 text-sm text-burgundy">
+        판정이 완료되면 고민 내용, 사진, 투표 결과와 추천 사유가 모두에게 공개됩니다. 개인정보는 적지 마세요.
       </p>
 
       <form
@@ -241,6 +226,20 @@ export default function CreatePage() {
             maxLength={60}
             required
           />
+
+          <div>
+            <label htmlFor="category" className="text-sm font-medium">카테고리 *</label>
+            <select
+              id="category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as Category)}
+              required
+              className="mt-2 w-full border px-4 py-3"
+            >
+              <option value="" disabled>카테고리를 선택해주세요.</option>
+              {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </div>
 
           <div>
             <label
@@ -326,10 +325,6 @@ export default function CreatePage() {
             <h2 className="text-lg font-bold">
               선택지
             </h2>
-
-            <p className="mt-1 text-sm text-gray-500">
-              최소 2개, 최대 5개의 선택지를 입력해주세요.
-            </p>
           </div>
 
           {options.map((option, index) => (
@@ -378,55 +373,27 @@ export default function CreatePage() {
             투표 설정
           </h2>
 
-          <fieldset>
-            <legend className="text-sm font-medium">
-              배심원 수
-            </legend>
-
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              {[3, 5, 7].map((count) => (
-                <Button
-                  key={count}
-                  variant={
-                    participantLimit === count
-                      ? 'primary'
-                      : 'secondary'
-                  }
-                  aria-pressed={participantLimit === count}
-                  onClick={() => setParticipantLimit(count)}
-                >
-                  {count}명
-                </Button>
-              ))}
+          <div>
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor="deadline" className="text-sm font-medium">투표 마감 시간</label>
+              <output htmlFor="deadline" className="text-xl font-bold text-burgundy">{deadlines[deadlineIndex].label} 뒤</output>
             </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-sm font-medium">
-              투표 마감 시간
-            </legend>
-
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              {[1, 6, 24].map((hour) => (
-                <Button
-                  key={hour}
-                  variant={
-                    deadlineHours === hour
-                      ? 'primary'
-                      : 'secondary'
-                  }
-                  aria-pressed={deadlineHours === hour}
-                  onClick={() => setDeadlineHours(hour)}
-                >
-                  {hour}시간
-                </Button>
-              ))}
+            <input
+              id="deadline"
+              type="range"
+              className="deadline-bar"
+              min={0}
+              max={deadlines.length - 1}
+              step={1}
+              value={deadlineIndex}
+              aria-valuetext={`${deadlines[deadlineIndex].label} 뒤 마감`}
+              onChange={(e) => setDeadlineIndex(Number(e.target.value))}
+              style={{ '--filled': `${100 * deadlineIndex / (deadlines.length - 1)}%` } as CSSProperties}
+            />
+            <div aria-hidden="true" className="deadline-steps">
+              {deadlines.map((item, index) => <span key={item.minutes} className={index === deadlineIndex ? 'is-selected' : ''}>{item.label}</span>)}
             </div>
-
-            <p className="mt-3 text-xs text-gray-500">
-              고민 등록 시점부터 마감 시간이 계산됩니다.
-            </p>
-          </fieldset>
+          </div>
         </section>
 
         {/* 오류 메시지 */}
