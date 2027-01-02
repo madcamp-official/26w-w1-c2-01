@@ -9,7 +9,7 @@ import {
 
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import { categories, unsupportedCategories, type Category } from '../types/category'
+import { categories, type Category } from '../types/category'
 import { PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
 
@@ -227,7 +227,7 @@ export default function CreatePage() {
               className="mt-2 w-full border px-4 py-3"
             >
               <option value="" disabled>카테고리를 선택해주세요.</option>
-              {Object.entries(categories).map(([value, name]) => <option key={value} value={value} disabled={unsupportedCategories.has(value)}>{name}{unsupportedCategories.has(value) && ' (준비 중)'}</option>)}
+              {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
             </select>
           </div>
 

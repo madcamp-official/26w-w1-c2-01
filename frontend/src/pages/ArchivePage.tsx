@@ -6,7 +6,7 @@ import { PageTurn, PixelBook } from '../components/PixelBook'
 import { canTurnPages } from '../utils/pixelBook'
 import { useAuth } from '../components/auth'
 import { caseNumber, sampleSummaries } from '../mocks/samples'
-import { categories, categoryName, unsupportedCategories } from '../types/category'
+import { categories, categoryName } from '../types/category'
 import Button from '../components/ui/Button'
 
 const mobile = window.matchMedia('(max-width: 767px)')
@@ -18,9 +18,7 @@ const filters = [['', '전체'], ...Object.entries(categories)]
 
 /** Closed cases of one category, or of all when it is empty. */
 async function readCategory(category: string) {
-  // The backend answers 400 for categories it does not know yet.
-  const rows = unsupportedCategories.has(category) ? []
-    : await list<Summary>('decisions', '&status=CLOSED' + (category && '&category=' + category))
+  const rows = await list<Summary>('decisions', '&status=CLOSED' + (category && '&category=' + category))
   return [...rows, ...sampleSummaries.filter(row => !category || row.category === category)]
 }
 

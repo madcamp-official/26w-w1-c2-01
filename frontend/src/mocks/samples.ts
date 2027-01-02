@@ -41,7 +41,7 @@ const samples: Sample[] = [
   { category: 'CAREER', title: '방학에 인턴 vs 계절학기', jurySize: 5, role: 'voter', my: 1, achievements: ['소수 의견'],
     description: '3학년이고 졸업 학점은 6학점이 모자라요. 인턴은 합격한 상태입니다.',
     options: [['인턴', 4, '합격한 기회는 잡아야죠.', '학점은 학기 중에도 채울 수 있어요.'], ['계절학기', 1, '막학기가 편해져요.']] },
-  { category: 'DAILY', title: '알람 몇 개 맞추는 게 좋을까?', jurySize: 3, role: 'voter', my: 0, achievements: ['만장일치'],
+  { category: 'ETC', title: '알람 몇 개 맞추는 게 좋을까?', jurySize: 3, role: 'voter', my: 0, achievements: ['만장일치'],
     description: '아침 9시 수업인데 매번 늦잠을 자요.',
     options: [['하나만, 대신 멀리 두기', 3, '일어나서 꺼야 잠이 깨요.'], ['5분 간격으로 여러 개', 0]] },
   { category: 'FOOD', title: '야식 시킬까, 그냥 잘까?', jurySize: 3,
@@ -50,7 +50,7 @@ const samples: Sample[] = [
   { category: 'FASHION', title: '졸업사진에 입을 옷', jurySize: 5,
     description: '야외 촬영이고 가운 안에 입을 옷이에요.',
     options: [['흰 셔츠', 4, '가운 색과 상관없이 깔끔해요.'], ['니트', 1, '날이 추우면 니트가 나아요.']] },
-  { category: 'DAILY', title: '주말 오후, 집에서 뭐 할까?', jurySize: 3,
+  { category: 'ETC', title: '주말 오후, 집에서 뭐 할까?', jurySize: 3,
     description: '나가기는 싫은데 하루를 그냥 보내기는 아까워요.',
     options: [['밀린 드라마 보기', 2, '쉬는 것도 계획이에요.'], ['방 청소', 0], ['베이킹', 0]] },
   { category: 'CAREER', title: '팀플 발표, 자원할까?', jurySize: 7,
@@ -61,8 +61,14 @@ const samples: Sample[] = [
     options: [['중고로 판다', 0], ['한 달만 더 둔다', 0]] },
   { category: 'FOOD', title: '친구 생일 케이크 맛 고르기', jurySize: 5, role: 'owner', hoursLeft: 5,
     description: '친구 취향을 정확히 모르겠어요.', options: [['초코', 2], ['생크림', 1]] },
-  { category: 'CAREER', title: '노트북, 지금 바꿀까?', jurySize: 3, role: 'voter', my: 0, hoursLeft: 11,
+  { category: 'SHOPPING', title: '노트북, 지금 바꿀까?', jurySize: 3, role: 'voter', my: 0, hoursLeft: 11,
     description: '배터리가 두 시간밖에 안 가요.', options: [['바꾼다', 1], ['버틴다', 0]] },
+  { category: 'SHOPPING', title: '무선 이어폰, 세일할 때 살까?', jurySize: 3,
+    description: '지금 쓰는 이어폰은 한쪽이 가끔 끊겨요. 세일은 이번 주까지입니다.',
+    options: [['지금 산다', 2, '끊기기 시작하면 금방 고장 나요.', '어차피 살 거면 쌀 때 사세요.'], ['고장 날 때까지 쓴다', 1]] },
+  { category: 'RELATIONSHIP', title: '오랜만에 친구에게 먼저 연락할까?', jurySize: 3,
+    description: '싸운 건 아닌데 1년 정도 연락이 끊겼어요. 다음 주가 친구 생일입니다.',
+    options: [['생일에 맞춰 연락한다', 3, '생일만큼 좋은 핑계가 없어요.', '친구도 기다리고 있을지 몰라요.'], ['연락을 기다린다', 0]] },
 ]
 
 const closed = (sample: Sample) => sample.hoursLeft === undefined
