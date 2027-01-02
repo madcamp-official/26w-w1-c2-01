@@ -1,0 +1,184 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum DecisionStatus {
+  WAITING
+  VOTING
+  CLOSED
+}
+
+enum Verdict {
+  WINNER
+  JOINT
+  CONSENSUS
+  SINGLE
+  NO_VOTES
+}
+
+enum MatchingStatus {
+  ACTIVE
+  SKIPPED
+  EXPIRED
+  VOTED
+}
+
+enum SuggestionStatus {
+  PENDING
+  PROPOSED
+  PASSED
+  EXPIRED
+}
+
+enum NotificationType {
+  DECISION_COMPLETED @map("decision:completed")
+  VOTE_COMPLETED     @map("vote:completed")
+  SUGGESTION_WON     @map("suggestion:won")
+}
+
+model User {
+  id            Int            @id @default(autoincrement()) @db.UnsignedInt
+  googleSub     String         @unique @map("google_sub") @db.VarChar(255)
+  username      String?        @unique @db.VarChar(20)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.DateTime(3)
+  sessions      Session[]
+  decisions     Decision[]
+  images        Image[]
+  matchings     Matching[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Session {
+  id               Int       @id @default(autoincrement()) @db.UnsignedInt
+  userId           Int       @map("user_id") @db.UnsignedInt
+  accessTokenHash  Bytes     @unique @map("access_token_hash") @db.Binary(32)
+  refreshTokenHash Bytes?    @unique @map("refresh_token_hash") @db.Binary(32)
+  expiresAt        DateTime  @map("expires_at") @db.DateTime(3)
+  refreshExpiresAt DateTime? @map("refresh_expires_at") @db.DateTime(3)
+  revokedAt        DateTime? @map("revoked_at") @db.DateTime(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("sessions")
+}
+
+model Decision {
+  id              Int            @id @default(autoincrement()) @db.UnsignedInt
+  authorId        Int            @map("author_id") @db.UnsignedInt
+  title           String         @db.VarChar(100)
+  description     String         @db.Text
+  allowSuggestion Boolean        @map("allow_suggestion")
+  jurySize        Int            @default(3) @map("jury_size") @db.UnsignedSmallInt
+  status          DecisionStatus
+  closesAt        DateTime       @map("closes_at") @db.DateTime(3)
+  closedAt        DateTime?      @map("closed_at") @db.DateTime(3)
+  verdict         Verdict?
+  createdAt       DateTime       @default(now()) @map("created_at") @db.DateTime(3)
+  author          User           @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  images          Image[]
+  matchings       Matching[]
+  options         Option[]
+  notifications   Notification[]
+
+  @@index([status, closesAt])
+  @@index([authorId, id])
+  @@map("decisions")
+}
+
+model Image {
+  id         Int       @id @default(autoincrement()) @db.UnsignedInt
+  uploaderId Int       @map("uploader_id") @db.UnsignedInt
+  decisionId Int?      @map("decision_id") @db.UnsignedInt
+  storageKey String    @unique @map("storage_key") @db.VarChar(512)
+  position   Int?      @db.UnsignedSmallInt
+  createdAt  DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  uploader   User      @relation(fields: [uploaderId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decision   Decision? @relation(fields: [decisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([decisionId, position])
+  @@map("images")
+}
+
+model Matching {
+  id                   Int               @id @default(autoincrement()) @db.UnsignedInt
+  decisionId           Int               @map("decision_id") @db.UnsignedInt
+  userId               Int               @map("user_id") @db.UnsignedInt
+  status               MatchingStatus
+  suggestionStatus     SuggestionStatus? @map("suggestion_status")
+  expiresAt            DateTime          @map("expires_at") @db.DateTime(3)
+  createdAt            DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  /// MySQL generated columns. Never supply these in writes.
+  activeUserId         Int?              @unique @default(dbgenerated()) @map("active_user_id") @db.UnsignedInt
+  suggestionDecisionId Int?              @unique @default(dbgenerated()) @map("suggestion_decision_id") @db.UnsignedInt
+  decision             Decision          @relation(fields: [decisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  suggestion           Option?
+  vote                 Vote?
+
+  @@unique([decisionId, id])
+  @@unique([decisionId, id, userId])
+  @@index([decisionId, status, expiresAt])
+  @@index([userId, status, decisionId])
+  @@map("matchings")
+}
+
+model Option {
+  id                   Int       @id @default(autoincrement()) @db.UnsignedInt
+  decisionId           Int       @map("decision_id") @db.UnsignedInt
+  text                 String    @db.VarChar(255)
+  position             Int       @db.UnsignedSmallInt
+  proposedByMatchingId Int?      @unique @map("proposed_by_matching_id") @db.UnsignedInt
+  createdAt            DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  decision             Decision  @relation(fields: [decisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposedBy           Matching? @relation(fields: [decisionId, proposedByMatchingId], references: [decisionId, id], onDelete: Restrict, onUpdate: Restrict)
+  votes                Vote[]
+
+  @@unique([decisionId, text])
+  @@unique([decisionId, proposedByMatchingId])
+  @@unique([decisionId, position])
+  @@unique([decisionId, id])
+  @@map("options")
+}
+
+model Vote {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  decisionId Int      @map("decision_id") @db.UnsignedInt
+  userId     Int      @map("user_id") @db.UnsignedInt
+  matchingId Int      @unique @map("matching_id") @db.UnsignedInt
+  optionId   Int      @map("option_id") @db.UnsignedInt
+  reason     String?  @db.VarChar(500)
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  matching   Matching @relation(fields: [decisionId, matchingId, userId], references: [decisionId, id, userId], onDelete: Restrict, onUpdate: Restrict)
+  option     Option   @relation(fields: [decisionId, optionId], references: [decisionId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([decisionId, userId])
+  @@unique([decisionId, matchingId, userId])
+  @@index([decisionId, optionId])
+  @@index([userId, id])
+  @@map("votes")
+}
+
+model Notification {
+  id         Int              @id @default(autoincrement()) @db.UnsignedInt
+  userId     Int              @map("user_id") @db.UnsignedInt
+  decisionId Int              @map("decision_id") @db.UnsignedInt
+  type       NotificationType
+  readAt     DateTime?        @map("read_at") @db.DateTime(3)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.DateTime(3)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decision   Decision         @relation(fields: [decisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([userId, decisionId, type])
+  @@index([userId, id])
+  @@index([userId, readAt])
+  @@map("notifications")
+}

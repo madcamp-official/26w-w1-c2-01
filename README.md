@@ -12,8 +12,8 @@
 
 | 이름 | 학교 | GitHub | 역할 |
 |---|---|---|---|
-| 팀원 1 |  |  |  |
-| 팀원 2 |  |  |  |
+| 오현채 | 숙명여대 | https://github.com/ohc0224 | frontend |
+| 전지호 | KAIST | https://github.com/elecball | backend |
 
 ---
 
@@ -47,7 +47,7 @@
 
 ### 핵심 기능
 
-- [ ] 로그인: Google 로그인 후 아이디 중복 확인
+- [ ] 로그인: Google 로그인 후 아이디 중복 확인 및 최초 1회 등록 (변경 불가)
 - [ ] 안건 등록: 제목·상황·선택지 입력, 제안 허용 여부·배심원 수·마감 설정
 - [ ] 익명 배정: 기본 3명 배정, 참여 부족·마감 임박 안건 우선 배정 및 건너뛰기
 - [ ] 와일드카드: 제안 허용 시 첫 배심원이 선택지 1개 추가 또는 제안 포기
@@ -82,35 +82,15 @@
 
 ## DB 스키마
 
-<!-- ERD 이미지 또는 테이블 정의 -->
+[![익명 배심원단 ERD · 테이블 8개와 관계 14개](docs/erd.svg)](docs/erd.svg)
 
-### 테이블 목록
-
-| 테이블명 | 설명 |
-|---|---|
-|  |  |
-|  |  |
-
-### 주요 테이블 스키마
-
-```sql
--- 예시
-CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  ...
-);
-```
+[ERD 확대 보기](docs/erd.svg) · [테이블별 필드 및 제약조건](docs/db-schema.md)
 
 ---
 
 ## API 문서
 
-| Method | Endpoint | 설명 | 요청 | 응답 | 인증 |
-|---|---|---|---|---|---|
-| GET |  |  |  |  |  |
-| POST |  |  |  |  |  |
-| PUT |  |  |  |  |  |
-| DELETE |  |  |  |  |  |
+[기능별 API 명세서](docs/api.md)
 
 ---
 
@@ -130,14 +110,18 @@ npm install
 
 # 실행
 npm run dev
+
+# 개별 실행 시 각각 별도 터미널에서 실행
+npm run dev:frontend  # http://localhost:3000
+npm run dev:backend   # http://localhost:8080
 ```
 
 ### 기술 스택
 
 | 분류 | 사용 기술 |
 |---|---|
-| Frontend |  |
-| Backend | Node.js, Express, TypeScript, Firebase Authentication |
+| Frontend | Vite |
+| Backend | Node.js 26, Express, TypeScript, Google OAuth 2.0 |
 | Database | MySQL 9.7 LTS, Prisma ORM |
 | Deployment | Cloudflare DNS |
 | 기타 |  |
