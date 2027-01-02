@@ -203,3 +203,15 @@ label.jury-option.is-selected { border:0; background:#ffd57a; --edge:var(--ink);
 .deadline-steps span::before { content:""; width:3px; height:6px; margin-bottom:3px; background:var(--ink); }
 .deadline-steps .is-selected { color:var(--color-burgundy); font-weight:700; }
 @media (max-width:480px) { .deadline-steps { font-size:.6875rem; letter-spacing:-.04em; } }
+
+/* Notifications */
+.notice-count { position:absolute; top:0; right:0; min-width:18px; padding-inline:3px; background:var(--color-burgundy); color:#fff; font-size:.75rem; font-weight:700; line-height:18px; text-align:center; }
+.notice-panel, .notice-toast > div { background:var(--color-paper); color:var(--ink); border:3px solid var(--ink); box-shadow:inset 0 0 0 3px var(--color-gold); }
+.notice-panel { position:absolute; top:calc(100% + .75rem); right:0; z-index:20; width:22rem; padding:3px; text-align:left; }
+.notice-toast { position:fixed; right:1rem; bottom:1rem; z-index:20; width:min(22rem,calc(100% - 2rem)); text-align:left; }
+.notice-toast > div { padding:3px; }
+.notice-link { display:block; padding:1rem; overflow-wrap:anywhere; }
+.notice-link:hover { background:#ffe6b3; }
+.notice-panel li + li { border-top:3px dotted #a8695c; }
+.notice-dot { display:inline-block; width:9px; height:9px; margin-right:.5rem; background:var(--color-burgundy); vertical-align:1px; }
+@media (max-width:640px) { .notice-panel { position:fixed; top:9rem; right:1rem; left:1rem; width:auto; } }

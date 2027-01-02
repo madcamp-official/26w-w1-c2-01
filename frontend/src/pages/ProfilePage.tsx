@@ -3,8 +3,10 @@ import { Link } from 'react-router'
 import Button from '../components/ui/Button'
 import LogoutButton from '../components/LogoutButton'
 import { PixelBook } from '../components/PixelBook'
+import DeleteCaseButton from '../components/DeleteCaseButton'
 import CaseReference from '../components/CaseReference'
 import Card from '../components/ui/Card'
+import { sampleName } from '../mocks/samples'
 import { readMyActivity, type ActivityResponse } from '../api/results'
 
 const tabs = { owner: '내가 접수한 고민', voter: '내가 참여한 안건' } as const
@@ -47,13 +49,17 @@ export default function ProfilePage() {
       {history.length === 0 ? <Card><p>아직 {tabs[role]} 기록이 없어요.</p>
         <Link className="underline" to={role === 'owner' ? '/create' : '/match'}>{role === 'owner' ? '고민 등록하기' : '투표 참여하기'}</Link></Card>
         : visible.length === 0 ? <Card>선택한 상태에 해당하는 기록이 없어요.</Card>
-        : visible.map(item => <Link key={item.id} className="file-entry" to={`/result/${item.id}`}>
+        : visible.map(item => <div key={item.id} className="file-entry"><Link className="flex min-w-0 flex-1 items-center gap-4" to={`/result/${item.id}`}>
           <div className="min-w-0 flex-1 space-y-2 break-words">
             <CaseReference name={item.name} status={item.finished ? undefined : item.status} />
             <h3 className="text-lg font-bold">{item.title}</h3>
           </div>
           {item.finished && <span className="verdict-stamp"><span>판정</span> <span>완료</span></span>}
-        </Link>)}
+        </Link>
+          {/* Example cases exist only on this screen, so there is nothing to delete. */}
+          {role === 'owner' && !sampleName(item.id) && <DeleteCaseButton id={item.id} title={item.title}
+            onDeleted={() => setData({ kind: 'list', items: items.filter(other => other !== item) })} />}
+        </div>)}
     </>}
   </section>
 }

@@ -54,6 +54,9 @@ export async function createDecision(input: CreateDecisionInput) {
   }
 }
 
+/** Requested from the backend, which answers 404 until it supports deletion. */
+export const deleteDecision = (id: string) => request<null>('decisions/' + id, { method: 'DELETE' })
+
 export async function findMatch() {
   return post<{id:number; decisionId:number; expiresAt:string} | null>('matching')
 }
