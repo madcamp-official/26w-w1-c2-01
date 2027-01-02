@@ -1,3 +1,4 @@
+import { likeFields, likeState } from './likes.js'
 import { Router } from 'express'
 import { z } from 'zod'
 import { badgesFor } from './badges.js'
@@ -179,7 +180,7 @@ juryDecisions.get('/:id/result', async (req, res) => {
   const userId: number | null = res.locals.user?.id ?? null
   const now = new Date()
   const row = await getDb().decision.findUnique({ where: { id: parsedId.data }, select: {
-    authorId: true, status: true, closesAt: true, jurySize: true, verdict: true,
+    ...likeFields(userId), authorId: true, status: true, closesAt: true, jurySize: true, verdict: true,
     options: { orderBy: { position: 'asc' }, select: { id: true } },
     matchings: { where: { vote: { isNot: null } }, orderBy: { id: 'asc' },
       select: { userId: true, vote: { select: { id: true, optionId: true, reason: true } } } },
@@ -196,7 +197,7 @@ juryDecisions.get('/:id/result', async (req, res) => {
   const verdict = row.verdict ?? (highest === 0 ? 'NO_VOTES' : votes.length === 1 ? 'SINGLE' : winnerOptionIds.length > 1 ? 'JOINT' : votes.length < row.jurySize ? 'CONSENSUS' : 'WINNER')
   const myVote = userId === null ? undefined : votes.find(vote => vote.userId === userId)
   const badges = userId === null ? [] : badgesFor(votes, row.jurySize, myVote)
-  res.json({ verdict, winnerOptionIds, voteCount: votes.length, jurySize: row.jurySize, tally,
+  res.json({ ...likeState(row), verdict, winnerOptionIds, voteCount: votes.length, jurySize: row.jurySize, tally,
     myOptionId: myVote?.optionId ?? null, badges })
 })
 

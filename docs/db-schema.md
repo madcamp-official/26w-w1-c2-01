@@ -1,10 +1,10 @@
 # DB 스키마
 
-[API 명세](api.md) · MySQL / Prisma 설계안 · 10개 테이블
+[API 명세](api.md) · MySQL / Prisma 설계안 · 11개 테이블
 
 ## ERD
 
-[![핵심 테이블 ERD · 신고와 차단은 아래 표 참조](erd.svg)](erd.svg)
+[![핵심 테이블 ERD · 신고·차단·공감은 아래 표 참조](erd.svg)](erd.svg)
 
 화살표는 FK에서 참조 테이블로 향한다. PK는 기본 키, FK는 외래 키, UK는 고유 키다.
 
@@ -354,5 +354,32 @@ ALTER TABLE `author_blocks` ADD CONSTRAINT `author_blocks_author_id_fkey` FOREIG
 
 ALTER TABLE `author_blocks` ADD CONSTRAINT `author_blocks_decision_id_fkey` FOREIGN KEY (`decision_id`) REFERENCES `decisions`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
 
+
+```
+
+## decision_likes · 종료 고민 공감
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| id | INT UNSIGNED | O | PK |
+| user_id | INT UNSIGNED | O | 공감한 사용자 FK |
+| decision_id | INT UNSIGNED | O | 종료된 고민 FK |
+| created_at | DATETIME(3) | O | 공감 시각 |
+
+```sql
+CREATE TABLE `decision_likes` (
+    `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` INTEGER UNSIGNED NOT NULL,
+    `decision_id` INTEGER UNSIGNED NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `decision_likes_decision_id_idx`(`decision_id`),
+    UNIQUE INDEX `decision_likes_user_id_decision_id_key`(`user_id`, `decision_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `decision_likes` ADD CONSTRAINT `decision_likes_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `decision_likes` ADD CONSTRAINT `decision_likes_decision_id_fkey` FOREIGN KEY (`decision_id`) REFERENCES `decisions`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
 
 ```

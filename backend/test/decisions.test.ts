@@ -121,7 +121,7 @@ test('decision API with MySQL', async t => {
     await api.get(mine).set('Cookie', other.cookie).expect(200, { items: [], nextCursor: null })
     const all = await api.get(base + '?status=VOTING').set('Cookie', other.cookie).expect(200)
     const row = all.body.items.find((item: { id: number }) => item.id === decisionId)
-    assert.deepEqual(Object.keys(row).sort(), ['category', 'closesAt', 'createdAt', 'id', 'jurySize', 'status', 'title', 'voteCount'])
+    assert.deepEqual(Object.keys(row).sort(), ['category', 'closesAt', 'createdAt', 'id', 'isLiked', 'jurySize', 'likeCount', 'status', 'title', 'voteCount'])
     assert.ok(all.body.items.every((x: { status: string }) => x.status === 'VOTING'))
   })
 

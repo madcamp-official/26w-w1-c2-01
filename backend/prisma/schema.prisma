@@ -54,6 +54,7 @@ model User {
   images        Image[]
   matchings     Matching[]
   notifications Notification[]
+  likes         DecisionLike[]
   reports       Report[]
   blocks        AuthorBlock[] @relation("Blocker")
   blockedBy     AuthorBlock[] @relation("BlockedAuthor")
@@ -92,6 +93,7 @@ model Decision {
   matchings       Matching[]
   options         Option[]
   notifications   Notification[]
+  likes           DecisionLike[]
   reports         Report[]
   sourceBlocks    AuthorBlock[]
 
@@ -219,4 +221,17 @@ model AuthorBlock {
 
   @@unique([blockerId, authorId])
   @@map("author_blocks")
+}
+
+model DecisionLike {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId     Int      @map("user_id") @db.UnsignedInt
+  decisionId Int      @map("decision_id") @db.UnsignedInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  decision   Decision @relation(fields: [decisionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([userId, decisionId])
+  @@index([decisionId])
+  @@map("decision_likes")
 }

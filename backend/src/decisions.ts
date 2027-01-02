@@ -1,3 +1,4 @@
+import { likeFields, likeState, updateLike } from './likes.js'
 import { Router, type Request, type Response } from 'express'
 import { z } from 'zod'
 import { canReadDecision, decisionAccess } from './decision-access.js'
@@ -78,17 +79,22 @@ decisions.post('/', requireUser, async (req, res) => {
   }
 })
 
-const summary = {
-  id: true, title: true, category: true, status: true, jurySize: true, closesAt: true, createdAt: true,
-  _count: { select: { matchings: { where: { vote: { isNot: null } } } } },
-} satisfies Prisma.DecisionSelect
+decisions.put('/:id/like', requireUser, updateLike)
+decisions.delete('/:id/like', requireUser, updateLike)
 
-type Summary = Prisma.DecisionGetPayload<{ select: typeof summary }>
+const summary = (userId?: number | null) => ({
+  ...likeFields(userId),
+  id: true, title: true, category: true, status: true, jurySize: true, closesAt: true, createdAt: true,
+  _count: { select: { likes: true, matchings: { where: { vote: { isNot: null } } } } },
+} satisfies Prisma.DecisionSelect)
+
+type Summary = Prisma.DecisionGetPayload<{ select: ReturnType<typeof summary> }>
 
 function toSummary(row: Summary, now: Date) {
   return {
     id: row.id, title: row.title, category: row.category, jurySize: row.jurySize, closesAt: row.closesAt, createdAt: row.createdAt,
     status: row.closesAt <= now ? 'CLOSED' : row.status,
+    ...likeState(row),
     voteCount: row._count.matchings,
   }
 }
@@ -110,7 +116,7 @@ async function list(req: Request, res: Response, authorId?: number) {
     where: {
       author: res.locals.user ? { blockedBy: { none: { blockerId: res.locals.user.id } } } : undefined,
       authorId, category, id: cursor ? { lt: cursor } : undefined, ...statusFilter(res.locals.user ? status : 'CLOSED', now) },
-    orderBy: { id: 'desc' }, take: limit + 1, select: summary,
+    orderBy: { id: 'desc' }, take: limit + 1, select: summary(res.locals.user?.id),
   })
   res.json({
     items: rows.slice(0, limit).map(row => toSummary(row, now)),
@@ -130,7 +136,7 @@ decisions.get('/:id/status', requireUser, async (req, res) => {
   const row = await getDb().decision.findUnique({
     where: { id: parsed.data },
     select: {
-      ...summary,
+      ...summary(res.locals.user.id),
       matchings: {
         where: { userId: res.locals.user.id, vote: { isNot: null } },
         select: { id: true }, take: 1,
@@ -150,7 +156,7 @@ decisions.get('/:id', async (req, res) => {
   const row = await getDb().decision.findUnique({
     where: { id: parsed.data },
     select: {
-      ...summary, ...decisionAccess(userId, now), description: true,
+      ...summary(userId), ...decisionAccess(userId, now), description: true,
       images: { orderBy: { position: 'asc' }, select: { id: true } },
       options: { orderBy: { position: 'asc' }, select: { id: true, text: true } },
     },

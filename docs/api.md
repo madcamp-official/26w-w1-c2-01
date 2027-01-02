@@ -19,6 +19,8 @@
 | 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) | O |
 | 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) | O |
 | 이미지 | DELETE | `/api/images/{id}` | [미첨부 이미지 삭제](#미첨부-이미지-삭제) | O |
+| 공감 | PUT | `/api/decisions/{id}/like` | [종료 고민 공감](#종료-고민-공감) | O |
+| 공감 | DELETE | `/api/decisions/{id}/like` | [공감 취소](#공감-취소) | O |
 | 신고 | POST | `/api/decisions/{id}/reports` | [고민 신고](#고민-신고) | O |
 | 차단 | PUT | `/api/decisions/{id}/block` | [작성자 차단](#작성자-차단) | O |
 | 차단 | GET | `/api/users/me/blocks` | [내 차단 목록](#내-차단-목록) | O |
@@ -348,6 +350,8 @@ Location: /login?error=access_denied
 | `category` | string | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC |
 | `createdAt` | string | O | 등록 시각 |
 | `status` | string | O | VOTING 투표 중, CLOSED 종료 |
+| `likeCount` | integer | O | 공감 수 |
+| `isLiked` | boolean | O | 내 공감 여부 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
 | `closesAt` | string | O | 마감 시각 |
@@ -387,6 +391,8 @@ Location: /login?error=access_denied
 | `category` | string | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC |
 | `createdAt` | string | O | 등록 시각 |
 | `status` | string | O | VOTING 투표 중, CLOSED 종료 |
+| `likeCount` | integer | O | 공감 수 |
+| `isLiked` | boolean | O | 내 공감 여부 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
 | `closesAt` | string | O | 마감 시각 |
@@ -516,6 +522,47 @@ Location: /login?error=access_denied
 ```json
 {"error":{"code":"IMAGE_ATTACHED","message":"이미 등록한 고민의 이미지는 삭제할 수 없습니다."}}
 ```
+
+## 공감
+
+고민 목록·상세·결과와 내 고민 목록에서 아래 두 필드를 반환한다. `status`가 `CLOSED`이거나 결과 조회가 성공한 경우에만 공감 버튼을 표시한다. 비로그인 사용자는 공감 수를 볼 수 있고 버튼을 누르면 로그인을 안내한다.
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `likeCount` | integer | O | 전체 공감 수 |
+| `isLiked` | boolean | O | 내가 공감했으면 true, 비로그인은 false |
+
+두 요청 모두 경로의 `id`는 고민 ID이며 요청 본문은 없다. 같은 요청을 반복해도 한 번만 반영된다. 성공 응답으로 버튼 상태와 공감 수를 갱신한다.
+
+### 종료 고민 공감
+
+`PUT /api/decisions/{id}/like`
+
+#### 공감 성공: `200 OK`
+
+```json
+{"likeCount": 8, "isLiked": true}
+```
+
+### 공감 취소
+
+`DELETE /api/decisions/{id}/like`
+
+#### 취소 성공: `200 OK`
+
+```json
+{"likeCount": 7, "isLiked": false}
+```
+
+### 공감 공통 오류
+
+#### 진행 중인 고민: `409 Conflict`
+
+```json
+{"error":{"code":"RESULT_PENDING","message":"종료된 고민에만 공감할 수 있습니다."}}
+```
+
+미로그인 시 `401 Unauthorized`, 잘못된 ID는 `400 Bad Request`, 존재하지 않는 고민은 `404 Not Found`를 반환한다.
 
 ## 신고와 차단
 
@@ -843,6 +890,8 @@ Location: /login?error=access_denied
 | `category` | string | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC |
 | `createdAt` | string | O | 등록 시각 |
 | `status` | string | O | VOTING 투표 중, CLOSED 종료 |
+| `likeCount` | integer | O | 공감 수 |
+| `isLiked` | boolean | O | 내 공감 여부 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
 | `closesAt` | string | O | 마감 시각 |

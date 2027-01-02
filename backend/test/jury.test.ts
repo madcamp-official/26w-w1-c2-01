@@ -54,6 +54,9 @@ test('jury workflow, results, activity and notifications with MySQL', async t =>
   const detail = await api.get(`${base}/${decisionId}`).set('Cookie', jurorCookie).expect(200)
   assert.equal(detail.body.options.length, 2)
   const option = detail.body.options[0]
+  const likePath = base + '/' + decisionId + '/like'
+  await api.put(likePath).expect(401)
+  await api.put(likePath).set('Cookie', jurorCookie).expect(409)
 
 
   const vote = await api.post(`${base}/${decisionId}/votes`).set('Cookie', jurorCookie)
@@ -63,10 +66,20 @@ test('jury workflow, results, activity and notifications with MySQL', async t =>
     .send({ optionId: option.id }).expect(410)
   assert.equal(duplicate.body.error.code, 'DECISION_CLOSED')
 
+  const like = () => api.put(likePath).set('Cookie', jurorCookie).expect(200, { likeCount: 1, isLiked: true })
+  await Promise.all([like(), like()])
   const publicResult = await api.get(`${base}/${decisionId}/result`).expect(200)
+  assert.equal(publicResult.body.likeCount, 1)
+  assert.equal(publicResult.body.isLiked, false)
   assert.equal(publicResult.body.myOptionId, null)
   assert.deepEqual(publicResult.body.badges, [])
   const result = await api.get(`${base}/${decisionId}/result`).set('Cookie', jurorCookie).expect(200)
+  assert.equal(result.body.isLiked, true)
+  assert.equal((await api.get(base).set('Cookie', jurorCookie)).body.items[0].isLiked, true)
+  assert.equal((await api.get(base + '/' + decisionId)).body.likeCount, 1)
+  for (let i = 0; i < 2; i++) {
+    await api.delete(likePath).set('Cookie', jurorCookie).expect(200, { likeCount: 0, isLiked: false })
+  }
   assert.equal(result.body.verdict, 'SINGLE')
   assert.deepEqual(result.body.winnerOptionIds, [option.id])
   assert.deepEqual(result.body.badges.sort(), ['UNANIMOUS'].sort())
