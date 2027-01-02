@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router'
 
+import { AuthLayout, ProtectedRoute } from './components/AuthLayout'
 import MainLayout from './components/layout/MainLayout'
 
 import HomePage from './pages/HomePage'
@@ -16,17 +17,21 @@ import NotFoundPage from './pages/NotFoundPage'
 function App() {
   return (
     <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/create" element={<CreatePage />} />
-        <Route path="/match" element={<MatchPage />} />
-        <Route path="/vote/:id" element={<VotePage />} />
-        <Route path="/result/:id" element={<ResultPage />} />
-        <Route path="/archive" element={<ArchivePage />} />
-        <Route path="/archive/:id" element={<ReplayPage />} />
-        <Route path="/activity" element={<ActivityPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+      <Route element={<AuthLayout />}>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/archive" element={<ArchivePage />} />
+          <Route path="/archive/:id" element={<ReplayPage />} />
+          <Route path="/result/:id" element={<ResultPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/create" element={<CreatePage />} />
+            <Route path="/match" element={<MatchPage />} />
+            <Route path="/vote/:id" element={<VotePage />} />
+            <Route path="/activity" element={<ActivityPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Route>
     </Routes>
   )

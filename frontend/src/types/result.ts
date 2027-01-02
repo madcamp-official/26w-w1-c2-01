@@ -1,7 +1,7 @@
-﻿export interface WaitingResult {
+export interface WaitingResult {
   kind: 'waiting'
   title: string
-  role: 'owner' | 'voter'
+  role: 'owner' | 'voter' | 'proposer'
   status: 'voting' | 'extra'
   completed: number
   target: number

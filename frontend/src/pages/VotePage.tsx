@@ -1,6 +1,7 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Button from '../components/ui/Button'
+import CaseReference from '../components/CaseReference'
 import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
 import { readVote, finalizeOptions, submitVote } from '../mocks/voting'
@@ -70,7 +71,7 @@ function VotingForm({ id }: { id: string }) {
     const minutes = Math.max(0, Math.ceil((Date.parse(data.deadline) - now) / 60000))
     const phase = data.phase !== 'voted' && minutes === 0 ? 'closed' : data.phase
     return <>
-      <h2 className="break-words text-xl font-bold">{data.title}</h2>
+      <CaseReference id={id} status={{ suggest: '선택지 제안', waiting: '선택지 확정 대기', ready: '비공개 투표', voted: '제출 완료', closed: '투표 마감' }[phase]} /><h2 className="break-words text-xl font-bold">{data.title}</h2>
       <p className="whitespace-pre-wrap break-words">{data.description}</p>
       {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 이미지" className="max-h-72 w-full object-contain" />}
       <p className="text-sm text-gray-600">투표 완료 {data.participantCount} / {data.participantLimit}명 · {minutes ? `마감까지 ${minutes}분` : '마감'}</p>
@@ -82,31 +83,31 @@ function VotingForm({ id }: { id: string }) {
         <fieldset disabled={busy} className="space-y-2">
           <legend className="mb-2 font-semibold">{phase === 'ready' ? '투표할 선택지 한 개를 골라주세요' : '현재 선택지'}</legend>
           {data.options.map(o => phase === 'ready' ?
-            <label key={o.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 ${choice === o.id ? 'border-gray-900 bg-gray-100 font-semibold' : 'border-gray-300'}`}>
+            <label key={o.id} className={`jury-option flex cursor-pointer items-center gap-3 ${choice === o.id ? 'is-selected' : 'border-gray-300'}`}>
               <input type="radio" name="option" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} />
-              <span className="min-w-0 break-words">{o.label}</span>
-            </label> : <p key={o.id} className="break-words rounded-lg bg-gray-50 p-3">{o.label}</p>)}
+              <span className="min-w-0 break-words">{o.label}{o.suggested && <small className="ml-2 text-burgundy">내 제안</small>}</span>
+            </label> : <p key={o.id} className="jury-option break-words">{o.label}</p>)}
         </fieldset>
         {phase === 'waiting' && <p role="status">첫 번째 참여자가 선택지를 확정하면 투표할 수 있어요.</p>}
         {phase === 'suggest' && <>
-          <p>첫 번째 참여자로서 선택지 하나를 추가할 수 있어요.</p>
+          <p>등록자가 추가 제안을 허용했습니다. 첫 배심원의 와일드카드로 선택지 하나를 제안할 수 있어요.</p>
           <Input label="새 선택지" value={suggestion} maxLength={80} disabled={busy} onChange={e => setSuggestion(e.target.value)} />
           <div className="grid gap-2 sm:grid-cols-2">
-            <Button disabled={busy || !suggestion.trim()} onClick={() => send('suggest')}>선택지 제안</Button>
-            <Button variant="secondary" disabled={busy} onClick={() => send('skip')}>제안 건너뛰기</Button>
+            <Button disabled={busy || !suggestion.trim()} onClick={() => send('suggest')}>선택지 제안하기</Button>
+            <Button variant="secondary" disabled={busy} onClick={() => send('skip')}>제안 없이 투표하기</Button>
           </div>
         </>}
         {phase === 'ready' && <>
           <Input label="추천 이유 (선택)" disabled={busy} value={reason} onChange={e => setReason(e.target.value)} />
-          <Button disabled={busy || !choice} onClick={() => send('vote')}>{busy ? '제출 중…' : '투표 제출'}</Button>
+          <Button disabled={busy || !choice} onClick={() => send('vote')}>{busy ? '제출 중…' : '투표 제출'}</Button><p className="text-center text-sm text-brown">다른 배심원의 선택과 추천 이유는 투표 종료 후 공개됩니다.</p>
         </>}
       </>}
     </>
   }
 
-  return <section className="mx-auto max-w-2xl space-y-5">
-    <h1 className="text-3xl font-bold">블라인드 투표</h1>
-    <Card className="space-y-4">
+  return <section className="jury-room mx-auto max-w-2xl space-y-5">
+    
+    <Card className="jury-document space-y-4"><header className="jury-heading"><span className="pixel-seal" aria-hidden="true">決</span><h1>{data && data !== 'denied' && data.phase === 'suggest' ? '선택지 제안서' : '배심원 투표'}</h1></header>
       {renderContent()}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </Card>

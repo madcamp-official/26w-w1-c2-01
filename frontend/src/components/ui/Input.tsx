@@ -24,7 +24,7 @@ export default function Input({
       <input
         id={inputId}
         className={`
-          w-full rounded-lg border border-gray-300
+          w-full rounded-lg border border-brown/60
           bg-white px-4 py-3
           focus:outline-2 focus:outline-gray-700
           ${className}

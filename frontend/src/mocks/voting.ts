@@ -1,4 +1,4 @@
-﻿import type { VoteDetail } from '../types/voting'
+import type { VoteDetail } from '../types/voting'
 import { mockDecisions } from './decisions'
 
 const startedAt = Date.now()
@@ -24,9 +24,10 @@ const records = fixtures.map(sample => {
     id: sample.id, title: sample.title, description: sample.description, imageUrl: sample.imageUrl,
     options, deadline: new Date(startedAt + sample.hours * 3600000).toISOString(),
     participantLimit: 3, participantCount: sample.participants.length,
+    proposedAt: undefined as string | undefined,
     finalized: !sample.allowSuggestion || sample.participants.length > 0,
     first: sample.id === 'sample-weekend', assigned: false, skipped: false,
-    ballot: sample.participants.includes('local-user') ? { optionId: options[0].id, reason: '' } : undefined,
+    ballot: sample.participants.includes('local-user') ? { optionId: options[0].id, reason: '', votedAt: new Date(startedAt - 3600000).toISOString() } : undefined,
   }
 })
 
@@ -75,7 +76,8 @@ export async function finalizeOptions(id: string, suggestion?: string) {
     const label = suggestion.trim()
     if (!label || label.length > 80) throw new Error('선택지는 1~80자로 입력해 주세요.')
     if (item.options.some(o => o.label.toLowerCase() === label.toLowerCase())) throw new Error('이미 있는 선택지입니다.')
-    item.options.push({ id: crypto.randomUUID(), label })
+    item.proposedAt = new Date().toISOString()
+    item.options.push({ id: crypto.randomUUID(), label, suggested: true })
   }
   item.finalized = true
   return detail(item)
@@ -84,8 +86,31 @@ export async function finalizeOptions(id: string, suggestion?: string) {
 export async function submitVote(id: string, optionId: string, reason: string) {
   const item = requirePhase(id, 'ready')
   if (!item.options.some(o => o.id === optionId)) throw new Error('선택지를 확인해 주세요.')
-  item.ballot = { optionId, reason: reason.trim() }
+  item.ballot = { optionId, reason: reason.trim(), votedAt: new Date().toISOString() }
   item.participantCount++
   return detail(item)
 }
 
+
+export function myVoteHistory() {
+  return records.flatMap(r => {
+    if (!r.ballot) return []
+    return [{ id: r.id, at: r.ballot.votedAt, role: 'voter' as const,
+      choice: r.options.find(o => o.id === r.ballot?.optionId)?.label }]
+  })
+}
+
+// 공개 기록실에 필요한 정보만 반환한다.
+export function publicCaseRecords() {
+  return records.map(({ id, title, description, options, imageUrl, deadline, participantCount, participantLimit }) =>
+    ({ id, title, description, options: options.map(o => o.label), imageUrl, deadline, participantCount, participantLimit }))
+}
+
+export function myProposalHistory() {
+  return records.flatMap(r => {
+    const proposal = r.options.find(o => o.suggested)
+    if (!proposal || !r.proposedAt) return []
+    return [{ id: r.id, role: 'proposer' as const, at: r.proposedAt, proposal: proposal.label,
+      choice: r.options.find(o => o.id === r.ballot?.optionId)?.label }]
+  })
+}

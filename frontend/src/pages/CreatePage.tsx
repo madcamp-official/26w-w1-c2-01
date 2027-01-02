@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Link } from 'react-router'
 import {
@@ -204,20 +204,20 @@ export default function CreatePage() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl">
+    <section className="intake-document mx-auto max-w-3xl">
       <Link
-        to="/"
+        to="/archive"
         className="
           mb-6 inline-flex items-center gap-2
           text-sm text-gray-500
         "
       >
         <ArrowLeft size={16} />
-        메인으로 돌아가기
+        사건 기록실로 돌아가기
       </Link>
 
       <h1 className="text-3xl font-bold">
-        고민 등록하기
+        고민 접수
       </h1>
 
       <p className="mt-2 text-gray-500">
@@ -229,7 +229,7 @@ export default function CreatePage() {
         className="mt-8 flex flex-col gap-5"
       >
         {/* 고민 내용 */}
-        <Card className="space-y-5">
+        <section className="space-y-5 border-t border-gold/60 pt-5">
           <h2 className="text-lg font-bold">
             고민 내용
           </h2>
@@ -319,10 +319,10 @@ export default function CreatePage() {
               </div>
             )}
           </div>
-        </Card>
+        </section>
 
         {/* 선택지 */}
-        <Card className="space-y-5">
+        <section className="space-y-5 border-t border-gold/60 pt-5">
           <div>
             <h2 className="text-lg font-bold">
               선택지
@@ -397,17 +397,17 @@ export default function CreatePage() {
               className="h-5 w-5 shrink-0 accent-gray-900"
             />
           </label>
-        </Card>
+        </section>
 
         {/* 투표 설정 */}
-        <Card className="space-y-5">
+        <section className="space-y-5 border-t border-gold/60 pt-5">
           <h2 className="text-lg font-bold">
             투표 설정
           </h2>
 
           <fieldset>
             <legend className="text-sm font-medium">
-              참여 인원
+              배심원 수
             </legend>
 
             <div className="mt-3 grid grid-cols-3 gap-3">
@@ -454,7 +454,7 @@ export default function CreatePage() {
               고민 등록 시점부터 마감 시간이 계산됩니다.
             </p>
           </fieldset>
-        </Card>
+        </section>
 
         {/* 오류 메시지 */}
         {error && (
@@ -470,7 +470,7 @@ export default function CreatePage() {
         )}
 
         <Button type="submit" className="w-full">
-          고민 등록하기
+          고민 접수하기
         </Button>
       </form>
     </section>

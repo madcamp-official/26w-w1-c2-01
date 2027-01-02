@@ -12,8 +12,8 @@ export default function Card({
   return (
     <div
       className={`
-        rounded-xl border border-gray-200
-        bg-white p-6 ${className}
+        rounded border border-gold/60
+        bg-paper p-5 sm:p-6 ${className}
       `}
     >
       {children}

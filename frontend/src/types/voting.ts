@@ -1,4 +1,4 @@
-﻿export interface VoteOption { id: string; label: string }
+export interface VoteOption { id: string; label: string; suggested?: boolean }
 
 export interface VoteDetail {
   id: string

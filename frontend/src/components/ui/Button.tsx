@@ -13,15 +13,15 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const styles = {
-    primary: 'bg-gray-900 text-white hover:bg-gray-700',
-    secondary: 'bg-white border border-gray-300 hover:bg-gray-100',
+    primary: 'decision-primary',
+    secondary: 'decision-secondary',
   }
 
   return (
     <button
       type={type}
       className={`
-        rounded-lg px-5 py-3 font-medium
+        rounded px-5 py-3 font-medium
         transition-colors
         focus-visible:outline-2 focus-visible:outline-offset-2
         disabled:opacity-50

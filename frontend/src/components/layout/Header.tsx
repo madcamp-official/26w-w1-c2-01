@@ -1,22 +1,27 @@
 import { Link, NavLink } from 'react-router'
 
+import { useAuth } from '../auth'
+import { useLocation } from 'react-router'
+
 export default function Header() {
+  const { session, open } = useAuth()
+  const location = useLocation()
   const menus = [
     { name: '홈', path: '/' },
-    { name: '지난 고민', path: '/archive' },
+    { name: '사건 기록실', path: '/archive' },
     { name: '내 활동', path: '/activity' },
   ]
 
   return (
-    <header className="border-b border-gray-200 bg-white">
+    <header className="border-b border-gold bg-navy text-ivory">
       <div
         className="
           mx-auto flex max-w-5xl flex-wrap
           items-center justify-between gap-4 px-5 py-4
         "
       >
-        <Link to="/" className="text-xl font-bold">
-          서비스명
+        <Link to="/" className="font-display text-2xl font-bold">
+          결정청
         </Link>
 
         <nav
@@ -27,27 +32,19 @@ export default function Header() {
             <NavLink
               key={menu.path}
               to={menu.path}
+              onClick={event => { if (menu.path === '/activity' && session !== 'member') { event.preventDefault(); open('/activity') } }}
               end={menu.path === '/'}
               className={({ isActive }) =>
                 isActive
-                  ? 'text-sm font-bold text-gray-900'
-                  : 'text-sm text-gray-500 hover:text-gray-900'
+                  ? 'text-sm font-bold text-gold'
+                  : 'text-sm text-ivory hover:text-gold'
               }
             >
               {menu.name}
             </NavLink>
           ))}
 
-          <Link
-            to="/login"
-            className="
-              rounded-lg bg-gray-900 px-4 py-2
-              text-sm font-medium text-white
-              hover:bg-gray-700
-            "
-          >
-            로그인
-          </Link>
+          {session !== 'member' && <button className="decision-secondary rounded px-4 py-2" onClick={() => open(location.pathname)}>로그인</button>}
         </nav>
       </div>
     </header>
