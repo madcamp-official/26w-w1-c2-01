@@ -62,11 +62,6 @@ function Final({ data }: { data: FinalResult }) {
   </div>
 }
 
-function shareText(data: FinalResult) {
-  const winners = data.options.filter(o => data.winnerOptionIds.includes(o.id)).map(o => o.label).join(' · ')
-  return `[결정청 판결문] ${data.title}\n판결: ${winners || '추천 결과 없음'}`
-}
-
 function ResultContent({ id }: { id: string }) {
   const { open } = useAuth()
   const [data, setData] = useState<ResultView>()
@@ -88,7 +83,7 @@ function ResultContent({ id }: { id: string }) {
       {loading && <p role="status">결과를 조회하고 있어요.</p>}
       {error && <p role="alert">결과를 불러오지 못했어요.</p>}
       {data?.kind === 'waiting' && <Waiting data={data} />}
-      {data?.kind === 'final' && <><Final data={data} /><ShareButton path={`/result/${id}`} title={`결정청 판결: ${data.title}`} text={shareText(data)} /></>}
+      {data?.kind === 'final' && <><Final data={data} /><ShareButton id={id} data={data} /></>}
       {data?.kind === 'missing' && <p>존재하지 않는 고민입니다.</p>}
       {data?.kind === 'denied' && <p>고민 등록자 또는 투표 참여자만 확인할 수 있어요.</p>}
       {data?.kind === 'login' && <Button onClick={() => open(`/result/${id}`)}>로그인 후 확인하기</Button>}

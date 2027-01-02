@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import type { ChangeEvent, CSSProperties, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   ArrowLeft,
@@ -12,6 +12,14 @@ import Input from '../components/ui/Input'
 import { categories, type Category } from '../types/category'
 import { PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
+
+const minMinutes = 10
+const maxMinutes = 24 * 60
+
+function duration(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  return [hours && `${hours}시간`, minutes % 60 && `${minutes % 60}분`].filter(Boolean).join(' ')
+}
 
 export default function CreatePage() {
   const [title, setTitle] = useState('')
@@ -27,7 +35,7 @@ export default function CreatePage() {
   ])
 
 
-  const [deadlineHours, setDeadlineHours] = useState(24)
+  const [deadlineMinutes, setDeadlineMinutes] = useState(maxMinutes)
 
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -157,7 +165,7 @@ export default function CreatePage() {
     }
 
     const deadline = new Date(
-      Date.now() + deadlineHours * 60 * 60 * 1000
+      Date.now() + deadlineMinutes * 60 * 1000
     ).toISOString()
 
     setBusy(true)
@@ -315,10 +323,6 @@ export default function CreatePage() {
             <h2 className="text-lg font-bold">
               선택지
             </h2>
-
-            <p className="mt-1 text-sm text-gray-500">
-              최소 2개, 최대 5개의 선택지를 입력해주세요.
-            </p>
           </div>
 
           {options.map((option, index) => (
@@ -367,28 +371,25 @@ export default function CreatePage() {
             투표 설정
           </h2>
 
-          <fieldset>
-            <legend className="text-sm font-medium">
-              투표 마감 시간
-            </legend>
-
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              {[1, 6, 24].map((hour) => (
-                <Button
-                  key={hour}
-                  variant={
-                    deadlineHours === hour
-                      ? 'primary'
-                      : 'secondary'
-                  }
-                  aria-pressed={deadlineHours === hour}
-                  onClick={() => setDeadlineHours(hour)}
-                >
-                  {hour}시간
-                </Button>
-              ))}
+          <div>
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor="deadline" className="text-sm font-medium">투표 마감 시간</label>
+              <output htmlFor="deadline" className="text-xl font-bold text-burgundy">{duration(deadlineMinutes)} 뒤</output>
             </div>
-          </fieldset>
+            <input
+              id="deadline"
+              type="range"
+              className="deadline-bar"
+              min={minMinutes}
+              max={maxMinutes}
+              step={10}
+              value={deadlineMinutes}
+              aria-valuetext={`${duration(deadlineMinutes)} 뒤 마감`}
+              onChange={(e) => setDeadlineMinutes(Number(e.target.value))}
+              style={{ '--filled': `${100 * (deadlineMinutes - minMinutes) / (maxMinutes - minMinutes)}%` } as CSSProperties}
+            />
+            <div aria-hidden="true" className="flex justify-between text-sm text-brown"><span>10분</span><span>24시간</span></div>
+          </div>
         </section>
 
         {/* 오류 메시지 */}

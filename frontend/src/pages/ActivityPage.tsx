@@ -5,18 +5,7 @@ import { PixelBook } from '../components/PixelBook'
 import CaseReference from '../components/CaseReference'
 import ParticipationMarks from '../components/ParticipationMarks'
 import Card from '../components/ui/Card'
-import { readCase } from '../api/decisions'
 import { readMyActivity, type ActivityResponse } from '../api/results'
-
-function CasePhoto({ id }: { id: string }) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    let active = true
-    readCase(Number(id)).then(detail => { if (active) setUrl(detail.imageUrl) }).catch(() => {})
-    return () => { active = false }
-  }, [id])
-  return url ? <img className="case-thumb" src={url} alt="" loading="lazy" /> : null
-}
 
 const tabs = { owner: '내가 접수한 고민', voter: '내가 참여한 안건' } as const
 
@@ -55,7 +44,6 @@ export default function ActivityPage() {
         <Link className="underline" to={role === 'owner' ? '/create' : '/match'}>{role === 'owner' ? '고민 등록하기' : '투표 참여하기'}</Link></Card>
         : visible.length === 0 ? <Card>선택한 상태에 해당하는 기록이 없어요.</Card>
         : visible.map(item => <Link key={item.id} className="file-entry" to={`/result/${item.id}`}>
-          <CasePhoto id={item.id} />
           <div className="min-w-0 flex-1 space-y-2 break-words">
             <CaseReference id={item.id} status={item.finished ? undefined : item.status} />
             <h2 className="text-lg font-bold">{item.title}</h2>
