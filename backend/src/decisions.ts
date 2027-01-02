@@ -9,6 +9,7 @@ const id = z.int().positive().max(0xffffffff)
 const pathId = z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(id)
 const page = z.object({
   status: z.enum(DecisionStatus).optional(),
+  category: z.enum(DecisionCategory).optional(),
   cursor: pathId.optional(),
   limit: pathId.pipe(z.number().max(100)).default(20),
 })
@@ -102,11 +103,11 @@ function statusFilter(status: DecisionStatus | undefined, now: Date): Prisma.Dec
 async function list(req: Request, res: Response, authorId?: number) {
   const parsed = page.safeParse(req.query)
   if (!parsed.success) return fail(res, 400, 'INVALID_REQUEST', '목록 조회 조건을 확인해 주세요.')
-  const { status, cursor, limit } = parsed.data
+  const { status, category, cursor, limit } = parsed.data
   if (!res.locals.user && status === 'VOTING') return fail(res, 401, 'UNAUTHENTICATED', '로그인이 필요합니다.')
   const now = new Date()
   const rows = await getDb().decision.findMany({
-    where: { authorId, id: cursor ? { lt: cursor } : undefined, ...statusFilter(res.locals.user ? status : 'CLOSED', now) },
+    where: { authorId, category, id: cursor ? { lt: cursor } : undefined, ...statusFilter(res.locals.user ? status : 'CLOSED', now) },
     orderBy: { id: 'desc' }, take: limit + 1, select: summary,
   })
   res.json({

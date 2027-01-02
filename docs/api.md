@@ -320,6 +320,8 @@ Location: /login?error=access_denied
 
 `GET /api/decisions`
 
+`GET /api/decisions?status=CLOSED&category=FOOD`로 종료된 음식 고민만 조회할 수 있다. 등록되지 않은 카테고리는 `400 Bad Request`를 반환한다.
+
 최신 ID부터 조회한다. 마지막 페이지의 `nextCursor`는 null이다. 목록 조회로 배심원이 배정되지는 않는다. 비로그인 시 종료된 고민만 반환하며 `status=VOTING` 요청은 `401 Unauthorized`로 처리한다. 작성자와 후보별 득표 수는 공개하지 않는다.
 
 목록·상세·진행 상태 조회에서 마감 시각이 지난 고민은 `CLOSED`로 표시한다. 조회 요청은 판정을 저장하지 않는다.
@@ -330,7 +332,8 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
 | `limit` | integer | X | 1~100개, 기본 20개 |
-| `status` | string | X | VOTING, CLOSED 중 하나. 생략하면 전체 조회 |
+| `status` | string | X | VOTING, CLOSED 중 하나. 생략하면 열람 가능한 전체 조회 |
+| `category` | string | X | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC 중 하나 |
 
 **items 항목**
 
@@ -735,6 +738,7 @@ Location: /login?error=access_denied
 | `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
 | `limit` | integer | X | 1~100개, 기본 20개 |
 | `status` | string | X | VOTING, CLOSED 중 하나 |
+| `category` | string | X | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC 중 하나 |
 
 **items 항목**
 
