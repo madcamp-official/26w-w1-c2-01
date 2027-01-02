@@ -47,6 +47,12 @@ function CaseSheet({ item, detail }: { item?: ClosedCase; detail?: Detail }) {
   </article>
 }
 
+function Arrow({ back = false }: { back?: boolean }) {
+  return <svg aria-hidden="true" viewBox="0 0 11 10" width="44" height="40" shapeRendering="crispEdges" fill="currentColor" className={back ? '-scale-x-100' : ''}>
+    <path d="M0 4h6v-3h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2v-3h-6z" />
+  </svg>
+}
+
 export default function ArchivePage() {
   const { open } = useAuth()
   const [query, setQuery] = useSearchParams()
@@ -89,11 +95,12 @@ export default function ArchivePage() {
     : size === 1 ? (turn.back ? turn.page : page)
     : turn.back ? [page[0], turn.page[1]] : [turn.page[0], page[1]]
   return <section className="archive-room">
+    <div className="mb-5 flex justify-end"><Button className="text-xl font-bold!" onClick={() => open('/create')}>고민 접수</Button></div>
     {submitted && <p role="status" className="intake-notice">고민이 접수되었습니다(접수번호 {submitted}). 판정이 완료되면 이곳에 기록됩니다. <Link className="underline" to={'/result/'+submitted}>진행 상황 보기</Link></p>}
     <div className="casebook">
       <nav aria-label="사건 카테고리" className="case-index">{filters.map(([value,name]) =>
         <button key={value} aria-pressed={category === value} disabled={!!turn} onClick={() => choose(value)}>{name}</button>)}</nav>
-      <div className="pixel-book" inert={!!turn}><PixelBook spread={size===2} /><div className="case-spread">
+      <div className="pixel-book"><PixelBook spread={size===2} /><div className="case-spread" inert={!!turn}>
         {shown.map((item, i) => <Fragment key={i}>{sheet(item)}</Fragment>)}
         {!shown.length && <div className="case-sheet">
           {failed==='login' ? <Button onClick={()=>open('/archive')}>로그인 후 기록 보기</Button>
@@ -102,18 +109,15 @@ export default function ArchivePage() {
         </div>}
         {size===2 && shown.length<2 && <div className="case-sheet" aria-hidden="true" />}
       </div>
+        <nav aria-label="수첩 페이지" className="page-arrows">
+          <button type="button" aria-label="이전 페이지" disabled={!offset} onClick={() => turnTo(true, () => setStart(offset-size))}><Arrow back /></button>
+          <span aria-live="polite" className="sr-only">{filtered.length ? `${offset+1}–${Math.min(offset+size,filtered.length)} / ${filtered.length}` : '0 / 0'}</span>
+          <button type="button" aria-label="다음 페이지" disabled={offset+size>=filtered.length} onClick={() => turnTo(false, () => setStart(offset+size))}><Arrow /></button>
+        </nav>
         {turn && <PageTurn spread={size===2} back={turn.back}
           front={sheet(size === 1 ? (turn.back ? page : turn.page)[0] : turn.page[turn.back ? 0 : 1])}
           behind={size === 2 && sheet(page[turn.back ? 1 : 0])} onDone={() => setTurn(undefined)} />}
       </div>
     </div>
-    <footer className="archive-actions">
-      <nav aria-label="수첩 페이지" className="flex items-center gap-2 sm:gap-4">
-        <Button variant="secondary" disabled={!offset || !!turn} onClick={() => turnTo(true, () => setStart(offset-size))}>이전</Button>
-        <span aria-live="polite">{filtered.length ? `${offset+1}–${Math.min(offset+size,filtered.length)} / ${filtered.length}` : '0 / 0'}</span>
-        <Button variant="secondary" disabled={offset+size>=filtered.length || !!turn} onClick={() => turnTo(false, () => setStart(offset+size))}>다음</Button>
-      </nav>
-      <Button onClick={() => open('/create')}>고민 접수</Button>
-    </footer>
   </section>
 }

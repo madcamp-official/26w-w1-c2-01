@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { PixelBook } from '../components/PixelBook'
 import TimeBar from '../components/TimeBar'
 import ShareButton from '../components/ShareButton'
@@ -61,6 +61,8 @@ function Final({ data }: { data: FinalResult }) {
 
 function ResultContent({ id }: { id: string }) {
   const { open } = useAuth()
+  // Set by the case list, so the way back keeps its search and order.
+  const listPath: string | undefined = useLocation().state?.from
   const [data, setData] = useState<Awaited<ReturnType<typeof readResult>>>()
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -90,7 +92,7 @@ function ResultContent({ id }: { id: string }) {
     </Card>
     <nav className="flex flex-wrap gap-4">
       <Button onClick={() => open('/match')}>다른 안건 참여하기</Button>
-      <Link className="decision-secondary px-5 py-3" to="/archive">사건 기록실로 돌아가기</Link>
+      <Link className="decision-secondary px-5 py-3" to={listPath ?? '/archive'}>{listPath ? '사건 목록으로 돌아가기' : '사건 기록실로 돌아가기'}</Link>
     </nav>
   </section>
 }

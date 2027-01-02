@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import type { ClosedCase } from '../api/archive'
 import { useAuth } from '../components/auth'
 import { PixelBook } from '../components/PixelBook'
@@ -10,13 +10,14 @@ import { categoryName } from '../types/category'
 const sorts: Record<string, { label: string; compare: (a: ClosedCase, b: ClosedCase) => number }> = {
   latest: { label: '최신순', compare: (a, b) => Date.parse(b.closesAt) - Date.parse(a.closesAt) || b.id - a.id },
   oldest: { label: '오래된순', compare: (a, b) => Date.parse(a.closesAt) - Date.parse(b.closesAt) || a.id - b.id },
-  title: { label: '가나다순', compare: (a, b) => a.title.localeCompare(b.title, 'ko') || a.id - b.id },
+  votes: { label: '투표 많은 순', compare: (a, b) => b.voteCount - a.voteCount || Date.parse(b.closesAt) - Date.parse(a.closesAt) || b.id - a.id },
 }
 const pageSize = 10
 const plain = (text: string) => text.normalize('NFC').toLowerCase().replace(/\s/g, '')
 
 export default function CaseListPage() {
   const { open } = useAuth()
+  const location = useLocation()
   const { cases, failed, retry } = useClosedCases()
   const [query, setQuery] = useSearchParams()
   // The address keeps the search for the way back; the box itself needs local
@@ -51,13 +52,13 @@ export default function CaseListPage() {
       : !cases ? <p role="status">사건 목록을 불러오고 있어요.</p> : <>
       <p role="status" className="text-sm text-brown">{matches.length ? `사건 ${matches.length}건` : text.trim() ? '검색 결과가 없습니다.' : '아직 완료된 사건이 없습니다.'}</p>
       <ul>{matches.slice((page - 1) * pageSize, page * pageSize).map(item => <li key={item.id}>
-        <Link className="file-entry is-compact" to={`/result/${item.id}`}>
+        <Link className="file-entry is-compact" to={`/result/${item.id}`} state={{ from: location.pathname + location.search }}>
           <div className="min-w-0 flex-1 break-words">
             <p className="flex flex-wrap gap-x-3 text-sm"><span className="text-brown">{item.name}</span>
               <span className="font-bold text-burgundy">{categoryName(item.category)}</span></p>
             <h2 className="mt-1 text-lg font-bold">{item.title}</h2>
           </div>
-          <time dateTime={item.closesAt} className="shrink-0 text-sm text-brown">{new Date(item.closesAt).toLocaleDateString('ko-KR')} 마감</time>
+          <time dateTime={item.closesAt} className="shrink-0 text-sm text-brown">{new Date(item.closesAt).toLocaleDateString('ko-KR')}</time>
         </Link></li>)}</ul>
       {pages > 1 && <nav aria-label="목록 페이지" className="flex items-center justify-center gap-4">
         <Button variant="secondary" disabled={page === 1} onClick={() => update({ page: page - 1 })}>이전</Button>
