@@ -6,7 +6,7 @@ import ParticipationMarks from '../components/ParticipationMarks'
 import { useAuth } from '../components/auth'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
-import { categories } from '../types/category'
+import { categoryName } from '../types/category'
 import { readResult } from '../api/results'
 import type { FinalResult, ResultView, WaitingResult } from '../types/result'
 
@@ -31,7 +31,7 @@ function Final({ data }: { data: FinalResult }) {
   const winners = data.options.filter(o => data.winnerOptionIds.includes(o.id))
   const myOption = data.options.find(o => o.id === data.myOptionId)
   return <div className="space-y-6 break-words">
-    <header className="verdict-summary">{data.category && <p className="text-sm text-brown">{categories[data.category]}</p>}<p className="font-bold">{data.title}</p>
+    <header className="verdict-summary">{data.category && <p className="text-sm text-brown">{categoryName(data.category)}</p>}<p className="font-bold">{data.title}</p>
       <p className="text-sm font-semibold text-burgundy">{data.outcome}</p>
       <h2 className="mt-1 text-4xl font-bold">{winners.map(o => o.label).join(' · ') || '추천 결과가 없습니다'}</h2>
     </header>

@@ -4,7 +4,7 @@ import Button from './ui/Button'
 import TimeBar from './TimeBar'
 import CaseReference from './CaseReference'
 import Input from './ui/Input'
-import { categories } from '../types/category'
+import { categoryName } from '../types/category'
 import { type findMatch, readVote, submitVote } from '../api/decisions'
 
 const voteLimitMs = 5 * 60_000
@@ -83,7 +83,7 @@ export default function VotingForm({ id, assignment, onNext }: Props) {
       <CaseReference id={id} status={{ ready: '비공개 투표', voted: '제출 완료', closed: '투표 마감' }[phase]} /><h2 className="break-words text-xl font-bold">{data.title}</h2>
       <p className="whitespace-pre-wrap break-words">{data.description}</p>
       {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 이미지" className="max-h-72 w-full object-contain" />}
-      {data.category && <p className="text-sm text-brown">분류 · {categories[data.category]}</p>}
+      {data.category && <p className="text-sm text-brown">분류 · {categoryName(data.category)}</p>}
       <p className="text-sm text-gray-600">투표 완료 {data.participantCount} / {data.participantLimit}명</p>
       <TimeBar label="사건 마감" start={data.createdAt ? Date.parse(data.createdAt) : deadline - 86_400_000} end={deadline} now={now} />
       {phase === 'voted' ? <div className="space-y-3" role="status">

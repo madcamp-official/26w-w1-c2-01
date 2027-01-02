@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ApiError, list } from '../api/client'
 import type { Summary } from '../api/decisions'
 import { useAuth } from '../components/auth'
-import { categories } from '../types/category'
+import { categories, categoryName } from '../types/category'
 import Button from '../components/ui/Button'
 
 const mobile = window.matchMedia('(max-width: 767px)')
@@ -17,7 +17,7 @@ function CaseSheet({ item }: { item: Summary }) {
   return <article className="case-sheet">
     <div className="min-h-0 flex-1 overflow-y-auto">
       <p className="text-sm text-brown">사건 제 {item.id}호</p>
-      <p className="mt-4 font-bold text-burgundy">{item.category ? categories[item.category] : '미분류'}</p>
+      <p className="mt-4 font-bold text-burgundy">{categoryName(item.category)}</p>
       <h2 className="mt-2 text-2xl font-bold">{item.title}</h2>
     </div>
     <p className="pt-5 text-sm">배심원 {item.voteCount} / {item.jurySize}명 참여</p>
