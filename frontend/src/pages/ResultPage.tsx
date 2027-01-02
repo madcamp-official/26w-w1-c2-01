@@ -8,7 +8,7 @@ import { useAuth } from '../components/auth'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import { readResult } from '../api/results'
-import type { FinalResult, ResultView, WaitingResult } from '../types/result'
+import type { FinalResult, WaitingResult } from '../types/result'
 
 function Waiting({ data }: { data: WaitingResult }) {
   const [now, setNow] = useState(Date.now)
@@ -61,7 +61,7 @@ function Final({ data }: { data: FinalResult }) {
 
 function ResultContent({ id }: { id: string }) {
   const { open } = useAuth()
-  const [data, setData] = useState<ResultView>()
+  const [data, setData] = useState<Awaited<ReturnType<typeof readResult>>>()
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [request, setRequest] = useState(0)
@@ -76,11 +76,11 @@ function ResultContent({ id }: { id: string }) {
 
 
     <Card className="pixel-book space-y-5"><PixelBook /><header className="jury-heading"><h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
-      {(data?.kind === 'final' || data?.kind === 'waiting') && <CaseReference id={id} status={data.kind === 'final' ? '판정 완료' : '판정 대기 중'} />}
+      {(data?.kind === 'final' || data?.kind === 'waiting') && <CaseReference name={data.caseName} status={data.kind === 'final' ? '판정 완료' : '판정 대기 중'} />}
       {loading && <p role="status">결과를 조회하고 있어요.</p>}
       {error && <p role="alert">결과를 불러오지 못했어요.</p>}
       {data?.kind === 'waiting' && <Waiting data={data} />}
-      {data?.kind === 'final' && <><Final data={data} /><ShareButton id={id} data={data} /></>}
+      {data?.kind === 'final' && <><Final data={data} /><ShareButton id={id} name={data.caseName} data={data} /></>}
       {data?.kind === 'missing' && <p>존재하지 않는 고민입니다.</p>}
       {data?.kind === 'denied' && <p>고민 등록자 또는 투표 참여자만 확인할 수 있어요.</p>}
       {data?.kind === 'login' && <Button onClick={() => open(`/result/${id}`)}>로그인 후 확인하기</Button>}

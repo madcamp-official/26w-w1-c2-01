@@ -58,16 +58,16 @@ const samples: Sample[] = [
   { category: 'ETC', title: '안 읽은 책 정리할까?', jurySize: 3,
     description: '책장이 꽉 찼는데 언젠가 읽을 것 같아서 못 버리겠어요.',
     options: [['중고로 판다', 0], ['한 달만 더 둔다', 0]] },
-  { category: 'FOOD', title: '친구 생일 케이크 맛 고르기', jurySize: 5, role: 'owner', hoursLeft: 5,
-    description: '친구 취향을 정확히 모르겠어요.', options: [['초코', 2], ['생크림', 1]] },
-  { category: 'SHOPPING', title: '노트북, 지금 바꿀까?', jurySize: 3, role: 'voter', my: 0, hoursLeft: 11,
-    description: '배터리가 두 시간밖에 안 가요.', options: [['바꾼다', 1], ['버틴다', 0]] },
   { category: 'SHOPPING', title: '무선 이어폰, 세일할 때 살까?', jurySize: 3,
     description: '지금 쓰는 이어폰은 한쪽이 가끔 끊겨요. 세일은 이번 주까지입니다.',
     options: [['지금 산다', 2, '끊기기 시작하면 금방 고장 나요.', '어차피 살 거면 쌀 때 사세요.'], ['고장 날 때까지 쓴다', 1]] },
   { category: 'RELATIONSHIP', title: '오랜만에 친구에게 먼저 연락할까?', jurySize: 3,
     description: '싸운 건 아닌데 1년 정도 연락이 끊겼어요. 다음 주가 친구 생일입니다.',
     options: [['생일에 맞춰 연락한다', 3, '생일만큼 좋은 핑계가 없어요.', '친구도 기다리고 있을지 몰라요.'], ['연락을 기다린다', 0]] },
+  { category: 'FOOD', title: '친구 생일 케이크 맛 고르기', jurySize: 5, role: 'owner', hoursLeft: 5,
+    description: '친구 취향을 정확히 모르겠어요.', options: [['초코', 2], ['생크림', 1]] },
+  { category: 'SHOPPING', title: '노트북, 지금 바꿀까?', jurySize: 3, role: 'voter', my: 0, hoursLeft: 11,
+    description: '배터리가 두 시간밖에 안 가요.', options: [['바꾼다', 1], ['버틴다', 0]] },
 ]
 
 const closed = (sample: Sample) => sample.hoursLeft === undefined
@@ -77,14 +77,14 @@ const loadedAt = Date.now()
 const at = (hours: number) => new Date(loadedAt + hours * hour).toISOString()
 
 /** Example cases are numbered separately so they cannot be mistaken for real ones. */
-export function caseNumber(id: string | number) {
+export function sampleName(id: string | number) {
   const index = Number(id) - firstId
-  return index >= 0 && index < active.length ? `예시 사건 ${index + 1}호` : `사건 제 ${id}호`
+  return index >= 0 && index < active.length ? `예시 사건 ${index + 1}호` : undefined
 }
 
 export const sampleSummaries: Summary[] = active.filter(({ sample }) => closed(sample)).map(({ id, sample }) => ({
   id, title: sample.title, category: sample.category, status: 'CLOSED',
-  jurySize: sample.jurySize, voteCount: votes(sample), closesAt: at(-1), createdAt: at(-25),
+  jurySize: sample.jurySize, voteCount: votes(sample), closesAt: at(id - firstId - 13), createdAt: at(id - firstId - 37),
 }))
 
 export const sampleActivity = active.flatMap(({ id, sample }) => sample.role ? [{

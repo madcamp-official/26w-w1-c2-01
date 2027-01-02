@@ -1,3 +1,4 @@
+import { pendingName, readCaseNames } from './archive'
 import { ApiError, list, request } from './client'
 import type { Detail, Summary } from './decisions'
 import { sampleActivity, sampleResult } from '../mocks/samples'
@@ -11,7 +12,7 @@ interface Result {
   voteCount:number
 }
 
-export async function readResult(id:string): Promise<ResultView> {
+async function loadResult(id:string): Promise<ResultView> {
   const sample=sampleResult(id)
   if (sample) return sample
   if (!/^[1-9]\d*$/.test(id)) return {kind:'missing'}
@@ -40,6 +41,11 @@ export async function readResult(id:string): Promise<ResultView> {
   }
 }
 
+export async function readResult(id:string): Promise<ResultView & {caseName:string}> {
+  const data=await loadResult(id)
+  return {...data,caseName:data.kind==='final' ? (await readCaseNames()).get(id)??'사건 기록' : pendingName(id)}
+}
+
 interface VoteRecord {
   decisionId:number
   title:string
@@ -48,6 +54,7 @@ interface VoteRecord {
 }
 interface Entry {
   id:string
+  name:string
   title:string
   role:'owner'|'voter'
   finished:boolean
@@ -56,15 +63,17 @@ interface Entry {
 export type ActivityResponse = {kind:'list';items:Entry[]} | {kind:'login'}
 
 export async function readMyActivity():Promise<ActivityResponse>{
-  const [owned,votes]=await Promise.all([list<Summary>('users/me/decisions'),list<VoteRecord>('users/me/votes')])
-  const items:Entry[]=owned.map(d=>({
+  const [owned,votes,names]=await Promise.all([list<Summary>('users/me/decisions'),list<VoteRecord>('users/me/votes'),readCaseNames()])
+  const items:Omit<Entry,'name'>[]=owned.map(d=>({
     id:String(d.id),title:d.title,role:'owner',finished:d.status==='CLOSED',
     status:d.status==='CLOSED'?'완료':'진행 중',
   }))
   for(const v of votes){
-    const entry:Entry={id:String(v.decisionId),title:v.title,role:'voter',finished:v.status==='CLOSED',
+    const entry={id:String(v.decisionId),title:v.title,role:'voter' as const,finished:v.status==='CLOSED',
       status:v.status==='CLOSED'?'완료':'진행 중'}
     items.push(entry)
   }
-  return {kind:'list',items:[...items,...sampleActivity]}
+  return {kind:'list',items:[...items,...sampleActivity].map(item=>({
+    ...item,name:item.finished ? names.get(item.id)??'사건 기록' : pendingName(item.id),
+  }))}
 }

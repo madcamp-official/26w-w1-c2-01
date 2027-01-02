@@ -10,6 +10,7 @@ import MatchPage from './pages/MatchPage'
 import VotePage from './pages/VotePage'
 import ResultPage from './pages/ResultPage'
 import ArchivePage from './pages/ArchivePage'
+import CaseListPage from './pages/CaseListPage'
 import ReplayPage from './pages/ReplayPage'
 import ActivityPage from './pages/ActivityPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -22,6 +23,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/archive" element={<ArchivePage />} />
+          <Route path="/records" element={<CaseListPage />} />
           <Route path="/archive/:id" element={<ReplayPage />} />
           <Route path="/result/:id" element={<ResultPage />} />
           <Route element={<ProtectedRoute />}>

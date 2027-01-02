@@ -7,8 +7,9 @@ export default function Header() {
   const { session, open } = useAuth()
   const menus = [
     { name: '사건 기록실', path: '/archive' },
-    { name: '배심원 참여', path: '/match' },
-    { name: '내 활동', path: '/activity' },
+    { name: '사건 목록', path: '/records' },
+    { name: '배심원 참여', path: '/match', member: true },
+    { name: '내 활동', path: '/activity', member: true },
   ]
 
   return (
@@ -31,7 +32,7 @@ export default function Header() {
             <NavLink
               key={menu.path}
               to={menu.path}
-              onClick={event => { if (menu.path !== '/archive' && session !== 'member') { event.preventDefault(); open(menu.path) } }}
+              onClick={event => { if (menu.member && session !== 'member') { event.preventDefault(); open(menu.path) } }}
               className={({ isActive }) =>
                 isActive
                   ? 'text-sm font-bold text-gold'

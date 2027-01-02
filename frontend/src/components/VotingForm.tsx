@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import Button from './ui/Button'
 import TimeBar from './TimeBar'
 import CaseReference from './CaseReference'
+import { pendingName } from '../api/archive'
 import Input from './ui/Input'
 import { categoryName } from '../types/category'
 import { type findMatch, readVote, submitVote } from '../api/decisions'
@@ -80,7 +81,7 @@ export default function VotingForm({ id, assignment, onNext }: Props) {
     const phase = data.phase !== 'voted' && now >= deadline ? 'closed' : data.phase
     return <>
       {assignment && phase === 'ready' && <TimeBar seconds label="투표 제한시간" start={expiresAt - voteLimitMs} end={expiresAt} now={now} />}
-      <CaseReference id={id} status={{ ready: '비공개 투표', voted: '제출 완료', closed: '투표 마감' }[phase]} /><h2 className="break-words text-xl font-bold">{data.title}</h2>
+      <CaseReference name={pendingName(id)} status={{ ready: '비공개 투표', voted: '제출 완료', closed: '투표 마감' }[phase]} /><h2 className="break-words text-xl font-bold">{data.title}</h2>
       <p className="whitespace-pre-wrap break-words">{data.description}</p>
       {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 사진" className="case-photo is-large" />}
       {data.category && <p className="text-sm text-brown">분류 · {categoryName(data.category)}</p>}

@@ -202,6 +202,8 @@ label.jury-option.is-selected { border:0; background:#ffd57a; --edge:var(--ink);
 .verdict-summary { border-bottom:3px dashed var(--color-brown); }
 .file-entry { border-top:3px dotted #a8695c; }
 .file-entry:hover { background:#ffe6b3; }
+.file-entry.is-compact { min-height:0; }
+@media (max-width:480px) { .file-entry.is-compact { flex-direction:column; align-items:stretch; gap:.25rem; } }
 
 /* Deadline slider: a pixel gauge with a gold knob. */
 .deadline-bar { appearance:none; display:block; width:100%; height:42px; margin-block:.5rem .25rem; background:none; cursor:pointer; --track:linear-gradient(90deg,var(--color-burgundy) var(--filled),#e3bf92 var(--filled)); }

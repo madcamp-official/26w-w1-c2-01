@@ -1,8 +1,6 @@
-import { caseNumber } from '../mocks/samples'
-
-export default function CaseReference({ id, status }: { id: string; status?: string }) {
+export default function CaseReference({ name, status }: { name: string; status?: string }) {
   return <p className="case-reference">
-    {caseNumber(id)}
+    {name}
     {status && <span>{status}</span>}
   </p>
 }

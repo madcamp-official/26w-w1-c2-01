@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { caseNumber } from '../mocks/samples'
 import type { FinalResult } from '../types/result'
 import { renderVerdict } from '../utils/verdictImage'
 import Button from './ui/Button'
 
 /** Shares the verdict as a picture, or saves it where files cannot be shared. */
-export default function ShareButton({ id, data }: { id: string; data: FinalResult }) {
+export default function ShareButton({ id, name, data }: { id: string; name: string; data: FinalResult }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -13,7 +12,7 @@ export default function ShareButton({ id, data }: { id: string; data: FinalResul
     setBusy(true)
     setMessage('')
     try {
-      const file = new File([await renderVerdict(data, caseNumber(id))], `결정청-판결문-${id}.png`, { type: 'image/png' })
+      const file = new File([await renderVerdict(data, name)], `결정청-판결문-${id}.png`, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: `결정청 판결문: ${data.title}` })

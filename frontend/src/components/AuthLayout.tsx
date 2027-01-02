@@ -7,7 +7,7 @@ import Button from './ui/Button'
 import { Auth, intentKey, useAuth, type Session } from './auth'
 
 function localPath(path: string | null) {
-  return path && /^\/(?:create|match|activity|archive(?:\/[\w-]+)?|(?:vote|result)\/[\w-]+)?$/.test(path) ? path : '/'
+  return path && /^\/(?:create|match|activity|records|archive(?:\/[\w-]+)?|(?:vote|result)\/[\w-]+)?$/.test(path) ? path : '/'
 }
 
 export function ProtectedRoute() {
@@ -54,7 +54,7 @@ export function AuthLayout() {
   }, [attempt])
   useEffect(() => {
     // Case records are public, so only other pages prompt for login on arrival.
-    if (session !== 'guest' || prompted.current || /^\/(archive|result)(\/|$)/.test(location.pathname)) return
+    if (session !== 'guest' || prompted.current || /^\/(archive|records|result)(\/|$)/.test(location.pathname)) return
     prompted.current = true
     if (!target) setTarget(localPath(location.pathname))
   }, [session, target, location.pathname])

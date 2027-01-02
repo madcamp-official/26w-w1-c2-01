@@ -44,7 +44,7 @@ export default function ActivityPage() {
         : visible.length === 0 ? <Card>선택한 상태에 해당하는 기록이 없어요.</Card>
         : visible.map(item => <Link key={item.id} className="file-entry" to={`/result/${item.id}`}>
           <div className="min-w-0 flex-1 space-y-2 break-words">
-            <CaseReference id={item.id} status={item.finished ? undefined : item.status} />
+            <CaseReference name={item.name} status={item.finished ? undefined : item.status} />
             <h2 className="text-lg font-bold">{item.title}</h2>
           </div>
           {item.finished && <span className="verdict-stamp"><span>판정</span> <span>완료</span></span>}
