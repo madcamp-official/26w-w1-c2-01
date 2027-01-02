@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import JuryStickers from '../components/JuryStickers'
+import TimeBar from '../components/TimeBar'
 import CaseReference from '../components/CaseReference'
 import ParticipationMarks from '../components/ParticipationMarks'
 import { useAuth } from '../components/auth'
@@ -14,14 +16,13 @@ function Waiting({ data }: { data: WaitingResult }) {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(timer)
   }, [])
-  const minutes = Math.max(0, Math.ceil((Date.parse(data.deadline) - now) / 60000))
-  const percent = Math.min(100, Math.round(100 * data.completed / data.target))
+  const deadline = Date.parse(data.deadline)
   return <div className="space-y-4">
     <h2 className="break-words text-xl font-bold">{data.title}</h2>
     <p>{data.role === 'owner' ? '내가 등록한 고민' : '내가 투표한 고민'} · {data.status === 'extra' ? '동점으로 추가 참여자 배정 대기 중' : '결과 확정 대기 중'}</p>
-    <p>투표 완료 {data.completed} / {data.target}명 ({percent}%)</p>
-    <progress aria-label="투표 진행률" className="w-full verdict-progress" value={percent} max={100} />
-    <p>{minutes ? `마감까지 ${minutes}분` : '마감 시간이 지났습니다. 결과 확정을 기다리고 있어요.'}</p>
+    <JuryStickers count={data.completed} total={data.target} />
+    <TimeBar label="투표 마감" start={data.createdAt ? Date.parse(data.createdAt) : deadline - 86_400_000} end={deadline} now={now} />
+    {now >= deadline && <p>마감 시간이 지났습니다. 결과 확정을 기다리고 있어요.</p>}
     <p className="text-sm text-gray-600">이 페이지를 떠나도 투표는 계속됩니다. 판정이 확정되면 여기에서 확인할 수 있어요.</p>
   </div>
 }

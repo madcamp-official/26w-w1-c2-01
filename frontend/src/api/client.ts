@@ -28,11 +28,11 @@ export function post<T>(path: string, data?: object) {
   return request<T>(path, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) })
 }
 
-export async function list<T>(path: string) {
+export async function list<T>(path: string, filter = '') {
   const items: T[] = []
   let cursor: string | null = null
   do {
-    const page: {items:T[]; nextCursor:string|null} = await request(path + '?limit=100' + (cursor ? '&cursor=' + cursor : ''))
+    const page: {items:T[]; nextCursor:string|null} = await request(path + '?limit=100' + filter + (cursor ? '&cursor=' + cursor : ''))
     items.push(...page.items)
     cursor = page.nextCursor
   } while (cursor)

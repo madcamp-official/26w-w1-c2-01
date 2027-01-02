@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/ui/Button'
+import JuryStickers from '../components/JuryStickers'
 import CaseReference from '../components/CaseReference'
 import ParticipationMarks from '../components/ParticipationMarks'
 import Card from '../components/ui/Card'
@@ -48,7 +49,7 @@ export default function ActivityPage() {
           <CaseReference id={item.id} status={item.status === '완료' ? '판정 완료' : item.status} />
           <h2 className="text-lg font-bold">{item.title}</h2>
           <p className="text-sm text-gray-600">{role === 'owner' ? '마감' : '투표'} · <time dateTime={item.time}>{dates.format(new Date(item.time))}</time></p>
-          {item.progress && <p>투표 완료 {item.progress}명</p>}
+          {item.progress && <JuryStickers {...item.progress} />}
           {!!item.achievements?.length && <ParticipationMarks values={item.achievements} />}
           <Link className="inline-block py-2 font-semibold underline" to={`/result/${item.id}`}>{item.finished ? '결과 확인' : '진행 상황 확인'}</Link>
         </article>)}

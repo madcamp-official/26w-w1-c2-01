@@ -6,8 +6,8 @@ import { useAuth } from '../auth'
 export default function Header() {
   const { session, open } = useAuth()
   const menus = [
-    { name: '홈', path: '/' },
     { name: '사건 기록실', path: '/archive' },
+    { name: '배심원 참여', path: '/match' },
     { name: '내 활동', path: '/activity' },
   ]
 
@@ -25,14 +25,13 @@ export default function Header() {
 
         <nav
           aria-label="주 메뉴"
-          className="flex flex-wrap items-center gap-5"
+          className="main-menu flex flex-wrap items-center gap-y-2"
         >
           {menus.map((menu) => (
             <NavLink
               key={menu.path}
               to={menu.path}
-              onClick={event => { if (menu.path === '/activity' && session !== 'member') { event.preventDefault(); open('/activity') } }}
-              end={menu.path === '/'}
+              onClick={event => { if (menu.path !== '/archive' && session !== 'member') { event.preventDefault(); open(menu.path) } }}
               className={({ isActive }) =>
                 isActive
                   ? 'text-sm font-bold text-gold'

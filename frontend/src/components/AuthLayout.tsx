@@ -52,7 +52,8 @@ export function AuthLayout() {
     return () => controller.abort()
   }, [attempt])
   useEffect(() => {
-    if (session !== 'guest' || prompted.current) return
+    // Case records are public, so only other pages prompt for login on arrival.
+    if (session !== 'guest' || prompted.current || /^\/(archive|result)(\/|$)/.test(location.pathname)) return
     prompted.current = true
     if (!target) setTarget(localPath(location.pathname))
   }, [session, target, location.pathname])

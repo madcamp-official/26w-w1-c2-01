@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Button from './ui/Button'
+import JuryStickers from './JuryStickers'
+import TimeBar from './TimeBar'
 import CaseReference from './CaseReference'
 import Input from './ui/Input'
+import { categories } from '../types/category'
 import { type findMatch, readVote, submitVote } from '../api/decisions'
+
+const voteLimitMs = 5 * 60_000
 
 type Props = { id: string } & (
   | { assignment: NonNullable<Awaited<ReturnType<typeof findMatch>>>; onNext: (skipId?: number) => void }
@@ -66,19 +71,22 @@ export default function VotingForm({ id, assignment, onNext }: Props) {
 
   function renderContent() {
     if (expired && (!data || data === 'denied' || data.phase !== 'voted')) {
-      return <p role="status">배정 시간이 만료되었습니다.</p>
+      return <p role="status">제한시간이 지나 배정이 만료되었습니다.</p>
     }
     if (data === undefined) return error ? <Button onClick={() => { setError(''); setAttempt(n => n+1) }}>다시 불러오기</Button>
       : <p role="status">고민을 불러오고 있어요.</p>
     if (data === null) return <p>존재하지 않는 고민입니다.</p>
     if (data === 'denied' || data.phase === 'denied') return <p>참여 권한이 없습니다. 고민 찾기에서 먼저 배정받아 주세요.</p>
-    const minutes = Math.max(0, Math.ceil((Date.parse(data.deadline) - now) / 60000))
-    const phase = data.phase !== 'voted' && minutes === 0 ? 'closed' : data.phase
+    const deadline = Date.parse(data.deadline)
+    const phase = data.phase !== 'voted' && now >= deadline ? 'closed' : data.phase
     return <>
+      {assignment && phase === 'ready' && <TimeBar seconds label="투표 제한시간" start={expiresAt - voteLimitMs} end={expiresAt} now={now} />}
       <CaseReference id={id} status={{ ready: '비공개 투표', voted: '제출 완료', closed: '투표 마감' }[phase]} /><h2 className="break-words text-xl font-bold">{data.title}</h2>
       <p className="whitespace-pre-wrap break-words">{data.description}</p>
       {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 이미지" className="max-h-72 w-full object-contain" />}
-      <p className="text-sm text-gray-600">투표 완료 {data.participantCount} / {data.participantLimit}명 · {minutes ? `마감까지 ${minutes}분` : '마감'}</p>
+      {data.category && <p className="text-sm text-brown">분류 · {categories[data.category]}</p>}
+      <JuryStickers count={data.participantCount} total={data.participantLimit} />
+      <TimeBar label="사건 마감" start={data.createdAt ? Date.parse(data.createdAt) : deadline - 86_400_000} end={deadline} now={now} />
       {phase === 'voted' ? <div className="space-y-3" role="status">
         <h3 className="font-bold">{justVoted ? '투표를 제출했어요.' : '이미 투표한 고민이에요.'}</h3>
         <p>내가 선택한 항목 · {data.options.find(o => o.id === data.myChoice)?.label}</p>

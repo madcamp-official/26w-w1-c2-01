@@ -1,4 +1,7 @@
+import type { Category } from './category'
+
 export interface CreateDecisionInput {
+  category: Category
   title: string
   description: string
   image: File | null

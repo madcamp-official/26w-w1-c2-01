@@ -36,7 +36,7 @@ export default function MatchPage() {
     <section className="jury-room mx-auto max-w-2xl space-y-5">
       <Link to="/" className="text-sm underline">메인으로 돌아가기</Link>
       <Card className="jury-document space-y-5"><header className="jury-heading"><span className="pixel-envelope" aria-hidden="true" /><h1>사건 배정서</h1></header>
-      <p className="text-sm text-gray-600">배정된 고민에 익명으로 참여해 보세요.</p>
+      <p className="text-sm text-gray-600">배정된 고민에 익명으로 참여해 보세요. 배정 후 5분 안에 투표해야 합니다.</p>
       
         {status === 'idle' && <>
           <p>지금 참여할 수 있는 고민을 찾아보세요.</p>
@@ -49,7 +49,7 @@ export default function MatchPage() {
         </>}
         {status === 'empty' && <>
           <p role="status">지금 참여할 수 있는 고민이 없어요.</p>
-          <Link className="decision-primary inline-block px-5 py-3" to="/archive?status=closed">종료된 사건 기록 열람</Link>
+          <Link className="decision-primary inline-block px-5 py-3" to="/archive">종료된 사건 기록 열람</Link>
         </>}
         {status === 'matched' && decision && (
           <VotingForm key={decision.id} id={String(decision.decisionId)}

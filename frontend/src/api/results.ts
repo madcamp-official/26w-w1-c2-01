@@ -19,7 +19,7 @@ export async function readResult(id:string): Promise<ResultView> {
     const path='decisions/'+id
     const row=await request<Detail>(path)
     if (row.status!=='CLOSED') return {
-      kind:'waiting',title:row.title,deadline:row.closesAt,completed:row.voteCount,target:row.jurySize,
+      kind:'waiting',title:row.title,deadline:row.closesAt,createdAt:row.createdAt,completed:row.voteCount,target:row.jurySize,
       status:'voting',role:row.myOptionId?'voter':'owner',
     }
     const result=await request<Result>(path+'/result')
@@ -55,7 +55,7 @@ interface Entry {
   finished:boolean
   status:string
   time:string
-  progress?:string
+  progress?:{count:number;total:number}
   achievements?:FinalResult['achievements']
 }
 export type ActivityResponse = {kind:'list';items:Entry[]} | {kind:'login'}
@@ -64,7 +64,7 @@ export async function readMyActivity():Promise<ActivityResponse>{
   const [owned,votes]=await Promise.all([list<Summary>('users/me/decisions'),list<VoteRecord>('users/me/votes')])
   const items:Entry[]=owned.map(d=>({
     id:String(d.id),title:d.title,role:'owner',finished:d.status==='CLOSED',
-    status:d.status==='CLOSED'?'완료':'진행 중',time:d.closesAt,progress:d.voteCount+' / '+d.jurySize,
+    status:d.status==='CLOSED'?'완료':'진행 중',time:d.closesAt,progress:{count:d.voteCount,total:d.jurySize},
   }))
   for(const v of votes){
     const entry:Entry={id:String(v.decisionId),title:v.title,role:'voter',finished:v.status==='CLOSED',

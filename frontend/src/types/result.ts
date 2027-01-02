@@ -6,6 +6,7 @@ export interface WaitingResult {
   completed: number
   target: number
   deadline: string
+  createdAt?: string
 }
 
 export interface FinalResult {

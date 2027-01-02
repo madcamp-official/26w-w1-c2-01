@@ -11,11 +11,13 @@ import {
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Card from '../components/ui/Card'
+import { categories, type Category } from '../types/category'
 import { createDecision } from '../api/decisions'
 
 export default function CreatePage() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [category, setCategory] = useState<Category | ''>('')
 
   const [image, setImage] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState('')
@@ -135,6 +137,11 @@ export default function CreatePage() {
       return
     }
 
+    if (!category) {
+      setError('카테고리를 선택해주세요.')
+      return
+    }
+
     if (cleanedOptions.some((option) => !option)) {
       setError('모든 선택지를 입력해주세요.')
       return
@@ -158,7 +165,7 @@ export default function CreatePage() {
     setBusy(true)
     try {
       const decision = await createDecision({
-        title: title.trim(), description: description.trim(), image, options: cleanedOptions,
+        category, title: title.trim(), description: description.trim(), image, options: cleanedOptions,
         participantLimit, deadline,
       })
       setSubmittedId(String(decision.id))
@@ -241,6 +248,20 @@ export default function CreatePage() {
             maxLength={60}
             required
           />
+
+          <div>
+            <label htmlFor="category" className="text-sm font-medium">카테고리 *</label>
+            <select
+              id="category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as Category)}
+              required
+              className="mt-2 w-full border px-4 py-3"
+            >
+              <option value="" disabled>카테고리를 선택해주세요.</option>
+              {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </div>
 
           <div>
             <label

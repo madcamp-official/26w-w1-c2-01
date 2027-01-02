@@ -1,4 +1,5 @@
 import { ApiError, post, request } from './client'
+import type { Category } from '../types/category'
 import type { CreateDecisionInput } from '../types/decision'
 import type { VoteDetail } from '../types/voting'
 
@@ -7,6 +8,9 @@ export interface Summary {
   title: string
   status: 'VOTING' | 'CLOSED'
   closesAt: string
+  // Absent until the backend supports them.
+  createdAt?: string
+  category?: Category
   jurySize: number
   voteCount: number
 }
@@ -47,6 +51,7 @@ export async function readVote(id: string): Promise<VoteDetail | 'denied' | null
     const row = await request<Detail>('decisions/'+id)
     return {
       id, title:row.title, description:row.description, deadline:row.closesAt,
+      createdAt:row.createdAt,category:row.category,
       imageUrl:row.imageUrls[0], participantCount:row.voteCount, participantLimit:row.jurySize,
       options:row.options.map(o=>({id:String(o.id),label:o.text})),
       myChoice:row.myOptionId?.toString(),
