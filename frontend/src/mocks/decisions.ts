@@ -12,7 +12,7 @@ export function createMockDecision(
     ...input,
     id: crypto.randomUUID(),
     status: 'MATCHING',
-    createdAt: new Date().toISOString(),
+    participantLimit: 3, createdAt: new Date().toISOString(),
   }
 
   mockDecisions.push(decision)

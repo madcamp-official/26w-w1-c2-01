@@ -22,13 +22,13 @@ export async function readResult(id:string): Promise<ResultView> {
     const path='decisions/'+id
     const row=await request<Detail>(path)
     if (row.status!=='CLOSED') return {
-      kind:'waiting',title:row.title,deadline:row.closesAt,createdAt:row.createdAt,completed:row.voteCount,target:row.jurySize,
+      kind:'waiting',title:row.title,description:row.description,imageUrl:row.imageUrls[0],deadline:row.closesAt,createdAt:row.createdAt,completed:row.voteCount,target:row.jurySize,
       status:'voting',role:row.myOptionId?'voter':'owner',
     }
     const result=await request<Result>(path+'/result')
     const tallies=new Map(result.tally.map(t=>[t.optionId,t]))
     return {
-      kind:'final',category:row.category,title:row.title,description:row.description,imageUrl:row.imageUrls[0],
+      kind:'final',title:row.title,description:row.description,imageUrl:row.imageUrls[0],
       outcome:outcomes[result.verdict],winnerOptionIds:result.winnerOptionIds.map(String),
       totalVotes:result.voteCount,validVotes:result.voteCount,myOptionId:row.myOptionId?.toString(),
       options:row.options.map(o=>({id:String(o.id),label:o.text,votes:tallies.get(o.id)?.votes??0,reasons:tallies.get(o.id)?.reasons??[]})),

@@ -8,7 +8,6 @@ import ParticipationMarks from '../components/ParticipationMarks'
 import { useAuth } from '../components/auth'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
-import { categoryName } from '../types/category'
 import { readResult } from '../api/results'
 import type { FinalResult, ResultView, WaitingResult } from '../types/result'
 
@@ -22,6 +21,8 @@ function Waiting({ data }: { data: WaitingResult }) {
   return <div className="space-y-4">
     <h2 className="break-words text-xl font-bold">{data.title}</h2>
     <p>{data.role === 'owner' ? '내가 등록한 고민' : '내가 투표한 고민'} · {data.status === 'extra' ? '동점으로 추가 참여자 배정 대기 중' : '결과 확정 대기 중'}</p>
+    {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 사진" className="case-photo is-large" />}
+    {data.description && <p className="whitespace-pre-wrap break-words">{data.description}</p>}
     <p>투표 완료 {data.completed} / {data.target}명</p>
     <TimeBar label="투표 마감" start={data.createdAt ? Date.parse(data.createdAt) : deadline - 86_400_000} end={deadline} now={now} />
     {now >= deadline && <p>마감 시간이 지났습니다. 결과 확정을 기다리고 있어요.</p>}
@@ -31,28 +32,25 @@ function Waiting({ data }: { data: WaitingResult }) {
 
 function Final({ data }: { data: FinalResult }) {
   const winners = data.options.filter(o => data.winnerOptionIds.includes(o.id))
-  const myOption = data.options.find(o => o.id === data.myOptionId)
   return <div className="space-y-6 break-words">
-    <header className="verdict-summary">{data.category && <p className="text-sm text-brown">{categoryName(data.category)}</p>}<p className="font-bold">{data.title}</p>
-      <p className="text-sm font-semibold text-burgundy">{data.outcome}</p>
-      <h2 className="mt-1 text-4xl font-bold">{winners.map(o => o.label).join(' · ') || '추천 결과가 없습니다'}</h2>
+    <header className="verdict-summary"><p className="text-2xl font-bold sm:text-3xl">{data.title}</p>
+      <h2 className="mt-3 text-4xl font-bold">{winners.map(o => o.label).join(' · ') || '추천 결과가 없습니다'}</h2>
     </header>
     <p className="whitespace-pre-wrap">{data.description}</p>
-    {data.imageUrl && <img src={data.imageUrl} alt="고민 첨부 이미지" className="max-h-72 w-full object-contain" />}
+    {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 사진" className="case-photo is-large" />}
     <section className="space-y-4">
       <h3 className="font-bold">전체 투표 {data.totalVotes}명 · 유효 {data.validVotes}표</h3>
       {data.options.map(o => {
-        const percent = data.validVotes ? Math.round(1000 * o.votes / data.validVotes) / 10 : 0
+        const percent = data.validVotes ? 100 * o.votes / data.validVotes : 0
         return <div key={o.id}>
           <div className="flex flex-wrap justify-between gap-2">
-            <span>{o.label}{data.winnerOptionIds.includes(o.id) && ' · 최종 추천'}</span>
-            <span>{o.votes}표 · {percent}%</span>
+            <span>{o.id === data.myOptionId && <span className="my-vote"><span className="sr-only">내가 투표한 항목: </span></span>}{o.label}{data.winnerOptionIds.includes(o.id) && ' · 최종 추천'}</span>
+            <span>{o.votes}표</span>
           </div>
           <div aria-hidden="true" className="verdict-meter"><div className={data.winnerOptionIds.includes(o.id) ? 'winner' : ''} style={{width: percent + '%'}} /></div>
         </div>
       })}
     </section>
-    {myOption && <p>내가 선택한 항목 · {myOption.label}</p>}
     {data.achievements.length > 0 && <ParticipationMarks values={data.achievements} />}
     {data.options.some(o => o.reasons.length) && <section className="space-y-3">
       <h3 className="font-bold">익명 추천 사유</h3>
@@ -66,7 +64,7 @@ function Final({ data }: { data: FinalResult }) {
 
 function shareText(data: FinalResult) {
   const winners = data.options.filter(o => data.winnerOptionIds.includes(o.id)).map(o => o.label).join(' · ')
-  return `[결정청 판결문] ${data.title}\n${data.outcome}${winners && `: ${winners}`}`
+  return `[결정청 판결문] ${data.title}\n판결: ${winners || '추천 결과 없음'}`
 }
 
 function ResultContent({ id }: { id: string }) {

@@ -92,14 +92,14 @@ export function sampleResult(id: string): ResultView | undefined {
   if (!sample) return
   const total = votes(sample)
   if (sample.hoursLeft !== undefined) return {
-    kind: 'waiting', title: sample.title, role: sample.role ?? 'owner', status: 'voting',
+    kind: 'waiting', title: sample.title, description: sample.description, imageUrl: sample.imageUrl, role: sample.role ?? 'owner', status: 'voting',
     completed: total, target: sample.jurySize, deadline: at(sample.hoursLeft), createdAt: at(sample.hoursLeft - 24),
   }
   const options = sample.options.map(([label, count, ...reasons], index) => ({ id: String(index), label, votes: count, reasons }))
   const highest = Math.max(...options.map(option => option.votes))
   const winnerOptionIds = highest ? options.filter(option => option.votes === highest).map(option => option.id) : []
   return {
-    kind: 'final', category: sample.category, title: sample.title, description: sample.description, imageUrl: sample.imageUrl,
+    kind: 'final', title: sample.title, description: sample.description, imageUrl: sample.imageUrl,
     outcome: !total ? '유효 투표 없음' : total === 1 ? '단독 추천' : winnerOptionIds.length > 1 ? '공동 추천'
       : total < sample.jurySize ? '합의 추천' : '다수결 추천',
     winnerOptionIds, totalVotes: total, validVotes: total, options,

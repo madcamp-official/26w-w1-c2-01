@@ -24,16 +24,16 @@ export interface Detail extends Summary, Options {
   myOptionId: number | null
 }
 
-/** Description and first image of a closed case, as shown in the archive. */
+/** Description and first image of a case the viewer may open. */
 export async function readCase(id: number) {
   const sample = sampleResult(String(id))
-  if (sample?.kind === 'final') return { description: sample.description, imageUrl: sample.imageUrl }
+  if (sample?.kind === 'final' || sample?.kind === 'waiting') return { description: sample.description, imageUrl: sample.imageUrl }
   const row = await request<Detail>('decisions/' + id)
   return { description: row.description, imageUrl: row.imageUrls[0] as string | undefined }
 }
 
 export async function createDecision(input: CreateDecisionInput) {
-  const {image, participantLimit, deadline, ...fields} = input
+  const {image, deadline, ...fields} = input
   const imageIds: number[] = []
   if (image) {
     const body = new FormData()
@@ -41,7 +41,7 @@ export async function createDecision(input: CreateDecisionInput) {
     imageIds.push((await request<{id:number}>('images', {method:'POST', body})).id)
   }
   try {
-    return await post<{id:number}>('decisions', {...fields, imageIds, jurySize:participantLimit, closesAt:deadline})
+    return await post<{id:number}>('decisions', {...fields, imageIds, closesAt:deadline})
   } catch (error) {
     if (imageIds.length && error instanceof ApiError && error.status === 400) {
       await request('images/'+imageIds[0], {method:'DELETE'}).catch(() => {})

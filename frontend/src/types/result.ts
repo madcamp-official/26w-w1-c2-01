@@ -1,5 +1,3 @@
-import type { Category } from './category'
-
 export interface WaitingResult {
   kind: 'waiting'
   title: string
@@ -9,11 +7,12 @@ export interface WaitingResult {
   target: number
   deadline: string
   createdAt?: string
+  description?: string
+  imageUrl?: string
 }
 
 export interface FinalResult {
   kind: 'final'
-  category?: Category
   title: string
   description: string
   imageUrl?: string

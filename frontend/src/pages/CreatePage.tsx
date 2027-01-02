@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   ArrowLeft,
   Plus,
   Trash2,
-  CheckCircle,
 } from 'lucide-react'
 
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import Card from '../components/ui/Card'
 import { categories, unsupportedCategories, type Category } from '../types/category'
 import { PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
@@ -29,11 +27,10 @@ export default function CreatePage() {
   ])
 
 
-  const [participantLimit, setParticipantLimit] = useState(3)
   const [deadlineHours, setDeadlineHours] = useState(24)
 
   const [error, setError] = useState('')
-  const [submittedId, setSubmittedId] = useState('')
+  const navigate = useNavigate()
 
   const nextOptionId = useRef(3)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -167,46 +164,14 @@ export default function CreatePage() {
     try {
       const decision = await createDecision({
         category, title: title.trim(), description: description.trim(), image, options: cleanedOptions,
-        participantLimit, deadline,
+        deadline,
       })
-      setSubmittedId(String(decision.id))
+      navigate('/archive', { replace: true, state: { submitted: decision.id } })
     } catch (e) {
       setError(e instanceof Error ? e.message : '고민을 등록하지 못했습니다.')
     } finally {
       setBusy(false)
     }
-  }
-
-  // 등록 완료 화면
-  if (submittedId) {
-    return (
-      <div className="mx-auto max-w-lg py-10">
-        <Card className="pixel-book text-center"><PixelBook />
-          <CheckCircle
-            size={48}
-            className="mx-auto text-green-600"
-          />
-
-          <h1 className="mt-4 text-2xl font-bold">
-            고민 접수 완료!
-          </h1>
-
-          <p className="mt-3 text-sm text-gray-500">
-            사건 제 {submittedId}호로 접수되었습니다.
-          </p>
-
-          <Link className="mt-5 inline-block underline" to={`/result/${submittedId}`}>투표 진행 확인하기</Link>
-          <Link
-            to="/"
-            className="
-              decision-primary mt-6 block px-5 py-3
-            "
-          >
-            메인으로 돌아가기
-          </Link>
-        </Card>
-      </div>
-    )
   }
 
   return (
@@ -404,29 +369,6 @@ export default function CreatePage() {
 
           <fieldset>
             <legend className="text-sm font-medium">
-              배심원 수
-            </legend>
-
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              {[3, 5, 7].map((count) => (
-                <Button
-                  key={count}
-                  variant={
-                    participantLimit === count
-                      ? 'primary'
-                      : 'secondary'
-                  }
-                  aria-pressed={participantLimit === count}
-                  onClick={() => setParticipantLimit(count)}
-                >
-                  {count}명
-                </Button>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend className="text-sm font-medium">
               투표 마감 시간
             </legend>
 
@@ -446,10 +388,6 @@ export default function CreatePage() {
                 </Button>
               ))}
             </div>
-
-            <p className="mt-3 text-xs text-gray-500">
-              고민 등록 시점부터 마감 시간이 계산됩니다.
-            </p>
           </fieldset>
         </section>
 
