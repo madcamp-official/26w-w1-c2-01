@@ -21,8 +21,6 @@
 | 이미지 | DELETE | `/api/images/{id}` | [미첨부 이미지 삭제](#미첨부-이미지-삭제) | O |
 | 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | O |
 | 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | O |
-| 선택지 | POST | `/api/decisions/{id}/suggestion` | [추가 선택지 제안](#추가-선택지-제안) | O |
-| 선택지 | POST | `/api/decisions/{id}/suggestion/skip` | [선택지 제안 권한 포기](#선택지-제안-권한-포기) | O |
 | 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) | O |
 | 투표 | GET | `/api/decisions/{id}/status` | [참여 인원 및 투표 진행 상태 조회](#참여-인원-및-투표-진행-상태-조회) | O |
 | 결과 | GET | `/api/decisions/{id}/result` | [최종 투표 결과 및 참여 성과 조회](#최종-투표-결과-및-참여-성과-조회) | O |
@@ -272,7 +270,6 @@ Location: /login?error=access_denied
 | `title` | string | O | 앞뒤 공백 제거 후 1~100자 |
 | `description` | string | O | 빈 문자열 불가, UTF-8 최대 65,535바이트 |
 | `options` | string[] | O | 서로 다른 선택지 2개 이상, 각 1~255자 |
-| `allowSuggestion` | boolean | O | 첫 배심원의 제안 허용 여부 |
 | `jurySize` | integer | X | 배심원 정원 1~65,535명, 기본 3명 |
 | `closesAt` | string | O | 현재보다 미래인 마감 시각 |
 | `imageIds` | integer[] | X | 본인이 업로드한 이미지 ID 목록 |
@@ -281,8 +278,7 @@ Location: /login?error=access_denied
 {
   "title": "비 오는 주말에 뭘 할까요?",
   "description": "실내에서 두 시간 정도 보내고 싶어요.",
-  "options": ["전시 관람", "영화 보기"],
-  "allowSuggestion": true,
+  "options": ["전시 관람", "영화 보기", "북카페 가기"],
   "jurySize": 3,
   "closesAt": "2027-02-01T12:00:00Z",
   "imageIds": [1]
@@ -294,12 +290,12 @@ Location: /login?error=access_denied
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
 | `id` | integer | O | 생성한 고민 ID |
-| `status` | string | O | 제안 허용 시 WAITING, 불허 시 VOTING |
+| `status` | string | O | 등록 즉시 VOTING |
 
 #### 고민 등록 성공: `201 Created`
 
 ```json
-{"id": 1, "status": "WAITING"}
+{"id": 1, "status": "VOTING"}
 ```
 
 #### 선택지가 부족하거나 중복된 경우: `400 Bad Request`
@@ -314,7 +310,7 @@ Location: /login?error=access_denied
 {"error": {"code": "INVALID_IMAGE", "message": "첨부할 수 없는 이미지입니다."}}
 ```
 
-고민과 선택지 저장, 이미지 연결은 한 트랜잭션으로 처리한다.
+고민과 선택지 저장, 이미지 연결은 한 트랜잭션으로 처리한다. 등록 후 선택지는 변경할 수 없다.
 
 ### 고민 목록 조회
 
@@ -330,7 +326,7 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
 | `limit` | integer | X | 1~100개, 기본 20개 |
-| `status` | string | X | WAITING, VOTING, CLOSED 중 하나. 생략하면 전체 조회 |
+| `status` | string | X | VOTING, CLOSED 중 하나. 생략하면 전체 조회 |
 
 **items 항목**
 
@@ -338,7 +334,7 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 고민 ID |
 | `title` | string | O | 고민 제목 |
-| `status` | string | O | WAITING 제안 대기, VOTING 투표 중, CLOSED 종료 |
+| `status` | string | O | VOTING 투표 중, CLOSED 종료 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
 | `closesAt` | string | O | 마감 시각 |
@@ -365,7 +361,7 @@ Location: /login?error=access_denied
 
 `GET /api/decisions/{id}`
 
-작성자, 유효한 배정을 가진 배심원, 제안자, 투표자만 조회할 수 있다. 그 외 사용자는 `403 FORBIDDEN`, 존재하지 않는 고민은 `404 NOT_FOUND`를 반환한다.
+작성자, 유효한 배정을 가진 배심원, 투표자만 조회할 수 있다. 그 외 사용자는 `403 FORBIDDEN`, 존재하지 않는 고민은 `404 NOT_FOUND`를 반환한다.
 
 **응답 필드**
 
@@ -373,13 +369,12 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 고민 ID |
 | `title` | string | O | 고민 제목 |
-| `status` | string | O | WAITING 제안 대기, VOTING 투표 중, CLOSED 종료 |
+| `status` | string | O | VOTING 투표 중, CLOSED 종료 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
 | `closesAt` | string | O | 마감 시각 |
 | `description` | string | O | 상황 설명 |
 | `imageUrls` | string[] | O | 첨부 이미지 경로 |
-| `allowSuggestion` | boolean | O | 제안 허용 여부 |
 | `options` | object[] | O | 선택지 목록 |
 | `options[].id` | integer | O | 선택지 ID |
 | `options[].text` | string | O | 선택지 내용 |
@@ -397,7 +392,6 @@ Location: /login?error=access_denied
   "closesAt": "2027-02-01T12:00:00Z",
   "description": "실내에서 두 시간 정도 보내고 싶어요.",
   "imageUrls": ["/api/images/1"],
-  "allowSuggestion": true,
   "options": [
     {"id": 1, "text": "전시 관람"},
     {"id": 2, "text": "영화 보기"},
@@ -508,7 +502,7 @@ Location: /login?error=access_denied
 
 `POST /api/matching`
 
-참여자가 부족하거나 마감이 임박한 고민을 우선 배정한다. 본인 작성·투표·건너뛰기 항목은 제외한다.
+배정 즉시 투표할 수 있다. 참여자가 부족하거나 마감이 임박한 고민을 우선 배정한다. 본인 작성·투표·건너뛰기 항목은 제외한다.
 
 **응답 필드**
 
@@ -517,7 +511,6 @@ Location: /login?error=access_denied
 | `id` | integer | O | 매칭 ID |
 | `decisionId` | integer | O | 배정된 고민 ID |
 | `expiresAt` | string | O | 배정 만료 시각 |
-| `canSuggest` | boolean | O | 선택지 제안 가능 여부 |
 | `canVote` | boolean | O | 투표 가능 여부 |
 
 #### 신규 배정: `201 Created`
@@ -527,8 +520,7 @@ Location: /login?error=access_denied
   "id": 1,
   "decisionId": 1,
   "expiresAt": "2027-02-01T11:05:00Z",
-  "canSuggest": true,
-  "canVote": false
+  "canVote": true
 }
 ```
 
@@ -539,7 +531,6 @@ Location: /login?error=access_denied
   "id": 1,
   "decisionId": 1,
   "expiresAt": "2027-02-01T11:05:00Z",
-  "canSuggest": false,
   "canVote": true
 }
 ```
@@ -550,11 +541,11 @@ Location: /login?error=access_denied
 
 `POST /api/matching/{id}/skip`
 
-건너뛰면 해당 배정의 투표 자격을 잃는다. 첫 배심원이 제안 전에 건너뛰거나 배정이 만료되면 제안권은 다음 배심원에게 넘어가지 않는다. 고민 마감 전이면 기존 선택지를 확정하고 `WAITING`에서 `VOTING`으로 전환한다.
+건너뛰면 해당 배정의 투표 자격을 잃는다.
 
 #### 건너뛰기 성공: `204 No Content`
 
-### 매칭·선택지·투표 공통 오류
+### 매칭·투표 공통 오류
 
 #### 건너뛰기 또는 투표 요청 시 배정이 만료된 경우: `410 Gone`
 
@@ -567,104 +558,6 @@ Location: /login?error=access_denied
 ```json
 {"error": {"code": "DECISION_CLOSED", "message": "이미 종료된 고민입니다."}}
 ```
-
-## 선택지
-
-제안을 허용한 고민의 첫 배심원만 선택지 한 개를 추가하거나 제안권을 포기할 수 있다. 서버는 두 요청 모두 처리 시점에 권한과 배정 만료 시각을 확인한다. 이후 배심원에게는 `canSuggest: false`를 반환한다.
-
-### 추가 선택지 제안
-
-`POST /api/decisions/{id}/suggestion`
-
-**요청 본문**
-
-| 필드 | 타입 | 필수 | 설명 |
-|---|---|:---:|---|
-| `text` | string | O | 새 선택지 내용 |
-
-```json
-{"text": "북카페 가기"}
-```
-
-**응답 필드**
-
-| 필드 | 타입 | 필수 | 설명 |
-|---|---|:---:|---|
-| `status` | string | O | 확정 후 VOTING |
-| `options` | object[] | O | 선택지 목록 |
-| `options[].id` | integer | O | 선택지 ID |
-| `options[].text` | string | O | 선택지 내용 |
-
-#### 선택지 추가 및 투표 시작: `201 Created`
-
-```json
-{
-  "status": "VOTING",
-  "options": [
-    {"id": 1, "text": "전시 관람"},
-    {"id": 2, "text": "영화 보기"},
-    {"id": 3, "text": "북카페 가기"}
-  ]
-}
-```
-
-서버는 선택지를 저장하기 직전에 같은 트랜잭션에서 고민 상태와 제안 권한을 다시 확인한다. 여러 조건이 겹치면 아래 순서대로 오류를 반환한다.
-
-#### 마감 시각에 도달했거나 이미 종료된 경우: `410 Gone`
-
-```json
-{"error": {"code": "DECISION_CLOSED", "message": "이미 종료된 고민입니다."}}
-```
-
-#### 첫 배심원이 아닌 경우: `403 Forbidden`
-
-```json
-{"error": {"code": "NOT_FIRST_JUROR", "message": "첫 번째 배심원만 제안 권한을 사용할 수 있습니다."}}
-```
-
-#### 첫 배심원이 건너뛰거나 배정 시간 초과로 제안권을 잃은 경우: `410 Gone`
-
-```json
-{"error": {"code": "SUGGESTION_EXPIRED", "message": "선택지 제안 권한이 만료되었습니다."}}
-```
-
-#### 제안 또는 포기가 이미 처리됐거나 제안을 허용하지 않은 경우: `409 Conflict`
-
-```json
-{"error": {"code": "SUGGESTION_CLOSED", "message": "선택지가 이미 확정되었습니다."}}
-```
-
-#### 기존 선택지와 중복: `409 Conflict`
-
-```json
-{"error": {"code": "DUPLICATE_OPTION", "message": "이미 등록된 선택지입니다."}}
-```
-
-### 선택지 제안 권한 포기
-
-`POST /api/decisions/{id}/suggestion/skip`
-
-제안 권한만 포기하고 투표 자격은 유지한다.
-
-**응답 필드**
-
-| 필드 | 타입 | 필수 | 설명 |
-|---|---|:---:|---|
-| `status` | string | O | 확정 후 VOTING |
-| `options` | object[] | O | 선택지 목록 |
-| `options[].id` | integer | O | 선택지 ID |
-| `options[].text` | string | O | 선택지 내용 |
-
-#### 기존 선택지로 투표 시작: `200 OK`
-
-```json
-{
-  "status": "VOTING",
-  "options": [{"id": 1, "text": "전시 관람"}, {"id": 2, "text": "영화 보기"}]
-}
-```
-
-권한 및 종료 관련 오류는 [추가 선택지 제안](#추가-선택지-제안)과 동일하다.
 
 ## 투표
 
@@ -705,12 +598,6 @@ Location: /login?error=access_denied
 {"myOptionId": 3, "status": "CLOSED", "voteCount": 3}
 ```
 
-#### 선택지 확정 전: `409 Conflict`
-
-```json
-{"error": {"code": "SUGGESTION_PENDING", "message": "선택지가 아직 확정되지 않았습니다."}}
-```
-
 #### 이미 투표한 경우: `409 Conflict`
 
 ```json
@@ -725,7 +612,7 @@ Location: /login?error=access_denied
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
-| `status` | string | O | WAITING, VOTING, CLOSED |
+| `status` | string | O | VOTING, CLOSED |
 | `voteCount` | integer | O | 투표 참여 인원 |
 | `jurySize` | integer | O | 정원 |
 | `closesAt` | string | O | 마감 시각 |
@@ -749,7 +636,7 @@ Location: /login?error=access_denied
 
 `GET /api/decisions/{id}/result`
 
-정원이 차거나 마감 시각이 되면 자동 판정한다. 작성자, 제안자, 투표자만 결과를 조회할 수 있다.
+정원이 차거나 마감 시각이 되면 자동 판정한다. 작성자, 투표자만 결과를 조회할 수 있다.
 
 **응답 필드**
 
@@ -780,7 +667,7 @@ Location: /login?error=access_denied
     {"optionId": 3, "votes": 2, "reasons": ["조용히 책을 읽기 좋아요."]}
   ],
   "myOptionId": 3,
-  "badges": ["WILDCARD_WIN"]
+  "badges": ["CASTING_VOTE"]
 }
 ```
 
@@ -818,7 +705,6 @@ Location: /login?error=access_denied
 ### 참여 성과
 
 - `CASTING_VOTE` — 마지막 표로 동점을 깨고 단독 1위 확정
-- `WILDCARD_WIN` — 직접 제안한 선택지가 단독 1위
 - `MINORITY` — 내 선택이 추천 목록에서 제외
 - `UNANIMOUS` — 정원 전원이 같은 선택지에 투표
 
@@ -836,7 +722,7 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
 | `limit` | integer | X | 1~100개, 기본 20개 |
-| `status` | string | X | WAITING, VOTING, CLOSED 중 하나 |
+| `status` | string | X | VOTING, CLOSED 중 하나 |
 
 **items 항목**
 
@@ -844,7 +730,7 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 고민 ID |
 | `title` | string | O | 고민 제목 |
-| `status` | string | O | WAITING 제안 대기, VOTING 투표 중, CLOSED 종료 |
+| `status` | string | O | VOTING 투표 중, CLOSED 종료 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
 | `closesAt` | string | O | 마감 시각 |
@@ -875,7 +761,7 @@ Location: /login?error=access_denied
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
-| `status` | string | X | `WAITING`, `VOTING`, `CLOSED` 상태 필터 |
+| `status` | string | X | `VOTING`, `CLOSED` 상태 필터 |
 | `cursor` | string | X | 이전 응답의 `nextCursor`. 첫 조회 시 생략 |
 | `limit` | integer | X | 요청할 기록 수, 기본 20개, 최대 100개 |
 
@@ -887,7 +773,6 @@ Location: /login?error=access_denied
 | `title` | string | O | 고민 제목 |
 | `status` | string | O | VOTING 또는 CLOSED |
 | `optionId` | integer | O | 투표한 선택지 ID |
-| `suggestedOptionId` | integer/null | O | 내가 제안한 선택지 ID, 미제안 시 null |
 | `votedAt` | string | O | 투표 시각 |
 | `verdict` | string/null | O | 진행 중 null |
 | `badges` | string[] | O | 내 참여 성과, 진행 중 빈 배열 |
@@ -902,10 +787,9 @@ Location: /login?error=access_denied
       "title": "비 오는 주말에 뭘 할까요?",
       "status": "CLOSED",
       "optionId": 3,
-      "suggestedOptionId": 3,
       "votedAt": "2027-02-01T11:03:00Z",
       "verdict": "WINNER",
-      "badges": ["WILDCARD_WIN"]
+      "badges": ["CASTING_VOTE"]
     }
   ],
   "nextCursor": null
@@ -1015,9 +899,8 @@ WebSocket 연결 경로는 `/api/socket`이다. 브라우저는 `new WebSocket('
 |---|---|---|
 | `decision:completed` | 고민 작성자 | 등록한 고민의 판정 완료 |
 | `vote:completed` | 투표한 배심원 | 참여한 고민의 판정 완료 |
-| `suggestion:won` | 선택지 제안자 | 제안한 선택지가 단독 1위로 채택 |
 
-투표와 제안 채택 조건을 모두 충족하면 별도 알림 두 건을 받는다. 투표 진행 중에는 이벤트를 보내지 않는다.
+투표 진행 중에는 이벤트를 보내지 않는다.
 
 ### 알림 데이터
 

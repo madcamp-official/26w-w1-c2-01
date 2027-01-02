@@ -3,7 +3,6 @@ export interface CreateDecisionInput {
   description: string
   image: File | null
   options: string[]
-  allowSuggestion: boolean
   participantLimit: number
   deadline: string
 }

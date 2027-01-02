@@ -11,7 +11,7 @@ import {
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Card from '../components/ui/Card'
-import { createMockDecision } from '../mocks/decisions'
+import { createDecision } from '../api/decisions'
 
 export default function CreatePage() {
   const [title, setTitle] = useState('')
@@ -25,7 +25,6 @@ export default function CreatePage() {
     { id: 2, content: '' },
   ])
 
-  const [allowSuggestion, setAllowSuggestion] = useState(true)
 
   const [participantLimit, setParticipantLimit] = useState(3)
   const [deadlineHours, setDeadlineHours] = useState(24)
@@ -119,10 +118,12 @@ export default function CreatePage() {
   }
 
   // 고민 등록
-  const handleSubmit = (
+  const [busy, setBusy] = useState(false)
+  const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault()
+    if (busy) return
     setError('')
 
     const cleanedOptions = options.map(
@@ -154,19 +155,18 @@ export default function CreatePage() {
       Date.now() + deadlineHours * 60 * 60 * 1000
     ).toISOString()
 
-    const decision = createMockDecision({
-      title: title.trim(),
-      description: description.trim(),
-      image,
-      options: cleanedOptions,
-      allowSuggestion,
-      participantLimit,
-      deadline,
-    })
-
-    console.log('등록된 고민:', decision)
-
-    setSubmittedId(decision.id)
+    setBusy(true)
+    try {
+      const decision = await createDecision({
+        title: title.trim(), description: description.trim(), image, options: cleanedOptions,
+        participantLimit, deadline,
+      })
+      setSubmittedId(String(decision.id))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '고민을 등록하지 못했습니다.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   // 등록 완료 화면
@@ -180,12 +180,11 @@ export default function CreatePage() {
           />
 
           <h1 className="mt-4 text-2xl font-bold">
-            테스트 등록 완료!
+            고민 접수 완료!
           </h1>
 
           <p className="mt-3 text-sm text-gray-500">
-            고민 등록 데이터가 정상적으로 생성되었습니다.
-            현재는 API 연동 전 테스트 상태입니다.
+            사건 제 {submittedId}호로 접수되었습니다.
           </p>
 
           <Link className="mt-5 inline-block underline" to={`/result/${submittedId}`}>투표 진행 확인하기</Link>
@@ -371,32 +370,6 @@ export default function CreatePage() {
             <Plus size={18} />
             선택지 추가
           </Button>
-
-          <label
-            className="
-              flex items-center justify-between gap-4
-              border-t border-gray-200 pt-5
-            "
-          >
-            <div>
-              <p className="font-medium">
-                추가 선택지 제안 허용
-              </p>
-
-              <p className="mt-1 text-sm text-gray-500">
-                다른 사람이 새로운 선택지를 제안할 수 있어요.
-              </p>
-            </div>
-
-            <input
-              type="checkbox"
-              checked={allowSuggestion}
-              onChange={(e) =>
-                setAllowSuggestion(e.target.checked)
-              }
-              className="h-5 w-5 shrink-0 accent-gray-900"
-            />
-          </label>
         </section>
 
         {/* 투표 설정 */}
@@ -469,8 +442,8 @@ export default function CreatePage() {
           </p>
         )}
 
-        <Button type="submit" className="w-full">
-          고민 접수하기
+        <Button type="submit" className="w-full" disabled={busy}>
+          {busy ? '접수 중…' : '고민 접수하기'}
         </Button>
       </form>
     </section>

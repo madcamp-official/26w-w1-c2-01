@@ -1,4 +1,4 @@
-export interface VoteOption { id: string; label: string; suggested?: boolean }
+export interface VoteOption { id: string; label: string }
 
 export interface VoteDetail {
   id: string
@@ -9,6 +9,6 @@ export interface VoteDetail {
   deadline: string
   participantLimit: number
   participantCount: number
-  phase: 'suggest' | 'waiting' | 'ready' | 'voted' | 'closed' | 'denied'
+  phase: 'ready' | 'voted' | 'closed' | 'denied'
   myChoice?: string
 }

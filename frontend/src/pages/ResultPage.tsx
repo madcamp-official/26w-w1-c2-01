@@ -5,7 +5,7 @@ import ParticipationMarks from '../components/ParticipationMarks'
 import { useAuth } from '../components/auth'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
-import { readResult } from '../mocks/results'
+import { readResult } from '../api/results'
 import type { FinalResult, ResultView, WaitingResult } from '../types/result'
 
 function Waiting({ data }: { data: WaitingResult }) {
@@ -18,7 +18,7 @@ function Waiting({ data }: { data: WaitingResult }) {
   const percent = Math.min(100, Math.round(100 * data.completed / data.target))
   return <div className="space-y-4">
     <h2 className="break-words text-xl font-bold">{data.title}</h2>
-    <p>{data.role === 'owner' ? '내가 등록한 고민' : data.role === 'proposer' ? '내가 선택지를 제안한 안건' : '내가 투표한 고민'} · {data.status === 'extra' ? '동점으로 추가 참여자 배정 대기 중' : '결과 확정 대기 중'}</p>
+    <p>{data.role === 'owner' ? '내가 등록한 고민' : '내가 투표한 고민'} · {data.status === 'extra' ? '동점으로 추가 참여자 배정 대기 중' : '결과 확정 대기 중'}</p>
     <p>투표 완료 {data.completed} / {data.target}명 ({percent}%)</p>
     <progress aria-label="투표 진행률" className="w-full verdict-progress" value={percent} max={100} />
     <p>{minutes ? `마감까지 ${minutes}분` : '마감 시간이 지났습니다. 결과 확정을 기다리고 있어요.'}</p>
@@ -42,7 +42,7 @@ function Final({ data }: { data: FinalResult }) {
         const percent = data.validVotes ? Math.round(1000 * o.votes / data.validVotes) / 10 : 0
         return <div key={o.id}>
           <div className="flex flex-wrap justify-between gap-2">
-            <span>{o.label}{o.suggested && ' (제안 선택지)'}{data.winnerOptionIds.includes(o.id) && ' · 최종 추천'}</span>
+            <span>{o.label}{data.winnerOptionIds.includes(o.id) && ' · 최종 추천'}</span>
             <span>{o.votes}표 · {percent}%</span>
           </div>
           <div aria-hidden="true" className="verdict-meter"><div className={data.winnerOptionIds.includes(o.id) ? 'winner' : ''} style={{width: percent + '%'}} /></div>
@@ -70,7 +70,7 @@ function ResultContent({ id }: { id: string }) {
   }, [id, request])
   return <section className="mx-auto max-w-2xl space-y-5">
 
-    <p className="text-sm text-ivory">Mock 테스트 화면</p>
+
     <Card className="jury-document space-y-5"><header className="jury-heading"><span aria-hidden="true" className={data?.kind === 'waiting' ? 'pixel-hourglass' : 'pixel-seal'}>{data?.kind === 'final' ? '判' : ''}</span><h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
       {(data?.kind === 'final' || data?.kind === 'waiting') && <CaseReference id={id} status={data.kind === 'final' ? '판정 완료' : '판정 대기 중'} />}
       {loading && <p role="status">결과를 조회하고 있어요.</p>}

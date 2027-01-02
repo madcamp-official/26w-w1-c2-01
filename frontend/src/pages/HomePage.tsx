@@ -1,3 +1,4 @@
+import AccountButton from '../components/AccountButton'
 import { Link } from 'react-router'
 
 import { useAuth } from '../components/auth'
@@ -5,6 +6,7 @@ import { useAuth } from '../components/auth'
 export default function HomePage() {
   const { open } = useAuth()
   return <section className="decision-cover">
+    <div className="absolute top-4 right-5 z-10"><AccountButton /></div>
     <div className="w-full px-5 text-center">
       <h1 className="font-display text-[clamp(3.5rem,7vw,6.125rem)] leading-[1.45] font-bold">결정청</h1>
       <p className="mt-4 text-balance text-lg leading-[1.45] sm:text-2xl sm:leading-[1.45]">사소한 고민, 익명의 배심원에게 맡겨보세요.</p>

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { ApiError, request } from '../api/client'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import Button from './ui/Button'
 
@@ -23,23 +24,38 @@ export function AuthLayout() {
   const [requested, setTarget] = useState<string | null>(null)
   const routeTarget = location.state?.loginFor
   const target = requested ?? (routeTarget ? localPath(routeTarget) : null)
+  const prompted = useRef(false)
   function dismiss() {
     setTarget(null)
     if (routeTarget) navigate(location.pathname, { replace: true, state: null })
   }
+  useEffect(() => {
+    const expire = () => {
+      prompted.current = false
+      setSession('guest')
+    }
+    window.addEventListener('session-expired', expire)
+    return () => window.removeEventListener('session-expired', expire)
+  }, [])
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const controller = new AbortController()
     async function check() {
       try {
-        const res = await fetch('/api/users/me', { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
-        const user = res.ok ? await res.json() : null
-        if (!controller.signal.aborted) setSession(res.status === 401 ? 'guest' : Number.isInteger(user?.id) ? 'member' : 'unavailable')
-      } catch { if (!controller.signal.aborted) setSession('unavailable') }
+        const user = await request<{id:number}>('users/me', {signal:controller.signal})
+        if (!controller.signal.aborted) setSession(Number.isInteger(user.id) ? 'member' : 'unavailable')
+      } catch (e) {
+        if (!controller.signal.aborted) setSession(e instanceof ApiError && e.status === 401 ? 'guest' : 'unavailable')
+      }
     }
     void check()
     return () => controller.abort()
   }, [attempt])
+  useEffect(() => {
+    if (session !== 'guest' || prompted.current) return
+    prompted.current = true
+    if (!target) setTarget(localPath(location.pathname))
+  }, [session, target, location.pathname])
   useEffect(() => {
     if (location.pathname === '/login' && location.search) sessionStorage.removeItem(intentKey)
     if (session !== 'member') return
@@ -59,7 +75,14 @@ export function AuthLayout() {
     if (session === 'member') navigate(localPath(path))
     else setTarget(localPath(path))
   }
-  return <Auth.Provider value={{ session, open }}>
+  function signedOut() {
+    prompted.current = true
+    sessionStorage.removeItem(intentKey)
+    setTarget(null)
+    navigate('/', { replace: true })
+    startTransition(() => setSession('guest'))
+  }
+  return <Auth.Provider value={{ session, open, signedOut }}>
     <Outlet />
     <dialog ref={dialog} aria-labelledby="welcome" className="login-document" onCancel={dismiss} onClose={dismiss}>
       <h2 id="welcome" className="text-2xl font-bold">결정청에 오신 것을 환영합니다.</h2>

@@ -22,7 +22,7 @@ test('MySQL enforces account, matching, vote and notification constraints', asyn
     const createDecision = () => tx.decision.create({
       data: {
         authorId: author.id, title: '주말 계획', description: '실내 활동',
-        allowSuggestion: true, status: 'WAITING', closesAt: new Date(Date.now() + 3600000),
+        status: 'VOTING', closesAt: new Date(Date.now() + 3600000),
         options: { create: [{ text: '독서', position: 1 }, { text: '영화', position: 2 }] },
       },
       include: { options: true },
@@ -32,20 +32,14 @@ test('MySQL enforces account, matching, vote and notification constraints', asyn
     assert.equal(first.jurySize, 3)
     const assignment = {
       userId: user.id, decisionId: first.id, expiresAt: first.closesAt,
-      status: 'ACTIVE', suggestionStatus: 'PENDING',
+      status: 'ACTIVE',
     } as const
     const job = await tx.matching.create({ data: assignment })
     assert.equal(job.activeUserId, user.id)
-    assert.equal(job.suggestionDecisionId, first.id)
     await assert.rejects(tx.matching.create({
       data: { ...assignment, decisionId: second.id },
     }), { code: 'P2002' })
-    await tx.matching.update({ where: { id: job.id }, data: { suggestionStatus: 'PASSED' } })
-    await assert.rejects(tx.matching.create({
-      data: { ...assignment, userId: other.id },
-    }), { code: 'P2002' })
-
-    await tx.decision.update({ where: { id: first.id }, data: { status: 'VOTING' } })
+    await tx.matching.create({ data: { ...assignment, userId: other.id } })
     const vote = {
       decisionId: first.id, matchingId: job.id, userId: user.id, optionId: first.options[0].id,
     }

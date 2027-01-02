@@ -10,7 +10,6 @@ datasource db {
 }
 
 enum DecisionStatus {
-  WAITING
   VOTING
   CLOSED
 }
@@ -30,17 +29,9 @@ enum MatchingStatus {
   VOTED
 }
 
-enum SuggestionStatus {
-  PENDING
-  PROPOSED
-  PASSED
-  EXPIRED
-}
-
 enum NotificationType {
   DECISION_COMPLETED @map("decision:completed")
   VOTE_COMPLETED     @map("vote:completed")
-  SUGGESTION_WON     @map("suggestion:won")
 }
 
 model User {
@@ -76,7 +67,6 @@ model Decision {
   authorId        Int            @map("author_id") @db.UnsignedInt
   title           String         @db.VarChar(100)
   description     String         @db.Text
-  allowSuggestion Boolean        @map("allow_suggestion")
   jurySize        Int            @default(3) @map("jury_size") @db.UnsignedSmallInt
   status          DecisionStatus
   closesAt        DateTime       @map("closes_at") @db.DateTime(3)
@@ -113,15 +103,12 @@ model Matching {
   decisionId           Int               @map("decision_id") @db.UnsignedInt
   userId               Int               @map("user_id") @db.UnsignedInt
   status               MatchingStatus
-  suggestionStatus     SuggestionStatus? @map("suggestion_status")
   expiresAt            DateTime          @map("expires_at") @db.DateTime(3)
   createdAt            DateTime          @default(now()) @map("created_at") @db.DateTime(3)
-  /// MySQL generated columns. Never supply these in writes.
+  /// MySQL generated column. Never supply this in writes.
   activeUserId         Int?              @unique @default(dbgenerated()) @map("active_user_id") @db.UnsignedInt
-  suggestionDecisionId Int?              @unique @default(dbgenerated()) @map("suggestion_decision_id") @db.UnsignedInt
   decision             Decision          @relation(fields: [decisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   user                 User              @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  suggestion           Option?
   vote                 Vote?
 
   @@unique([decisionId, id])
@@ -136,14 +123,11 @@ model Option {
   decisionId           Int       @map("decision_id") @db.UnsignedInt
   text                 String    @db.VarChar(255)
   position             Int       @db.UnsignedSmallInt
-  proposedByMatchingId Int?      @unique @map("proposed_by_matching_id") @db.UnsignedInt
   createdAt            DateTime  @default(now()) @map("created_at") @db.DateTime(3)
   decision             Decision  @relation(fields: [decisionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  proposedBy           Matching? @relation(fields: [decisionId, proposedByMatchingId], references: [decisionId, id], onDelete: Restrict, onUpdate: Restrict)
   votes                Vote[]
 
   @@unique([decisionId, text])
-  @@unique([decisionId, proposedByMatchingId])
   @@unique([decisionId, position])
   @@unique([decisionId, id])
   @@map("options")

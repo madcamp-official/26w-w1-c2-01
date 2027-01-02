@@ -4,11 +4,11 @@
 
 ## ERD
 
-[![전체 ERD · 테이블 8개와 관계 14개](erd.svg)](erd.svg)
+[![전체 ERD · 테이블 8개와 관계 13개](erd.svg)](erd.svg)
 
 화살표는 FK에서 참조 테이블로 향한다. PK는 기본 키, FK는 외래 키, UK는 고유 키다.
 
-아래 SQL은 설명용이다. 실제 DB에는 [Prisma 초기 마이그레이션](../backend/prisma/migrations/20270101000000_init/migration.sql)을 적용한다. 시각은 UTC 기준이며, 사용자명 외 문자열 길이와 세션 저장 방식은 제안값이다.
+아래 SQL은 설명용이다. 실제 DB에는 [Prisma 마이그레이션](../backend/prisma/migrations)을 순서대로 적용한다. 시각은 UTC 기준이다.
 
 ## users · 사용자
 
@@ -68,7 +68,7 @@ CREATE TABLE sessions (
 
 ## decisions · 고민
 
-제안 허용 시 WAITING, 그 외 VOTING으로 시작한다. CLOSED에서만 판정과 확정 시각을 저장한다.
+등록 즉시 VOTING으로 시작한다. CLOSED에서만 판정과 확정 시각을 저장한다.
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
@@ -76,7 +76,6 @@ CREATE TABLE sessions (
 | `author_id` | INT UNSIGNED | O | 작성자. users 참조 |
 | `title` | VARCHAR(100) | O | 고민 제목 |
 | `description` | TEXT | O | 상황 설명 |
-| `allow_suggestion` | BOOLEAN | O | 첫 배심원의 선택지 제안 허용 여부 |
 | `jury_size` | SMALLINT UNSIGNED | O | 배심원 정원. 기본 3, 1 이상 |
 | `status` | ENUM | O | 상태 |
 | `closes_at` | DATETIME(3) | O | 작성자가 설정한 마감 시각 |
@@ -90,9 +89,8 @@ CREATE TABLE decisions (
 	author_id          INT UNSIGNED        NOT NULL,
 	title              VARCHAR(100)        NOT NULL,
 	description        TEXT                NOT NULL,
-	allow_suggestion   BOOLEAN             NOT NULL,
 	jury_size          SMALLINT UNSIGNED   NOT NULL DEFAULT 3,
-	status             ENUM('WAITING', 'VOTING', 'CLOSED') NOT NULL,
+	status             ENUM('VOTING', 'CLOSED') NOT NULL,
 	closes_at          DATETIME(3)         NOT NULL,
 	closed_at          DATETIME(3)         NULL,
 	verdict            ENUM('WINNER', 'JOINT', 'CONSENSUS', 'SINGLE', 'NO_VOTES') NULL,
@@ -141,7 +139,7 @@ CREATE TABLE images (
 
 ## matchings · 배심원 배정
 
-배정 이력은 보존한다. 두 생성 열은 각각 고유하며 조건 미충족 시 NULL이다. 사용자당 활성 배정 1건, 고민당 제안권 1건만 허용한다.
+배정 이력은 보존한다. 생성 열 active_user_id는 ACTIVE일 때만 user_id를 저장해 사용자당 활성 배정을 1건으로 제한한다.
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
@@ -149,11 +147,9 @@ CREATE TABLE images (
 | `decision_id` | INT UNSIGNED | O | decisions 참조 |
 | `user_id` | INT UNSIGNED | O | 배심원. users 참조 |
 | `status` | ENUM | O | 상태 |
-| `suggestion_status` | ENUM | X | 첫 배심원의 제안권 상태 |
 | `expires_at` | DATETIME(3) | O | 배정 만료 ≤ 고민 마감 |
 | `created_at` | DATETIME(3) | O | 배정 시각 |
 | `active_user_id` | INT UNSIGNED | X | 생성 열 · ACTIVE이면 user_id |
-| `suggestion_decision_id` | INT UNSIGNED | O | 생성 열 · suggestion_status가 있으면 decision_id |
 
 ```sql
 CREATE TABLE matchings (
@@ -161,20 +157,16 @@ CREATE TABLE matchings (
 	decision_id              INT UNSIGNED   NOT NULL,
 	user_id                  INT UNSIGNED   NOT NULL,
 	status                   ENUM('ACTIVE', 'SKIPPED', 'EXPIRED', 'VOTED') NOT NULL,
-	suggestion_status        ENUM('PENDING', 'PROPOSED', 'PASSED', 'EXPIRED') NULL,
 	expires_at               DATETIME(3)    NOT NULL,
 	created_at               DATETIME(3)    NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
 	active_user_id           INT UNSIGNED   GENERATED ALWAYS AS
 		(CASE WHEN status = 'ACTIVE' THEN user_id END) STORED,
-	suggestion_decision_id   INT UNSIGNED   GENERATED ALWAYS AS
-		(CASE WHEN suggestion_status IS NOT NULL THEN decision_id END) STORED,
 
 	FOREIGN KEY (decision_id) REFERENCES decisions(id),
 	FOREIGN KEY (user_id) REFERENCES users(id),
 
 	UNIQUE (active_user_id),
-	UNIQUE (suggestion_decision_id),
 	UNIQUE (decision_id, id),
 	UNIQUE (decision_id, id, user_id),
 
@@ -185,7 +177,7 @@ CREATE TABLE matchings (
 
 ## options · 선택지
 
-초기 선택지 2개 이상, 첫 배심원 제안 최대 1개.
+작성자가 등록한 서로 다른 선택지 2개 이상을 저장한다. 등록 후에는 변경할 수 없다.
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
@@ -193,7 +185,6 @@ CREATE TABLE matchings (
 | `decision_id` | INT UNSIGNED | O | decisions 참조 |
 | `text` | VARCHAR(255) | O | 앞뒤 공백을 제거한 선택지 내용 |
 | `position` | SMALLINT UNSIGNED | O | 선택지 표시 순서 |
-| `proposed_by_matching_id` | INT UNSIGNED | X | 제안 배정 FK · 초기 후보는 NULL |
 | `created_at` | DATETIME(3) | O | 선택지 생성 시각 |
 
 ```sql
@@ -202,17 +193,12 @@ CREATE TABLE options (
 	decision_id               INT UNSIGNED        NOT NULL,
 	text                      VARCHAR(255)        NOT NULL,
 	position                  SMALLINT UNSIGNED   NOT NULL,
-	proposed_by_matching_id   INT UNSIGNED        NULL,
 	created_at                DATETIME(3)         NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
 	FOREIGN KEY (decision_id) REFERENCES decisions(id),
-	FOREIGN KEY (decision_id, proposed_by_matching_id)
-		REFERENCES matchings(decision_id, id),
 
 	UNIQUE (decision_id, text),
-	UNIQUE (decision_id, proposed_by_matching_id),
 	UNIQUE (decision_id, position),
-	UNIQUE (proposed_by_matching_id),
 	UNIQUE (decision_id, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
@@ -273,7 +259,7 @@ CREATE TABLE notifications (
 	id            INT UNSIGNED   AUTO_INCREMENT PRIMARY KEY,
 	user_id       INT UNSIGNED   NOT NULL,
 	decision_id   INT UNSIGNED   NOT NULL,
-	type          ENUM('decision:completed', 'vote:completed', 'suggestion:won') NOT NULL,
+	type          ENUM('decision:completed', 'vote:completed') NOT NULL,
 	read_at       DATETIME(3)    NULL,
 	created_at    DATETIME(3)    NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
@@ -291,7 +277,6 @@ CREATE TABLE notifications (
 
 | 참조하는 컬럼 | 참조 대상의 UNIQUE 키 | 방지하는 오류 |
 |---|---|---|
-| options(decision_id, proposed_by_matching_id) | matchings(decision_id, id) | 다른 고민의 배정으로 제안 |
 | votes(decision_id, matching_id, user_id) | matchings(decision_id, id, user_id) | 다른 배심원이나 다른 고민의 배정으로 투표 |
 | votes(decision_id, option_id) | options(decision_id, id) | 다른 고민의 선택지에 투표 |
 
@@ -301,11 +286,10 @@ CREATE TABLE notifications (
 
 | 작업 | 처리 규칙 |
 |---|---|
-| 배정 | 본인 작성·건너뜀·투표 완료 제외. WAITING은 첫 배심원만, VOTING은 투표 수 + 유효 배정 수 < 정원일 때만 배정 |
-| 제안·포기 | ACTIVE 및 PENDING 확인 → PROPOSED 또는 PASSED → VOTING. 투표 자격 유지 |
-| 건너뜀·만료 | 자리 반환. 미사용 제안권은 EXPIRED 처리 후 기존 후보로 투표 시작, 제안권 이양 없음 |
+| 배정 | 본인 작성·건너뜀·투표 완료 제외. VOTING은 투표 수 + 유효 배정 수 < 정원일 때만 배정 |
+| 건너뜀·만료 | 배정 상태를 SKIPPED 또는 EXPIRED로 변경하고 자리를 반환한다. |
 | 투표 | VOTING에서 유효한 본인 배정과 후보 확인 → 표 저장 및 VOTED 전환 |
-| 종료 | 정원 충족 또는 마감 시 한 번만 판정. 남은 ACTIVE·PENDING은 EXPIRED 처리 |
+| 종료 | 정원 충족 또는 마감 시 한 번만 판정. 남은 ACTIVE 배정은 EXPIRED 처리 |
 | 알림 | 판정과 함께 저장 → 커밋 후 `/api/socket` 전송. 재접속 시 REST 조회 |
 
 ### 판정 우선순위

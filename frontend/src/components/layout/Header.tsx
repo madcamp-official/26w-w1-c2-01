@@ -1,11 +1,10 @@
+import AccountButton from '../AccountButton'
 import { Link, NavLink } from 'react-router'
 
 import { useAuth } from '../auth'
-import { useLocation } from 'react-router'
 
 export default function Header() {
   const { session, open } = useAuth()
-  const location = useLocation()
   const menus = [
     { name: '홈', path: '/' },
     { name: '사건 기록실', path: '/archive' },
@@ -44,7 +43,7 @@ export default function Header() {
             </NavLink>
           ))}
 
-          {session !== 'member' && <button className="decision-secondary rounded px-4 py-2" onClick={() => open(location.pathname)}>로그인</button>}
+          <AccountButton />
         </nav>
       </div>
     </header>

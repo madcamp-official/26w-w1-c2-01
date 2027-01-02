@@ -87,7 +87,7 @@ test('local image storage and ID-based access', async t => {
 
   await t.test('decision and image share access rules', async () => {
     const decision = await api.post('/api/decisions').set('Cookie', owner.cookie).send({
-      title: 'test', description: 'test', options: ['A', 'B'], allowSuggestion: false,
+      title: 'test', description: 'test', options: ['A', 'B'],
       closesAt: expiresAt.toISOString(), imageIds: [id],
     }).expect(201)
     const decisionId = decision.body.id

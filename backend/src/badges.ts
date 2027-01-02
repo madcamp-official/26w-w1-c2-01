@@ -1,6 +1,6 @@
 type Ballot = { id: number; optionId: number }
 
-export function badgesFor(votes: Ballot[], jurySize: number, mine?: Ballot, suggestion?: number | null) {
+export function badgesFor(votes: Ballot[], jurySize: number, mine?: Ballot) {
   const badges: string[] = []
   if (!votes.length) return badges
   const counts = new Map<number, number>()
@@ -12,7 +12,6 @@ export function badgesFor(votes: Ballot[], jurySize: number, mine?: Ballot, sugg
   const high = Math.max(...counts.values())
   const leaders = [...counts].filter(([, n]) => n === high)
   const winner = leaders.length === 1 ? leaders[0][0] : null
-  if (suggestion != null && suggestion === winner) badges.push('WILDCARD_WIN')
   if (!mine) return badges
   if (counts.get(mine.optionId) !== high) badges.push('MINORITY')
   if (votes.length === jurySize && counts.size === 1) badges.push('UNANIMOUS')

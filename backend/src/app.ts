@@ -14,15 +14,22 @@ export function createApp(
   uploadDir?: string,
 ) {
   const app = express()
-  const cookies = { httpOnly: true, sameSite: 'lax' as const, secure: origin.startsWith('https:') }
-  const flowCookie = { ...cookies, path: callbackPath }
+  const localOrigin = 'http://localhost:3000'
+  const localGoogle = origin === localOrigin ? google :
+    googleProvider(localOrigin, process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET)
+  function settings(req: express.Request) {
+    const local = process.env.NODE_ENV !== 'production' && req.headers.host === 'localhost:3000'
+    const site = local ? localOrigin : origin
+    const cookies = { httpOnly: true, sameSite: 'lax' as const, secure: site.startsWith('https:') }
+    return { site, cookies, flowCookie: { ...cookies, path: callbackPath }, google: local ? localGoogle : google }
+  }
   const invalidCallback = (res: express.Response) =>
     fail(res, 400, 'INVALID_CALLBACK', '로그인을 다시 시도해 주세요.')
 
   app.disable('x-powered-by')
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store')
-    if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== origin) {
+    if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== settings(req).site) {
       return fail(res, 403, 'FORBIDDEN', '접근 권한이 없습니다.')
     }
     next()
@@ -32,7 +39,8 @@ export function createApp(
     res.json({ status: 'ok' })
   })
 
-  app.get('/api/auth/google', (_req, res) => {
+  app.get('/api/auth/google', (req, res) => {
+    const { google, flowCookie } = settings(req)
     if (!google) return fail(res, 503, 'OAUTH_NOT_CONFIGURED', 'Google 로그인 설정이 필요합니다.')
     const state = randomToken()
     const verifier = randomToken()
@@ -42,6 +50,7 @@ export function createApp(
   })
 
   app.get(callbackPath, async (req, res) => {
+    const { google, cookies, flowCookie } = settings(req)
     res.set('Referrer-Policy', 'no-referrer')
     const state = readToken(req, 'oauthState')
     const verifier = readToken(req, 'oauthVerifier')
@@ -62,8 +71,8 @@ export function createApp(
     res.redirect('/')
   })
 
-  app.post('/api/auth/logout', (req, res) => logout(req, res, cookies))
-  app.post('/api/auth/refresh', (req, res) => refresh(req, res, cookies))
+  app.post('/api/auth/logout', (req, res) => logout(req, res, settings(req).cookies))
+  app.post('/api/auth/refresh', (req, res) => refresh(req, res, settings(req).cookies))
   app.use('/api/users', users)
   app.use('/api/matching', matching)
   app.use('/api/decisions', juryDecisions)

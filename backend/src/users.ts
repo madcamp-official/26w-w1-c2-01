@@ -69,7 +69,6 @@ async function listMyVotes(req: import('express').Request, res: Response) {
     voteId: number
     decisionId: number
     optionId: number
-    suggestedOptionId: number | null
     votedAt: Date
     title: string
     status: DecisionStatus
@@ -78,13 +77,10 @@ async function listMyVotes(req: import('express').Request, res: Response) {
     verdict: string | null
   }>>(Prisma.sql`
     SELECT v.id AS voteId, v.decision_id AS decisionId, v.option_id AS optionId,
-      proposed.id AS suggestedOptionId, v.created_at AS votedAt, d.title, d.status,
+      v.created_at AS votedAt, d.title, d.status,
       d.closes_at AS closesAt, d.jury_size AS jurySize, d.verdict
     FROM votes v
     JOIN decisions d ON d.id = v.decision_id
-    JOIN matchings m ON m.id = v.matching_id AND m.decision_id = v.decision_id
-    LEFT JOIN options proposed ON proposed.proposed_by_matching_id = m.id
-      AND proposed.decision_id = d.id
     WHERE v.user_id = ${res.locals.user.id}
       ${cursor ? Prisma.sql`AND v.id < ${cursor}` : Prisma.empty}
       ${status === 'CLOSED'
@@ -120,14 +116,12 @@ async function listMyVotes(req: import('express').Request, res: Response) {
     const closed = row.status === 'CLOSED' || row.closesAt <= now
     const decisionVotes = votesByDecision.get(Number(row.decisionId)) ?? []
     const optionId = Number(row.optionId)
-    const suggestedOptionId = row.suggestedOptionId === null ? null : Number(row.suggestedOptionId)
-    const badges = badgesFor(decisionVotes, Number(row.jurySize), { id: Number(row.voteId), optionId }, suggestedOptionId)
+    const badges = badgesFor(decisionVotes, Number(row.jurySize), { id: Number(row.voteId), optionId })
     return {
       decisionId: Number(row.decisionId),
       title: row.title,
       status: closed ? 'CLOSED' : row.status,
       optionId,
-      suggestedOptionId,
       votedAt: row.votedAt,
       verdict: closed ? row.verdict : null,
       badges,

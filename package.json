@@ -2,21 +2,21 @@
   "name": "madcamp-jury",
   "private": true,
   "workspaces": [
-    "backend"
+    "backend",
+    "frontend"
   ],
   "engines": {
     "node": ">=22.12"
   },
   "scripts": {
     "dev": "concurrently -k \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "build": "npm run build -w backend",
+    "build": "npm run build --workspaces",
     "dev:backend": "npm run dev -w backend",
-    "dev:frontend": "vite frontend"
+    "dev:frontend": "npm run dev -w frontend"
   },
   "devDependencies": {
     "@types/node": "^24",
     "concurrently": "^10.1.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.4.6"
+    "typescript": "^5.9.3"
   }
 }

@@ -42,44 +42,41 @@ test('jury workflow, results, activity and notifications with MySQL', async t =>
 
   const created = await api.post(base).set('Cookie', authorCookie).send({
     title: '주말 계획', description: '무엇을 할지 골라 주세요.',
-    options: ['전시 관람', '영화 보기'], allowSuggestion: true, jurySize: 1,
+    options: ['전시 관람', '영화 보기'], jurySize: 1,
     closesAt: new Date(Date.now() + 1_800_000).toISOString(),
   }).expect(201)
   decisionId = created.body.id
-  assert.equal(created.body.status, 'WAITING')
+  assert.equal(created.body.status, 'VOTING')
 
   const matching = await api.post('/api/matching').set('Cookie', jurorCookie).expect(201)
   assert.equal(matching.body.decisionId, decisionId)
-  assert.equal(matching.body.canSuggest, true)
-  assert.equal(matching.body.canVote, false)
+  assert.equal(matching.body.canVote, true)
+  const detail = await api.get(`${base}/${decisionId}`).set('Cookie', jurorCookie).expect(200)
+  assert.equal(detail.body.options.length, 2)
+  const option = detail.body.options[0]
 
-  const suggestion = await api.post(`${base}/${decisionId}/suggestion`).set('Cookie', jurorCookie)
-    .send({ text: '북카페 가기' }).expect(201)
-  assert.equal(suggestion.body.status, 'VOTING')
-  const wildcardOption = suggestion.body.options.find((option: { text: string }) => option.text === '북카페 가기')
-  assert.ok(wildcardOption)
 
   const vote = await api.post(`${base}/${decisionId}/votes`).set('Cookie', jurorCookie)
-    .send({ optionId: wildcardOption.id, reason: '조용히 쉴 수 있어요.' }).expect(201)
-  assert.deepEqual(vote.body, { myOptionId: wildcardOption.id, status: 'CLOSED', voteCount: 1 })
+    .send({ optionId: option.id, reason: '조용히 쉴 수 있어요.' }).expect(201)
+  assert.deepEqual(vote.body, { myOptionId: option.id, status: 'CLOSED', voteCount: 1 })
   const duplicate = await api.post(`${base}/${decisionId}/votes`).set('Cookie', jurorCookie)
-    .send({ optionId: wildcardOption.id }).expect(410)
+    .send({ optionId: option.id }).expect(410)
   assert.equal(duplicate.body.error.code, 'DECISION_CLOSED')
 
   const result = await api.get(`${base}/${decisionId}/result`).set('Cookie', jurorCookie).expect(200)
   assert.equal(result.body.verdict, 'SINGLE')
-  assert.deepEqual(result.body.winnerOptionIds, [wildcardOption.id])
-  assert.deepEqual(result.body.badges.sort(), ['UNANIMOUS', 'WILDCARD_WIN'].sort())
-  assert.deepEqual(result.body.tally.find((item: { optionId: number }) => item.optionId === wildcardOption.id), {
-    optionId: wildcardOption.id, votes: 1, reasons: ['조용히 쉴 수 있어요.'],
+  assert.deepEqual(result.body.winnerOptionIds, [option.id])
+  assert.deepEqual(result.body.badges.sort(), ['UNANIMOUS'].sort())
+  assert.deepEqual(result.body.tally.find((item: { optionId: number }) => item.optionId === option.id), {
+    optionId: option.id, votes: 1, reasons: ['조용히 쉴 수 있어요.'],
   })
 
   const history = await api.get('/api/users/me/votes').set('Cookie', jurorCookie).expect(200)
   assert.equal(history.body.items[0].decisionId, decisionId)
-  assert.deepEqual(history.body.items[0].badges.sort(), ['UNANIMOUS', 'WILDCARD_WIN'].sort())
+  assert.deepEqual(history.body.items[0].badges.sort(), ['UNANIMOUS'].sort())
   const notifications = await api.get('/api/notifications').set('Cookie', jurorCookie).expect(200)
-  assert.deepEqual(notifications.body.items.map((item: { type: string }) => item.type).sort(), ['suggestion:won', 'vote:completed'])
-  await api.get('/api/notifications/unread-count').set('Cookie', jurorCookie).expect(200, { unreadCount: 2 })
+  assert.deepEqual(notifications.body.items.map((item: { type: string }) => item.type).sort(), ['vote:completed'])
+  await api.get('/api/notifications/unread-count').set('Cookie', jurorCookie).expect(200, { unreadCount: 1 })
   for (const item of notifications.body.items) {
     await api.patch(`/api/notifications/${item.notificationId}/read`).set('Cookie', jurorCookie).expect(204)
   }
@@ -113,7 +110,7 @@ test('concurrent matching, duplicate ballots, casting vote and deadline', async 
   }
   async function create() {
     const result = await api.post(base).set('Cookie', cookies[0]).send({
-      title: 'vote', description: 'pick', options: ['A','B'], allowSuggestion: false,
+      title: 'vote', description: 'pick', options: ['A','B'],
       closesAt: expiresAt.toISOString(),
     }).expect(201)
     return result.body.id as number

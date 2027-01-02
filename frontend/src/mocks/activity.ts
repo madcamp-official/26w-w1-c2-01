@@ -1,16 +1,13 @@
 import { mockDecisions } from './decisions'
 import { myFinalHistory, readResult } from './results'
-import { myVoteHistory, myProposalHistory } from './voting'
+import { myVoteHistory } from './voting'
 import type { FinalResult } from '../types/result'
 
 interface Entry {
   id: string
-  role: 'owner' | 'voter' | 'proposer'
+  role: 'owner' | 'voter'
   at: string
-  accepted?: boolean
-  proposal?: string
   choice?: string
-  myProposalId?: string
   target?: number
 }
 
@@ -28,7 +25,7 @@ export type ActivityResponse = { kind: 'login' } | { kind: 'list'; items: Activi
 export async function readMyActivity(): Promise<ActivityResponse> {
   const entries: Entry[] = [
     ...mockDecisions.map(d => ({ id: d.id, role: 'owner' as const, at: d.createdAt })),
-    ...myVoteHistory(), ...myProposalHistory(), ...myFinalHistory(),
+    ...myVoteHistory(), ...myFinalHistory(),
   ]
   const items: ActivityItem[] = []
   for (const entry of entries) {
@@ -43,10 +40,6 @@ export async function readMyActivity(): Promise<ActivityResponse> {
         winners: result.options.filter(o => result.winnerOptionIds.includes(o.id)).map(o => o.label),
         choice: result.options.find(o => o.id === result.myOptionId)?.label,
         achievements: result.achievements })
-      const proposed = result.options.find(option => option.id === entry.myProposalId)
-      if (proposed) {
-        items.push({ ...items[items.length - 1], role: 'proposer', proposal: proposed.label, accepted: result.winnerOptionIds.includes(proposed.id) })
-      }
     }
   }
   return { kind: 'list', items: items.sort((a,b) => Date.parse(b.at) - Date.parse(a.at)) }

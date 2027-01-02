@@ -18,7 +18,7 @@ test('decision API with MySQL', async t => {
   const past = new Date(Date.now() - 3600000)
   const data = {
     title: '주말 계획', description: '혼자 쉬고 싶어요.',
-    options: [' 독서 ', '영화'], allowSuggestion: true, closesAt: future.toISOString(),
+    options: [' 독서 ', '영화'], closesAt: future.toISOString(),
   }
 
   t.after(async () => {
@@ -62,7 +62,7 @@ test('decision API with MySQL', async t => {
     for (const path of [base, mine, base + '/1', base + '/1/status']) await api.get(path).expect(401)
     await api.post(base).send(data).expect(401)
     for (const change of [
-      { title: ' ' }, { description: '' }, { allowSuggestion: 1 }, { jurySize: -1 },
+      { title: ' ' }, { description: '' }, { jurySize: -1 },
       { closesAt: past.toISOString() }, { closesAt: 'invalid' }, { imageIds: [1, 1] },
     ]) await register({ ...data, ...change }).expect(400)
     for (const options of [['a'], ['a', ' a '], ['a', 'A'], ['a', ' ']]) {
@@ -86,7 +86,7 @@ test('decision API with MySQL', async t => {
   })
 
   const first = await register({ ...data, imageIds: [two.id, one.id] }).expect(201)
-  assert.equal(first.body.status, 'WAITING')
+  assert.equal(first.body.status, 'VOTING')
   const firstUrl = base + '/' + first.body.id
   await t.test('preserves display order, defaults and ownership', async () => {
     const { body } = await api.get(firstUrl).set('Cookie', author.cookie).expect(200)
@@ -101,7 +101,7 @@ test('decision API with MySQL', async t => {
     await api.get(base + '/4294967295').set('Cookie', other.cookie).expect(404)
   })
 
-  const second = await register({ ...data, jurySize: 5, allowSuggestion: false }).expect(201)
+  const second = await register({ ...data, jurySize: 5 }).expect(201)
   assert.equal(second.body.status, 'VOTING')
   const decisionId: number = second.body.id
   const url = base + '/' + decisionId
@@ -144,20 +144,14 @@ test('decision API with MySQL', async t => {
     })
   })
 
-  await t.test('a proposer can return after their assignment expires', async () => {
-    const match = await db.matching.create({
+  await t.test('an expired assignment cannot access detail', async () => {
+    await db.matching.create({
       data: {
         decisionId: first.body.id, userId: other.id, status: 'EXPIRED',
-        suggestionStatus: 'PROPOSED', expiresAt: past,
+        expiresAt: past,
       },
     })
-    await db.option.create({
-      data: { decisionId: first.body.id, text: '요리', position: 2, proposedByMatchingId: match.id },
-    })
-    await db.decision.update({ where: { id: first.body.id }, data: { status: 'VOTING' } })
-    const result = await api.get(firstUrl).set('Cookie', other.cookie).expect(200)
-    assert.equal(result.body.options[2].text, '요리')
-    assert.equal(result.body.myOptionId, null)
+    await api.get(firstUrl).set('Cookie', other.cookie).expect(403)
   })
 
   await t.test('applies the deadline consistently before verdict processing', async () => {

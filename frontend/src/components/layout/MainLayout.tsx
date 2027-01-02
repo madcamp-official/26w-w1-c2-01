@@ -13,14 +13,6 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      <footer
-        className="
-          border-t border-gray-200 py-5
-          text-center text-sm text-gray-500
-        "
-      >
-        © 2027 결정청
-      </footer>
     </div>
   )
 }

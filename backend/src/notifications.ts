@@ -11,12 +11,10 @@ const querySchema = z.object({
 const publicType: Record<string, string> = {
   DECISION_COMPLETED: 'decision:completed',
   VOTE_COMPLETED: 'vote:completed',
-  SUGGESTION_WON: 'suggestion:won',
 }
 const messages: Record<string, string> = {
   DECISION_COMPLETED: '등록한 고민의 판정이 완료되었습니다.',
   VOTE_COMPLETED: '참여한 고민의 판정이 완료되었습니다.',
-  SUGGESTION_WON: '제안한 선택지가 최종 선택되었습니다.',
 }
 
 export const notifications = Router()

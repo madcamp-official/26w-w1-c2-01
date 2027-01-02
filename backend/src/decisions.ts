@@ -18,7 +18,6 @@ const newDecision = z.object({
   title: text(100),
   description: z.string().trim().min(1).refine(s => Buffer.byteLength(s) <= 65535),
   options: z.array(text(255)).min(2).max(65535).refine(distinct),
-  allowSuggestion: z.boolean(),
   jurySize: z.int().min(1).max(65535).default(3),
   closesAt: z.iso.datetime().transform(s => new Date(s)).refine(d => d.getTime() > Date.now()),
   imageIds: z.array(id).max(65535).refine(distinct).default([]),
@@ -32,7 +31,7 @@ async function create(authorId: number, input: z.infer<typeof newDecision>) {
     const decision = await tx.decision.create({
       data: {
         ...fields, authorId,
-        status: input.allowSuggestion ? 'WAITING' : 'VOTING',
+        status: 'VOTING',
         options: { createMany: { data: options.map((text, position) => ({ text, position })) } },
       },
       select: { id: true, status: true },
@@ -147,7 +146,7 @@ decisions.get('/:id', async (req, res) => {
   const row = await getDb().decision.findUnique({
     where: { id: parsed.data },
     select: {
-      ...summary, ...decisionAccess(userId, now), description: true, allowSuggestion: true,
+      ...summary, ...decisionAccess(userId, now), description: true,
       images: { orderBy: { position: 'asc' }, select: { id: true } },
       options: { orderBy: { position: 'asc' }, select: { id: true, text: true } },
     },
@@ -156,7 +155,7 @@ decisions.get('/:id', async (req, res) => {
   const info = toSummary(row, now)
   if (!canReadDecision(row, userId, now)) return fail(res, 403, 'FORBIDDEN', '접근 권한이 없습니다.')
   res.json({
-    ...info, description: row.description, allowSuggestion: row.allowSuggestion,
+    ...info, description: row.description,
     options: row.options, imageUrls: row.images.map(image => `/api/images/${image.id}`),
     myOptionId: row.matchings.find(m => m.vote)?.vote?.optionId ?? null,
   })

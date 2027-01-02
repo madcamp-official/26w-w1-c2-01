@@ -1,7 +1,7 @@
 export interface WaitingResult {
   kind: 'waiting'
   title: string
-  role: 'owner' | 'voter' | 'proposer'
+  role: 'owner' | 'voter'
   status: 'voting' | 'extra'
   completed: number
   target: number
@@ -17,10 +17,10 @@ export interface FinalResult {
   winnerOptionIds: string[]
   totalVotes: number
   validVotes: number
-  options: { id: string; label: string; votes: number; suggested: boolean }[]
+  options: { id: string; label: string; votes: number }[]
   reasons: string[]
   myOptionId?: string
-  achievements: ('결정적 한 표' | '제안 채택' | '소수 의견' | '만장일치')[]
+  achievements: ('결정적 한 표' | '소수 의견' | '만장일치')[]
 }
 
 export type ResultView = WaitingResult | FinalResult | { kind: 'denied' | 'login' | 'missing' }

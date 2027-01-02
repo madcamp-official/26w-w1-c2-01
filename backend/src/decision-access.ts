@@ -9,11 +9,10 @@ export function decisionAccess(userId: number, now: Date) {
         userId,
         OR: [
           { status: 'ACTIVE', expiresAt: { gt: now } },
-          { suggestionStatus: 'PROPOSED' },
           { vote: { isNot: null } },
         ],
       },
-      select: { status: true, suggestionStatus: true, vote: { select: { optionId: true } } },
+      select: { status: true, vote: { select: { optionId: true } } },
     },
   } satisfies Prisma.DecisionSelect
 }
@@ -23,6 +22,6 @@ type Access = Prisma.DecisionGetPayload<{ select: ReturnType<typeof decisionAcce
 export function canReadDecision(row: Access, userId: number, now: Date) {
   const open = row.status !== 'CLOSED' && row.closesAt > now
   return row.authorId === userId || row.matchings.some(m =>
-    m.vote || m.suggestionStatus === 'PROPOSED' || (open && m.status === 'ACTIVE'),
+    m.vote || (open && m.status === 'ACTIVE'),
   )
 }
