@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
-@font-face { font-family: "Galmuri11"; src: url("./assets/fonts/Galmuri11.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* IBM Plex Sans KR for reading; the pixel face is kept for the largest titles only. */
+@font-face { font-family: "Plex KR"; src: url("./assets/fonts/plex-korean-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex KR"; src: url("./assets/fonts/plex-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF; }
+@font-face { font-family: "Plex KR"; src: url("./assets/fonts/plex-korean-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plex KR"; src: url("./assets/fonts/plex-latin-700.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF; }
 @font-face { font-family: "Galmuri11"; src: url("./assets/fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 body {
@@ -31,11 +35,11 @@ a, button, input {
   --font-display: "Galmuri11", "Malgun Gothic", sans-serif;
 }
 body {
-  font-family: "Galmuri11", "Malgun Gothic", sans-serif;
+  font-family: "Plex KR", "Malgun Gothic", sans-serif;
   background: var(--color-ivory);
   color: var(--color-navy);
 }
-h1, h2 { font-family: var(--font-display); }
+h1 { font-family: var(--font-display); }
 input[type="radio"], input[type="checkbox"] { accent-color: var(--color-brown); }
 :focus-visible { outline: 3px solid var(--color-burgundy); outline-offset: 3px; }
 .decision-cover {
@@ -143,9 +147,13 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 :root { --pixel:3px; --ink:#2b1628; }
 @media (max-width:640px) { :root { --pixel:2px; } }
 .pixel-book { position:relative; isolation:isolate; border:0; border-radius:0; background:none; color:var(--color-navy); padding:calc(18 * var(--pixel)) calc(19 * var(--pixel)) calc(24 * var(--pixel)); }
-.pixel-book-cover, .page-turn { position:absolute; left:0; width:100%; margin:0 !important; image-rendering:pixelated; pointer-events:none; }
+.pixel-book-cover, .page-turn canvas { position:absolute; left:0; width:100%; margin:0 !important; image-rendering:pixelated; pointer-events:none; }
 .pixel-book-cover { top:0; height:100%; z-index:-1; }
-.page-turn { z-index:5; }
+.page-turn { position:absolute; inset:0; z-index:5; pointer-events:none; }
+/* Content never leaves the sheet, which starts 9 grid pixels inside the cover. */
+.page-leaves { position:absolute; inset:0; clip-path:inset(calc(-8 * var(--pixel)) calc(9 * var(--pixel)) 0); }
+.page-leaf { position:absolute; transform-origin:0 100%; padding:calc(18 * var(--pixel)) calc(10 * var(--pixel)) calc(24 * var(--pixel)); }
+.case-photo { display:block; width:100%; max-height:11rem; margin-top:1rem; object-fit:contain; background:#e3bf92; border:3px solid var(--ink); }
 .case-spread { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:calc(20 * var(--pixel)); }
 .case-sheet { display:flex; flex-direction:column; height:clamp(25rem,56svh,34rem); overflow-wrap:anywhere; }
 @media (max-width:767px) { .case-spread { grid-template-columns:minmax(0,1fr); } }

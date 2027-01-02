@@ -1,13 +1,16 @@
 export const categories = {
-  // The backend has no DAILY value; its default ETC is shown as 일상.
-  ETC: '일상',
+  DAILY: '일상',
   FOOD: '음식',
   FASHION: '패션',
   LEISURE: '여가/여행',
   CAREER: '학업/진로',
+  ETC: '기타',
 } as const
 
 export type Category = keyof typeof categories
+
+// The backend rejects these until they are added to its category enum.
+export const unsupportedCategories = new Set(['DAILY'])
 
 // The backend may also return values that are not offered here.
 export const categoryName = (value?: string) =>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/ui/Button'
-import { PageTurn, PixelBook } from '../components/PixelBook'
+import { PixelBook } from '../components/PixelBook'
 import CaseReference from '../components/CaseReference'
 import ParticipationMarks from '../components/ParticipationMarks'
 import Card from '../components/ui/Card'
@@ -24,7 +24,7 @@ export default function ActivityPage() {
   const items = data?.kind === 'list' ? data.items : []
   const history = items.filter(item => item.role === role)
   const visible = history.filter(item => filter === '전체' || item.finished === (filter === '완료'))
-  return <section className="pixel-book mx-auto max-w-3xl space-y-5"><PixelBook /><PageTurn key={role} />
+  return <section className="pixel-book mx-auto max-w-3xl space-y-5"><PixelBook />
     <h1 className="text-3xl font-bold">내 사건 기록</h1>
 
     {failed ? <Card><p role="alert">활동 기록을 불러오지 못했어요.</p>

@@ -11,8 +11,8 @@ import {
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Card from '../components/ui/Card'
-import { categories, type Category } from '../types/category'
-import { PageTurn, PixelBook } from '../components/PixelBook'
+import { categories, unsupportedCategories, type Category } from '../types/category'
+import { PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
 
 export default function CreatePage() {
@@ -181,7 +181,7 @@ export default function CreatePage() {
   if (submittedId) {
     return (
       <div className="mx-auto max-w-lg py-10">
-        <Card className="pixel-book text-center"><PixelBook /><PageTurn />
+        <Card className="pixel-book text-center"><PixelBook />
           <CheckCircle
             size={48}
             className="mx-auto text-green-600"
@@ -210,7 +210,7 @@ export default function CreatePage() {
   }
 
   return (
-    <section className="pixel-book intake-document mx-auto max-w-3xl"><PixelBook /><PageTurn />
+    <section className="pixel-book intake-document mx-auto max-w-3xl"><PixelBook />
       <Link
         to="/archive"
         className="
@@ -262,7 +262,7 @@ export default function CreatePage() {
               className="mt-2 w-full border px-4 py-3"
             >
               <option value="" disabled>카테고리를 선택해주세요.</option>
-              {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+              {Object.entries(categories).map(([value, name]) => <option key={value} value={value} disabled={unsupportedCategories.has(value)}>{name}{unsupportedCategories.has(value) && ' (준비 중)'}</option>)}
             </select>
           </div>
 

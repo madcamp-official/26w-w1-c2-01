@@ -1,4 +1,5 @@
 import { ApiError, post, request } from './client'
+import { sampleResult } from '../mocks/samples'
 import type { Category } from '../types/category'
 import type { CreateDecisionInput } from '../types/decision'
 import type { VoteDetail } from '../types/voting'
@@ -21,6 +22,14 @@ export interface Detail extends Summary, Options {
   description: string
   imageUrls: string[]
   myOptionId: number | null
+}
+
+/** Description and first image of a closed case, as shown in the archive. */
+export async function readCase(id: number) {
+  const sample = sampleResult(String(id))
+  if (sample?.kind === 'final') return { description: sample.description, imageUrl: sample.imageUrl }
+  const row = await request<Detail>('decisions/' + id)
+  return { description: row.description, imageUrl: row.imageUrls[0] as string | undefined }
 }
 
 export async function createDecision(input: CreateDecisionInput) {

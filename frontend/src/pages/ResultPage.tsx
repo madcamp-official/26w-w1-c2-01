@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { PageTurn, PixelBook } from '../components/PixelBook'
+import { PixelBook } from '../components/PixelBook'
 import TimeBar from '../components/TimeBar'
+import ShareButton from '../components/ShareButton'
 import CaseReference from '../components/CaseReference'
 import ParticipationMarks from '../components/ParticipationMarks'
 import { useAuth } from '../components/auth'
@@ -63,6 +64,11 @@ function Final({ data }: { data: FinalResult }) {
   </div>
 }
 
+function shareText(data: FinalResult) {
+  const winners = data.options.filter(o => data.winnerOptionIds.includes(o.id)).map(o => o.label).join(' · ')
+  return `[결정청 판결문] ${data.title}\n${data.outcome}${winners && `: ${winners}`}`
+}
+
 function ResultContent({ id }: { id: string }) {
   const { open } = useAuth()
   const [data, setData] = useState<ResultView>()
@@ -79,12 +85,12 @@ function ResultContent({ id }: { id: string }) {
   return <section className="mx-auto max-w-2xl space-y-5">
 
 
-    <Card className="pixel-book space-y-5"><PixelBook />{!loading && <PageTurn key={request} />}<header className="jury-heading"><span aria-hidden="true" className={data?.kind === 'waiting' ? 'pixel-hourglass' : 'pixel-seal'}>{data?.kind === 'final' ? '判' : ''}</span><h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
+    <Card className="pixel-book space-y-5"><PixelBook /><header className="jury-heading">{data?.kind === 'waiting' && <span aria-hidden="true" className="pixel-hourglass" />}<h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
       {(data?.kind === 'final' || data?.kind === 'waiting') && <CaseReference id={id} status={data.kind === 'final' ? '판정 완료' : '판정 대기 중'} />}
       {loading && <p role="status">결과를 조회하고 있어요.</p>}
       {error && <p role="alert">결과를 불러오지 못했어요.</p>}
       {data?.kind === 'waiting' && <Waiting data={data} />}
-      {data?.kind === 'final' && <Final data={data} />}
+      {data?.kind === 'final' && <><Final data={data} /><ShareButton path={`/result/${id}`} title={`결정청 판결: ${data.title}`} text={shareText(data)} /></>}
       {data?.kind === 'missing' && <p>존재하지 않는 고민입니다.</p>}
       {data?.kind === 'denied' && <p>고민 등록자 또는 투표 참여자만 확인할 수 있어요.</p>}
       {data?.kind === 'login' && <Button onClick={() => open(`/result/${id}`)}>로그인 후 확인하기</Button>}

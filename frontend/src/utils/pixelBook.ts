@@ -161,6 +161,28 @@ const frames: Frame[] = [
 ]
 export const turnFrames = frames.length
 
+export interface LeafPose { face: 'front' | 'behind'; left: number; top: number; width: number; height: number; transform: string; clipPath: string }
+
+/** Places the page content on the turning sheet, in grid pixels relative to the book. */
+export function leafPose(width: number, height: number, index: number, spread: boolean, mirror: boolean, pixel: number): LeafPose {
+  const { spine, pageWidth } = sheetShape(width, height, spread)
+  const { from, to, lift, curl, skew, landed } = frames[index]
+  const [start, end] = mirror ? [-to, -from] : [from, to]
+  const lean = (mirror ? -1 : 1) * skew * (landed ? 0.5 : 0.65) * pageWidth / height
+  const rise = Math.round(Math.min(turnHeadroom + 4, lift * height) * 0.7)
+  // Keep the content off the curled lower edge, which shows the back of the paper.
+  const edge = Array.from({ length: 13 }, (_, i) => {
+    const u = i / 12
+    const under = curl * height * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * u))
+    return `${100 * (mirror ? 1 - u : u)}% ${(height - bottom - 2 + rise - under) * pixel}px`
+  })
+  return {
+    face: landed ? 'behind' : 'front', left: spine, top: 0, width: pageWidth, height,
+    transform: `translate(${Math.round(start * pageWidth) * pixel}px, ${-rise * pixel}px) skewX(${-Math.atan(lean)}rad) scaleX(${end - start})`,
+    clipPath: `polygon(${mirror ? '100% 0, 0 0' : '0 0, 100% 0'}, ${edge.reverse().join(', ')})`,
+  }
+}
+
 /** Draws one frame on a canvas that is `turnHeadroom` rows taller than the book. */
 export function drawTurn(context: CanvasRenderingContext2D, width: number, canvasHeight: number, index: number, spread: boolean, mirror: boolean) {
   const { dot, flush } = painter(context, width, canvasHeight)

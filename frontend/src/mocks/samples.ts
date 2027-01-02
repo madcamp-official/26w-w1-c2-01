@@ -18,10 +18,18 @@ interface Sample {
   my?: number
   achievements?: FinalResult['achievements']
   hoursLeft?: number
+  imageUrl?: string
 }
 
+// A bowl of noodles drawn from one character per pixel, used as the example photo.
+const colors: Record<string, string> = { b: '#5f343c', r: '#b5483a', y: '#ffe08a', w: '#fff6dd', g: '#6c9a4b', s: '#cbb8a0' }
+const bowl = ['......s...s.....', '.....s...s......', '......s...s.....', '..bbbbbbbbbbbb..', '.bywyygyywyyyyb.', 'bywyyywwyygyywyb', 'brrrrrrrrrrrrrrb', '.brrwrrwrrwrrrb.', '.brrrrrrrrrrrrb.', '..brrrrrrrrrrb..', '...bbrrrrrrbb...', '.....bbbbbb.....']
+const noodles = 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -2 24 16" width="480" height="320" shape-rendering="crispEdges"><path fill="#9db7c4" d="M-4-2h24v16h-24z"/><path fill="#a8745a" d="M-4 9h24v5h-24z"/>${
+    bowl.flatMap((row, y) => [...row].map((dot, x) => colors[dot] ? `<path fill="${colors[dot]}" d="M${x} ${y}h1v1h-1z"/>` : '')).join('')}</svg>`)
+
 const samples: Sample[] = [
-  { category: 'FOOD', title: '비 오는 날 점심, 뭐 먹을까?', jurySize: 5, role: 'owner',
+  { category: 'FOOD', title: '비 오는 날 점심, 뭐 먹을까?', imageUrl: noodles, jurySize: 5, role: 'owner',
     description: '밖에 비가 많이 와요.\n학교 근처에서 만 원 안쪽으로 먹고 싶어요.',
     options: [['칼국수', 3, '비 오는 날엔 역시 국물이죠.', '따뜻하게 먹고 힘내세요.'], ['파전', 1, '빗소리랑 잘 어울려요.'], ['돈가스', 1]] },
   { category: 'FASHION', title: '앞머리 자를까 말까?', jurySize: 3, role: 'owner',
@@ -33,7 +41,7 @@ const samples: Sample[] = [
   { category: 'CAREER', title: '방학에 인턴 vs 계절학기', jurySize: 5, role: 'voter', my: 1, achievements: ['소수 의견'],
     description: '3학년이고 졸업 학점은 6학점이 모자라요. 인턴은 합격한 상태입니다.',
     options: [['인턴', 4, '합격한 기회는 잡아야죠.', '학점은 학기 중에도 채울 수 있어요.'], ['계절학기', 1, '막학기가 편해져요.']] },
-  { category: 'ETC', title: '알람 몇 개 맞추는 게 좋을까?', jurySize: 3, role: 'voter', my: 0, achievements: ['만장일치'],
+  { category: 'DAILY', title: '알람 몇 개 맞추는 게 좋을까?', jurySize: 3, role: 'voter', my: 0, achievements: ['만장일치'],
     description: '아침 9시 수업인데 매번 늦잠을 자요.',
     options: [['하나만, 대신 멀리 두기', 3, '일어나서 꺼야 잠이 깨요.'], ['5분 간격으로 여러 개', 0]] },
   { category: 'FOOD', title: '야식 시킬까, 그냥 잘까?', jurySize: 3,
@@ -42,7 +50,7 @@ const samples: Sample[] = [
   { category: 'FASHION', title: '졸업사진에 입을 옷', jurySize: 5,
     description: '야외 촬영이고 가운 안에 입을 옷이에요.',
     options: [['흰 셔츠', 4, '가운 색과 상관없이 깔끔해요.'], ['니트', 1, '날이 추우면 니트가 나아요.']] },
-  { category: 'LEISURE', title: '주말 오후, 집에서 뭐 할까?', jurySize: 3,
+  { category: 'DAILY', title: '주말 오후, 집에서 뭐 할까?', jurySize: 3,
     description: '나가기는 싫은데 하루를 그냥 보내기는 아까워요.',
     options: [['밀린 드라마 보기', 2, '쉬는 것도 계획이에요.'], ['방 청소', 0], ['베이킹', 0]] },
   { category: 'CAREER', title: '팀플 발표, 자원할까?', jurySize: 7,
@@ -91,7 +99,7 @@ export function sampleResult(id: string): ResultView | undefined {
   const highest = Math.max(...options.map(option => option.votes))
   const winnerOptionIds = highest ? options.filter(option => option.votes === highest).map(option => option.id) : []
   return {
-    kind: 'final', category: sample.category, title: sample.title, description: sample.description,
+    kind: 'final', category: sample.category, title: sample.title, description: sample.description, imageUrl: sample.imageUrl,
     outcome: !total ? '유효 투표 없음' : total === 1 ? '단독 추천' : winnerOptionIds.length > 1 ? '공동 추천'
       : total < sample.jurySize ? '합의 추천' : '다수결 추천',
     winnerOptionIds, totalVotes: total, validVotes: total, options,
