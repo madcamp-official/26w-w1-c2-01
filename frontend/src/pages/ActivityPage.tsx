@@ -6,7 +6,6 @@ import ParticipationMarks from '../components/ParticipationMarks'
 import Card from '../components/ui/Card'
 import { readMyActivity, type ActivityResponse } from '../api/results'
 
-const dates = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })
 const tabs = { owner: '내가 접수한 고민', voter: '내가 참여한 안건' } as const
 
 export default function ActivityPage() {
@@ -31,7 +30,6 @@ export default function ActivityPage() {
       <Button onClick={() => { setFailed(false); setAttempt(n => n+1) }}>다시 시도</Button></Card>
       : !data ? <p role="status">활동 기록을 불러오고 있어요.</p>
       : data.kind === 'login' ? <Link to="/login" className="underline">로그인하고 내 활동 확인하기</Link> : <>
-      <p className="file-totals">접수 {items.filter(i => i.role === 'owner').length}건 · 투표 {items.filter(i => i.role === 'voter').length}건</p>
       <div role="group" aria-label="활동 종류" className="file-index">
         {(Object.keys(tabs) as (keyof typeof tabs)[]).map(key =>
           <Button key={key} aria-pressed={role === key} variant={role === key ? 'primary' : 'secondary'}
@@ -44,14 +42,14 @@ export default function ActivityPage() {
       {history.length === 0 ? <Card><p>아직 {tabs[role]} 기록이 없어요.</p>
         <Link className="underline" to={role === 'owner' ? '/create' : '/match'}>{role === 'owner' ? '고민 등록하기' : '투표 참여하기'}</Link></Card>
         : visible.length === 0 ? <Card>선택한 상태에 해당하는 기록이 없어요.</Card>
-        : visible.map(item => <article key={item.id} className="file-entry space-y-2 break-words">
-          <CaseReference id={item.id} status={item.status === '완료' ? '판정 완료' : item.status} />
-          <h2 className="text-lg font-bold">{item.title}</h2>
-          <p className="text-sm text-gray-600">{role === 'owner' ? '마감' : '투표'} · <time dateTime={item.time}>{dates.format(new Date(item.time))}</time></p>
-          {item.progress && <p>투표 완료 {item.progress.count} / {item.progress.total}명</p>}
-          {!!item.achievements?.length && <ParticipationMarks values={item.achievements} />}
-          <Link className="inline-block py-2 font-semibold underline" to={`/result/${item.id}`}>{item.finished ? '결과 확인' : '진행 상황 확인'}</Link>
-        </article>)}
+        : visible.map(item => <Link key={item.id} className="file-entry" to={`/result/${item.id}`}>
+          <div className="min-w-0 flex-1 space-y-2 break-words">
+            <CaseReference id={item.id} status={item.finished ? undefined : item.status} />
+            <h2 className="text-lg font-bold">{item.title}</h2>
+            {!!item.achievements?.length && <ParticipationMarks values={item.achievements} />}
+          </div>
+          {item.finished && <span className="verdict-stamp"><span>판정</span> <span>완료</span></span>}
+        </Link>)}
     </>}
   </section>
 }

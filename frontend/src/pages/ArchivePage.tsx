@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ApiError, list } from '../api/client'
 import type { Summary } from '../api/decisions'
 import { useAuth } from '../components/auth'
+import { caseNumber, sampleSummaries } from '../mocks/samples'
 import { categories, categoryName } from '../types/category'
 import Button from '../components/ui/Button'
 
@@ -16,7 +17,7 @@ const filters = [['', '전체'], ...Object.entries(categories)]
 function CaseSheet({ item }: { item: Summary }) {
   return <article className="case-sheet">
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <p className="text-sm text-brown">사건 제 {item.id}호</p>
+      <p className="text-sm text-brown">{caseNumber(item.id)}</p>
       <p className="mt-4 font-bold text-burgundy">{categoryName(item.category)}</p>
       <h2 className="mt-2 text-2xl font-bold">{item.title}</h2>
     </div>
@@ -38,7 +39,7 @@ export default function ArchivePage() {
   useEffect(() => {
     if (session === 'checking') return
     let active = true
-    list<Summary>('decisions', '&status=CLOSED').then(rows => { if (active) { setRecords(rows); setFailed(undefined) } })
+    list<Summary>('decisions', '&status=CLOSED').then(rows => { if (active) { setRecords([...rows, ...sampleSummaries]); setFailed(undefined) } })
       .catch(e => { if (active) setFailed(e instanceof ApiError && e.status === 401 ? 'login' : 'error') })
     return () => { active = false }
   }, [session, attempt])

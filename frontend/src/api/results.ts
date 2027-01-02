@@ -1,5 +1,6 @@
 import { ApiError, list, request } from './client'
 import type { Detail, Summary } from './decisions'
+import { sampleActivity, sampleResult } from '../mocks/samples'
 import type { FinalResult, ResultView } from '../types/result'
 
 const outcomes = {WINNER:'다수결 추천',JOINT:'공동 추천',CONSENSUS:'합의 추천',SINGLE:'단독 추천',NO_VOTES:'유효 투표 없음'} as const
@@ -14,6 +15,8 @@ interface Result {
 }
 
 export async function readResult(id:string): Promise<ResultView> {
+  const sample=sampleResult(id)
+  if (sample) return sample
   if (!/^[1-9]\d*$/.test(id)) return {kind:'missing'}
   try {
     const path='decisions/'+id
@@ -54,8 +57,6 @@ interface Entry {
   role:'owner'|'voter'
   finished:boolean
   status:string
-  time:string
-  progress?:{count:number;total:number}
   achievements?:FinalResult['achievements']
 }
 export type ActivityResponse = {kind:'list';items:Entry[]} | {kind:'login'}
@@ -64,12 +65,12 @@ export async function readMyActivity():Promise<ActivityResponse>{
   const [owned,votes]=await Promise.all([list<Summary>('users/me/decisions'),list<VoteRecord>('users/me/votes')])
   const items:Entry[]=owned.map(d=>({
     id:String(d.id),title:d.title,role:'owner',finished:d.status==='CLOSED',
-    status:d.status==='CLOSED'?'완료':'진행 중',time:d.closesAt,progress:{count:d.voteCount,total:d.jurySize},
+    status:d.status==='CLOSED'?'완료':'진행 중',
   }))
   for(const v of votes){
     const entry:Entry={id:String(v.decisionId),title:v.title,role:'voter',finished:v.status==='CLOSED',
-      status:v.status==='CLOSED'?'완료':'진행 중',time:v.votedAt,achievements:v.badges.map(b=>marks[b])}
+      status:v.status==='CLOSED'?'완료':'진행 중',achievements:v.badges.map(b=>marks[b])}
     items.push(entry)
   }
-  return {kind:'list',items}
+  return {kind:'list',items:[...items,...sampleActivity]}
 }

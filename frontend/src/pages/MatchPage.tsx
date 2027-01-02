@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import Button from '../components/ui/Button'
 import VotingForm from '../components/VotingForm'
 import Card from '../components/ui/Card'
@@ -48,10 +47,7 @@ export default function MatchPage() {
           <p role="alert">고민을 불러오지 못했어요.</p>
           <Button onClick={() => requestMatch(retrySkipId.current)}>다시 시도</Button>
         </>}
-        {status === 'empty' && <>
-          <p role="status">지금 참여할 수 있는 고민이 없어요.</p>
-          <Link className="decision-primary inline-block px-5 py-3" to="/archive">종료된 사건 기록 열람</Link>
-        </>}
+        {status === 'empty' && <p role="status">지금 참여할 수 있는 고민이 없어요.</p>}
         {status === 'matched' && decision && (
           <VotingForm key={decision.id} id={String(decision.decisionId)}
             assignment={decision} onNext={requestMatch} />

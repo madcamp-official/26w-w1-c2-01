@@ -149,10 +149,20 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 .pixel-hourglass::after { content:""; display:block; margin:3px auto; width:7px; height:17px; background:var(--color-gold); }
 @media(prefers-reduced-motion:no-preference){.pixel-hourglass::after { animation:sand-fall 2s steps(3) infinite; } @keyframes sand-fall { 50% { transform:translateY(4px); } }}
 .activity-file { background:var(--color-paper); border:2px solid var(--color-gold); box-shadow:-7px 0 var(--color-brown),0 5px #bba073,0 8px var(--color-brown); padding:clamp(1.25rem,4vw,3rem); }
-.file-totals { border-block:1px solid var(--color-gold); padding:.65rem 0; color:var(--color-brown); }
 .file-index { display:flex; flex-wrap:wrap; gap:.4rem; align-items:stretch; border-bottom:3px solid var(--color-brown); }
 .file-index button { flex:1 1 9rem; }
-.file-entry { border-top:1px solid #bda477; padding:1rem 0; }
+.file-entry { display:flex; align-items:center; gap:1rem; min-height:7rem; padding:1rem .75rem; border-top:1px solid #bda477; }
+.file-entry:hover { background:#f1deba; }
+.file-entry:hover h2 { text-decoration:underline; text-underline-offset:.25em; }
+/* Pixel rubber stamp: 4px stepped corners, a double frame and missing ink pixels. */
+.verdict-stamp { --px:4px; flex:none; display:grid; place-content:center; width:80px; height:80px; color:var(--color-burgundy); font:700 1.25rem/1.25 var(--font-display); letter-spacing:.1em; text-indent:.1em; text-align:center; rotate:-8deg;
+  border:var(--px) solid currentColor; outline:2px solid currentColor; outline-offset:-10px;
+  clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+  background:
+    linear-gradient(currentColor 0 0) 4px 4px / 4px 4px no-repeat, linear-gradient(currentColor 0 0) calc(100% - 4px) 4px / 4px 4px no-repeat,
+    linear-gradient(currentColor 0 0) 4px calc(100% - 4px) / 4px 4px no-repeat, linear-gradient(currentColor 0 0) calc(100% - 4px) calc(100% - 4px) / 4px 4px no-repeat; }
+.verdict-stamp { position:relative; }
+.verdict-stamp::after { content:""; position:absolute; inset:-4px; width:2px; height:2px; background:var(--color-paper); box-shadow:12px 1px var(--color-paper),14px 1px var(--color-paper),52px 0 var(--color-paper),77px 22px var(--color-paper),77px 24px var(--color-paper),1px 47px var(--color-paper),3px 49px var(--color-paper),30px 77px var(--color-paper),32px 77px var(--color-paper),64px 78px var(--color-paper),27px 30px var(--color-paper),55px 34px var(--color-paper),40px 52px var(--color-paper),24px 56px var(--color-paper),58px 58px var(--color-paper); }
 
 .time-bar { font-size:.875rem; }
 .time-bar p { display:flex; justify-content:space-between; gap:1rem; font-variant-numeric:tabular-nums; }
