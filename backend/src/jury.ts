@@ -66,6 +66,7 @@ matching.post('/', async (_req, res) => {
     LEFT JOIN matchings m ON m.decision_id = d.id
       AND (m.status = 'VOTED' OR (m.status = 'ACTIVE' AND m.expires_at > ${now}))
     WHERE d.status = 'VOTING' AND d.closes_at > ${now} AND d.author_id <> ${userId}
+      AND NOT EXISTS (SELECT 1 FROM author_blocks b WHERE b.blocker_id = ${userId} AND b.author_id = d.author_id)
       AND NOT EXISTS (SELECT 1 FROM matchings old WHERE old.decision_id = d.id AND old.user_id = ${userId})
     GROUP BY d.id, d.status, d.jury_size, d.closes_at
     HAVING COUNT(m.id) < d.jury_size
@@ -77,9 +78,10 @@ matching.post('/', async (_req, res) => {
     let assigned: { id: number; decisionId: number; expiresAt: Date } | null
     try {
       assigned = await db.$transaction(async tx => {
+        await tx.$queryRaw(Prisma.sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`)
         await tx.$queryRaw(Prisma.sql`SELECT id FROM decisions WHERE id = ${decisionId} FOR UPDATE`)
         const now = new Date()
-        const decision = await tx.decision.findUnique({ where: { id: decisionId }, select: { id: true, authorId: true, status: true, jurySize: true, closesAt: true } })
+        const decision = await tx.decision.findUnique({ where: { id: decisionId, author: { blockedBy: { none: { blockerId: userId } } } }, select: { id: true, authorId: true, status: true, jurySize: true, closesAt: true } })
         if (!decision || decision.authorId === userId || decision.closesAt <= now || decision.status !== 'VOTING') return null
         const previous = await tx.matching.findFirst({ where: { decisionId: decision.id, userId } })
         if (previous) return null

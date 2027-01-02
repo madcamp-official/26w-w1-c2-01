@@ -1,10 +1,10 @@
 # DB 스키마
 
-[API 명세](api.md) · MySQL / Prisma 설계안 · 8개 테이블
+[API 명세](api.md) · MySQL / Prisma 설계안 · 10개 테이블
 
 ## ERD
 
-[![전체 ERD · 테이블 8개와 관계 13개](erd.svg)](erd.svg)
+[![핵심 테이블 ERD · 신고와 차단은 아래 표 참조](erd.svg)](erd.svg)
 
 화살표는 FK에서 참조 테이블로 향한다. PK는 기본 키, FK는 외래 키, UK는 고유 키다.
 
@@ -305,3 +305,54 @@ CREATE TABLE notifications (
 | 정원 충족, 단독 1위 | WINNER | 최다 득표 후보 |
 
 득표는 선택지 기준으로 집계해 0표 후보도 포함한다. 마지막 표는 해당 고민의 최대 `votes.id`다. 참여 성과와 알림 유형은 [API 명세](api.md#참여-성과)를 따른다.
+
+## reports · 신고와 author_blocks · 작성자 차단
+
+| 테이블 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|:---:|---|
+| 공통 | id | INT UNSIGNED | O | PK |
+| 공통 | decision_id | INT UNSIGNED | O | 대상 고민 FK |
+| 공통 | created_at | DATETIME(3) | O | 등록 시각 |
+| reports | reporter_id | INT UNSIGNED | O | 신고자 FK |
+| reports | reason | ENUM | O | 신고 사유 |
+| reports | detail | VARCHAR(500) | X | 상세 설명 |
+| author_blocks | blocker_id | INT UNSIGNED | O | 차단한 사용자 FK |
+| author_blocks | author_id | INT UNSIGNED | O | 차단된 작성자 FK |
+
+```sql
+CREATE TABLE `reports` (
+    `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    `reporter_id` INTEGER UNSIGNED NOT NULL,
+    `decision_id` INTEGER UNSIGNED NOT NULL,
+    `reason` ENUM('SPAM', 'ABUSE', 'SEXUAL', 'VIOLENCE', 'PRIVACY', 'OTHER') NOT NULL,
+    `detail` VARCHAR(500) NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `reports_decision_id_created_at_idx`(`decision_id`, `created_at`),
+    UNIQUE INDEX `reports_reporter_id_decision_id_key`(`reporter_id`, `decision_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `author_blocks` (
+    `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    `blocker_id` INTEGER UNSIGNED NOT NULL,
+    `author_id` INTEGER UNSIGNED NOT NULL,
+    `decision_id` INTEGER UNSIGNED NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `author_blocks_blocker_id_author_id_key`(`blocker_id`, `author_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `reports` ADD CONSTRAINT `reports_reporter_id_fkey` FOREIGN KEY (`reporter_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `reports` ADD CONSTRAINT `reports_decision_id_fkey` FOREIGN KEY (`decision_id`) REFERENCES `decisions`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `author_blocks` ADD CONSTRAINT `author_blocks_blocker_id_fkey` FOREIGN KEY (`blocker_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `author_blocks` ADD CONSTRAINT `author_blocks_author_id_fkey` FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `author_blocks` ADD CONSTRAINT `author_blocks_decision_id_fkey` FOREIGN KEY (`decision_id`) REFERENCES `decisions`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+
+```

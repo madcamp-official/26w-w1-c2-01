@@ -107,7 +107,9 @@ async function list(req: Request, res: Response, authorId?: number) {
   if (!res.locals.user && status === 'VOTING') return fail(res, 401, 'UNAUTHENTICATED', '로그인이 필요합니다.')
   const now = new Date()
   const rows = await getDb().decision.findMany({
-    where: { authorId, category, id: cursor ? { lt: cursor } : undefined, ...statusFilter(res.locals.user ? status : 'CLOSED', now) },
+    where: {
+      author: res.locals.user ? { blockedBy: { none: { blockerId: res.locals.user.id } } } : undefined,
+      authorId, category, id: cursor ? { lt: cursor } : undefined, ...statusFilter(res.locals.user ? status : 'CLOSED', now) },
     orderBy: { id: 'desc' }, take: limit + 1, select: summary,
   })
   res.json({

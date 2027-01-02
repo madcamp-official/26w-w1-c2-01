@@ -1,6 +1,6 @@
 # API 명세서
 
-구현 전 설계안. 요청 경로는 프론트엔드 기준 상대 경로다.
+요청 경로는 프론트엔드 기준 상대 경로다.
 
 ## API 목록
 
@@ -19,6 +19,10 @@
 | 이미지 | POST | `/api/images` | [이미지 업로드](#이미지-업로드) | O |
 | 이미지 | GET | `/api/images/{id}` | [이미지 조회](#이미지-조회) | O |
 | 이미지 | DELETE | `/api/images/{id}` | [미첨부 이미지 삭제](#미첨부-이미지-삭제) | O |
+| 신고 | POST | `/api/decisions/{id}/reports` | [고민 신고](#고민-신고) | O |
+| 차단 | PUT | `/api/decisions/{id}/block` | [작성자 차단](#작성자-차단) | O |
+| 차단 | GET | `/api/users/me/blocks` | [내 차단 목록](#내-차단-목록) | O |
+| 차단 | DELETE | `/api/users/me/blocks/{id}` | [차단 해제](#차단-해제) | O |
 | 매칭 | POST | `/api/matching` | [참여 가능한 고민 배정](#참여-가능한-고민-배정) | O |
 | 매칭 | POST | `/api/matching/{id}/skip` | [배정된 고민 건너뛰기](#배정된-고민-건너뛰기) | O |
 | 투표 | POST | `/api/decisions/{id}/votes` | [투표 제출 및 추천 이유 등록](#투표-제출-및-추천-이유-등록) | O |
@@ -511,6 +515,94 @@ Location: /login?error=access_denied
 
 ```json
 {"error":{"code":"IMAGE_ATTACHED","message":"이미 등록한 고민의 이미지는 삭제할 수 없습니다."}}
+```
+
+## 신고와 차단
+
+모두 로그인이 필요하다. 상세 조회가 가능한 다른 사람의 고민에만 신고·차단할 수 있다. 작성자 ID는 노출하지 않는다.
+
+### 고민 신고
+
+`POST /api/decisions/{id}/reports`
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `id` | integer | O | 경로의 고민 ID |
+| `reason` | string | O | SPAM 광고·도배, ABUSE 욕설·괴롭힘, SEXUAL 음란물, VIOLENCE 폭력, PRIVACY 개인정보, OTHER 기타 |
+| `detail` | string | X | 500자 이내. OTHER는 공백을 제외한 내용 필수 |
+
+```json
+{"reason":"SPAM","detail":"같은 광고가 반복됩니다."}
+```
+
+#### 신고 접수 성공: `201 Created`
+
+신고 ID를 반환한다. 신고만으로 게시물이 숨겨지거나 작성자가 차단되지는 않는다.
+
+```json
+{"id":12}
+```
+
+#### 이미 신고한 고민: `409 Conflict`
+
+```json
+{"error":{"code":"ALREADY_REPORTED","message":"이미 신고한 고민입니다."}}
+```
+
+#### 잘못된 사유 또는 내용: `400 Bad Request`
+
+```json
+{"error":{"code":"INVALID_REQUEST","message":"신고 사유와 내용을 확인해 주세요."}}
+```
+
+### 작성자 차단
+
+`PUT /api/decisions/{id}/block`
+
+경로에 고민 ID를 넣는다. 요청 본문은 없다. 신고와 차단을 함께 할 때는 신고 성공 또는 `ALREADY_REPORTED` 확인 후 차단한다.
+
+#### 차단 성공 또는 같은 고민에서 재요청: `200 OK`
+
+```json
+{"id":7}
+```
+
+반환값은 차단 ID다. 차단한 사람의 로그인 화면에서 해당 작성자의 모든 고민을 목록과 무작위 배정에서 제외한다. 진행 중인 해당 작성자의 배정은 자동으로 건너뛴다. 별도 skip 요청 없이 다시 매칭하고 목록을 새로 조회한다. 기존 투표와 활동 기록은 유지되며 공개된 종료 고민은 직접 링크로 열 수 있다.
+
+#### 본인의 고민 신고 또는 차단: `403 Forbidden`
+
+```json
+{"error":{"code":"SELF_TARGET","message":"본인의 고민에는 사용할 수 없습니다."}}
+```
+
+### 내 차단 목록
+
+`GET /api/users/me/blocks`
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| `items[].id` | integer | O | 해제에 사용할 차단 ID |
+| `items[].decisionId` | integer | O | 처음 차단한 고민 ID |
+| `items[].createdAt` | string | O | 차단 시각 |
+
+#### 최신순 조회 성공: `200 OK`
+
+```json
+{"items":[{"id":7,"decisionId":42,"createdAt":"2027-01-02T07:00:00Z"}]}
+```
+
+### 차단 해제
+
+`DELETE /api/users/me/blocks/{id}`
+
+경로에 차단 ID를 넣는다. 차단 해제 후 이미 건너뛴 고민은 다시 배정되지 않는다.
+
+#### 해제 성공: `204 No Content`
+
+#### 본인의 차단 기록이 없는 경우: `404 Not Found`
+
+```json
+{"error":{"code":"NOT_FOUND","message":"차단 기록을 찾을 수 없습니다."}}
 ```
 
 ## 매칭

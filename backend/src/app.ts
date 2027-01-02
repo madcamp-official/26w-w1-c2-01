@@ -6,6 +6,7 @@ import { users } from './users.js'
 import { imageRouter } from './images.js'
 import { decisions } from './decisions.js'
 import { juryDecisions, matching } from './jury.js'
+import { moderation } from './moderation.js'
 import { notifications } from './notifications.js'
 
 export function createApp(
@@ -75,6 +76,7 @@ export function createApp(
 
   app.post('/api/auth/logout', (req, res) => logout(req, res, settings(req).cookies))
   app.post('/api/auth/refresh', (req, res) => refresh(req, res, settings(req).cookies))
+  app.use('/api', moderation)
   app.use('/api/users', users)
   app.use('/api/matching', matching)
   app.use('/api/decisions', optionalUser, juryDecisions, decisions)

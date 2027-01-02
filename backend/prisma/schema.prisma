@@ -54,6 +54,9 @@ model User {
   images        Image[]
   matchings     Matching[]
   notifications Notification[]
+  reports       Report[]
+  blocks        AuthorBlock[] @relation("Blocker")
+  blockedBy     AuthorBlock[] @relation("BlockedAuthor")
 
   @@map("users")
 }
@@ -89,6 +92,8 @@ model Decision {
   matchings       Matching[]
   options         Option[]
   notifications   Notification[]
+  reports         Report[]
+  sourceBlocks    AuthorBlock[]
 
   @@index([status, closesAt])
   @@index([authorId, id])
@@ -176,4 +181,42 @@ model Notification {
   @@index([userId, id])
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+enum ReportReason {
+  SPAM
+  ABUSE
+  SEXUAL
+  VIOLENCE
+  PRIVACY
+  OTHER
+}
+
+model Report {
+  id         Int          @id @default(autoincrement()) @db.UnsignedInt
+  reporterId Int          @map("reporter_id") @db.UnsignedInt
+  decisionId Int          @map("decision_id") @db.UnsignedInt
+  reason     ReportReason
+  detail     String?      @db.VarChar(500)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  decision   Decision     @relation(fields: [decisionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([reporterId, decisionId])
+  @@index([decisionId, createdAt])
+  @@map("reports")
+}
+
+model AuthorBlock {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  blockerId  Int      @map("blocker_id") @db.UnsignedInt
+  authorId   Int      @map("author_id") @db.UnsignedInt
+  decisionId Int      @map("decision_id") @db.UnsignedInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  blocker    User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  author     User     @relation("BlockedAuthor", fields: [authorId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  decision   Decision @relation(fields: [decisionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([blockerId, authorId])
+  @@map("author_blocks")
 }
