@@ -1,6 +1,6 @@
 import type { Summary } from '../api/decisions'
 import type { Category } from '../types/category'
-import type { FinalResult, ResultView } from '../types/result'
+import type { ResultView } from '../types/result'
 
 // Example cases for the development server only. They never reach the backend.
 const enabled = import.meta.env.DEV
@@ -16,7 +16,6 @@ interface Sample {
   // Shown in 내 활동 when set. `my` is the index of the option the viewer chose.
   role?: 'owner' | 'voter'
   my?: number
-  achievements?: FinalResult['achievements']
   hoursLeft?: number
   imageUrl?: string
 }
@@ -35,13 +34,13 @@ const samples: Sample[] = [
   { category: 'FASHION', title: '앞머리 자를까 말까?', jurySize: 3, role: 'owner',
     description: '3년째 앞머리 없이 지냈는데 갑자기 자르고 싶어졌어요. 곱슬기가 조금 있습니다.',
     options: [['자른다', 1, '머리는 또 자라요!'], ['참는다', 2, '곱슬이면 장마철에 후회해요.', '일주일만 더 고민해 보세요.']] },
-  { category: 'LEISURE', title: '종강하고 첫 여행지 추천', jurySize: 7, role: 'voter', my: 0, achievements: ['결정적 한 표'],
+  { category: 'LEISURE', title: '종강하고 첫 여행지 추천', jurySize: 7, role: 'voter', my: 0,
     description: '친구 셋이서 2박 3일로 가려고 해요. 운전할 수 있는 사람은 없습니다.',
     options: [['부산', 4, '대중교통만으로 충분해요.', '먹을 게 많아요.'], ['강릉', 3, '기차에서 내리면 바로 바다예요.'], ['제주', 0]] },
-  { category: 'CAREER', title: '방학에 인턴 vs 계절학기', jurySize: 5, role: 'voter', my: 1, achievements: ['소수 의견'],
+  { category: 'CAREER', title: '방학에 인턴 vs 계절학기', jurySize: 5, role: 'voter', my: 1,
     description: '3학년이고 졸업 학점은 6학점이 모자라요. 인턴은 합격한 상태입니다.',
     options: [['인턴', 4, '합격한 기회는 잡아야죠.', '학점은 학기 중에도 채울 수 있어요.'], ['계절학기', 1, '막학기가 편해져요.']] },
-  { category: 'ETC', title: '알람 몇 개 맞추는 게 좋을까?', jurySize: 3, role: 'voter', my: 0, achievements: ['만장일치'],
+  { category: 'ETC', title: '알람 몇 개 맞추는 게 좋을까?', jurySize: 3, role: 'voter', my: 0,
     description: '아침 9시 수업인데 매번 늦잠을 자요.',
     options: [['하나만, 대신 멀리 두기', 3, '일어나서 꺼야 잠이 깨요.'], ['5분 간격으로 여러 개', 0]] },
   { category: 'FOOD', title: '야식 시킬까, 그냥 잘까?', jurySize: 3,
@@ -90,7 +89,7 @@ export const sampleSummaries: Summary[] = active.filter(({ sample }) => closed(s
 
 export const sampleActivity = active.flatMap(({ id, sample }) => sample.role ? [{
   id: String(id), title: sample.title, role: sample.role, finished: closed(sample),
-  status: closed(sample) ? '완료' : '진행 중', achievements: sample.achievements,
+  status: closed(sample) ? '완료' : '진행 중',
 }] : [])
 
 export function sampleResult(id: string): ResultView | undefined {
@@ -109,6 +108,6 @@ export function sampleResult(id: string): ResultView | undefined {
     outcome: !total ? '유효 투표 없음' : total === 1 ? '단독 추천' : winnerOptionIds.length > 1 ? '공동 추천'
       : total < sample.jurySize ? '합의 추천' : '다수결 추천',
     winnerOptionIds, totalVotes: total, validVotes: total, options,
-    myOptionId: sample.my?.toString(), achievements: sample.achievements ?? [],
+    myOptionId: sample.my?.toString(),
   }
 }

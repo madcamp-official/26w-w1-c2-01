@@ -32,6 +32,10 @@ export async function readCase(id: number) {
   return { description: row.description, imageUrl: row.imageUrls[0] as string | undefined }
 }
 
+// The API always applies a jury size (3 by default) and closes a case once it is
+// reached. Its maximum leaves the deadline as the only thing that ends a case.
+const unlimitedJury = 65_535
+
 export async function createDecision(input: CreateDecisionInput) {
   const {image, deadline, ...fields} = input
   const imageIds: number[] = []
@@ -41,7 +45,7 @@ export async function createDecision(input: CreateDecisionInput) {
     imageIds.push((await request<{id:number}>('images', {method:'POST', body})).id)
   }
   try {
-    return await post<{id:number}>('decisions', {...fields, imageIds, closesAt:deadline})
+    return await post<{id:number}>('decisions', {...fields, imageIds, closesAt:deadline, jurySize:unlimitedJury})
   } catch (error) {
     if (imageIds.length && error instanceof ApiError && error.status === 400) {
       await request('images/'+imageIds[0], {method:'DELETE'}).catch(() => {})

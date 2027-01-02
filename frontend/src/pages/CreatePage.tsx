@@ -13,13 +13,15 @@ import { categories, type Category } from '../types/category'
 import { PixelBook } from '../components/PixelBook'
 import { createDecision } from '../api/decisions'
 
-const minMinutes = 10
-const maxMinutes = 24 * 60
-
-function duration(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  return [hours && `${hours}시간`, minutes % 60 && `${minutes % 60}분`].filter(Boolean).join(' ')
-}
+const deadlines = [
+  { label: '10분', minutes: 10 },
+  { label: '30분', minutes: 30 },
+  { label: '1시간', minutes: 60 },
+  { label: '3시간', minutes: 180 },
+  { label: '6시간', minutes: 360 },
+  { label: '12시간', minutes: 720 },
+  { label: '24시간', minutes: 1440 },
+]
 
 export default function CreatePage() {
   const [title, setTitle] = useState('')
@@ -35,7 +37,7 @@ export default function CreatePage() {
   ])
 
 
-  const [deadlineMinutes, setDeadlineMinutes] = useState(maxMinutes)
+  const [deadlineIndex, setDeadlineIndex] = useState(deadlines.length - 1)
 
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -165,7 +167,7 @@ export default function CreatePage() {
     }
 
     const deadline = new Date(
-      Date.now() + deadlineMinutes * 60 * 1000
+      Date.now() + deadlines[deadlineIndex].minutes * 60 * 1000
     ).toISOString()
 
     setBusy(true)
@@ -374,21 +376,23 @@ export default function CreatePage() {
           <div>
             <div className="flex items-baseline justify-between gap-3">
               <label htmlFor="deadline" className="text-sm font-medium">투표 마감 시간</label>
-              <output htmlFor="deadline" className="text-xl font-bold text-burgundy">{duration(deadlineMinutes)} 뒤</output>
+              <output htmlFor="deadline" className="text-xl font-bold text-burgundy">{deadlines[deadlineIndex].label} 뒤</output>
             </div>
             <input
               id="deadline"
               type="range"
               className="deadline-bar"
-              min={minMinutes}
-              max={maxMinutes}
-              step={10}
-              value={deadlineMinutes}
-              aria-valuetext={`${duration(deadlineMinutes)} 뒤 마감`}
-              onChange={(e) => setDeadlineMinutes(Number(e.target.value))}
-              style={{ '--filled': `${100 * (deadlineMinutes - minMinutes) / (maxMinutes - minMinutes)}%` } as CSSProperties}
+              min={0}
+              max={deadlines.length - 1}
+              step={1}
+              value={deadlineIndex}
+              aria-valuetext={`${deadlines[deadlineIndex].label} 뒤 마감`}
+              onChange={(e) => setDeadlineIndex(Number(e.target.value))}
+              style={{ '--filled': `${100 * deadlineIndex / (deadlines.length - 1)}%` } as CSSProperties}
             />
-            <div aria-hidden="true" className="flex justify-between text-sm text-brown"><span>10분</span><span>24시간</span></div>
+            <div aria-hidden="true" className="deadline-steps">
+              {deadlines.map((item, index) => <span key={item.minutes} className={index === deadlineIndex ? 'is-selected' : ''}>{item.label}</span>)}
+            </div>
           </div>
         </section>
 

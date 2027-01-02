@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import Button from '../components/ui/Button'
 import { PixelBook } from '../components/PixelBook'
 import CaseReference from '../components/CaseReference'
-import ParticipationMarks from '../components/ParticipationMarks'
 import Card from '../components/ui/Card'
 import { readMyActivity, type ActivityResponse } from '../api/results'
 
@@ -47,7 +46,6 @@ export default function ActivityPage() {
           <div className="min-w-0 flex-1 space-y-2 break-words">
             <CaseReference id={item.id} status={item.finished ? undefined : item.status} />
             <h2 className="text-lg font-bold">{item.title}</h2>
-            {!!item.achievements?.length && <ParticipationMarks values={item.achievements} />}
           </div>
           {item.finished && <span className="verdict-stamp"><span>판정</span> <span>완료</span></span>}
         </Link>)}

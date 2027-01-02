@@ -4,7 +4,6 @@ import { PixelBook } from '../components/PixelBook'
 import TimeBar from '../components/TimeBar'
 import ShareButton from '../components/ShareButton'
 import CaseReference from '../components/CaseReference'
-import ParticipationMarks from '../components/ParticipationMarks'
 import { useAuth } from '../components/auth'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
@@ -20,10 +19,9 @@ function Waiting({ data }: { data: WaitingResult }) {
   const deadline = Date.parse(data.deadline)
   return <div className="space-y-4">
     <h2 className="break-words text-xl font-bold">{data.title}</h2>
-    <p>{data.role === 'owner' ? '내가 등록한 고민' : '내가 투표한 고민'} · {data.status === 'extra' ? '동점으로 추가 참여자 배정 대기 중' : '결과 확정 대기 중'}</p>
+    <p>{data.role === 'owner' ? '내가 등록한 고민' : '내가 투표한 고민'} · 결과 확정 대기 중</p>
     {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 사진" className="case-photo is-large" />}
     {data.description && <p className="whitespace-pre-wrap break-words">{data.description}</p>}
-    <p>투표 완료 {data.completed} / {data.target}명</p>
     <TimeBar label="투표 마감" start={data.createdAt ? Date.parse(data.createdAt) : deadline - 86_400_000} end={deadline} now={now} />
     {now >= deadline && <p>마감 시간이 지났습니다. 결과 확정을 기다리고 있어요.</p>}
     <p className="text-sm text-gray-600">이 페이지를 떠나도 투표는 계속됩니다. 판정이 확정되면 여기에서 확인할 수 있어요.</p>
@@ -39,7 +37,7 @@ function Final({ data }: { data: FinalResult }) {
     <p className="whitespace-pre-wrap">{data.description}</p>
     {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 사진" className="case-photo is-large" />}
     <section className="space-y-4">
-      <h3 className="font-bold">전체 투표 {data.totalVotes}명 · 유효 {data.validVotes}표</h3>
+      <h3 className="font-bold">투표 결과</h3>
       {data.options.map(o => {
         const percent = data.validVotes ? 100 * o.votes / data.validVotes : 0
         return <div key={o.id}>
@@ -51,7 +49,6 @@ function Final({ data }: { data: FinalResult }) {
         </div>
       })}
     </section>
-    {data.achievements.length > 0 && <ParticipationMarks values={data.achievements} />}
     {data.options.some(o => o.reasons.length) && <section className="space-y-3">
       <h3 className="font-bold">익명 추천 사유</h3>
       {data.options.filter(o => o.reasons.length).map(o => <div key={o.id}>
@@ -78,7 +75,7 @@ function ResultContent({ id }: { id: string }) {
   return <section className="mx-auto max-w-2xl space-y-5">
 
 
-    <Card className="pixel-book space-y-5"><PixelBook /><header className="jury-heading">{data?.kind === 'waiting' && <span aria-hidden="true" className="pixel-hourglass" />}<h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
+    <Card className="pixel-book space-y-5"><PixelBook /><header className="jury-heading"><h1>{data?.kind === 'final' ? '최종 판결문' : '사건 진행 문서'}</h1></header>
       {(data?.kind === 'final' || data?.kind === 'waiting') && <CaseReference id={id} status={data.kind === 'final' ? '판정 완료' : '판정 대기 중'} />}
       {loading && <p role="status">결과를 조회하고 있어요.</p>}
       {error && <p role="alert">결과를 불러오지 못했어요.</p>}

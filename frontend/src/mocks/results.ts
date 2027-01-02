@@ -3,12 +3,12 @@ import { readVote } from './voting'
 import type { FinalResult, ResultView } from '../types/result'
 
 // 명시된 테스트 결과만 표시한다. 집계 규칙과 성과 판정은 서버 연동 대상이다.
-const examples: Record<string, Pick<FinalResult, 'outcome' | 'winnerOptionIds' | 'myOptionId' | 'achievements'> & { counts: number[]; myActivity?: { role: 'owner' | 'voter'; at: string }; target?: number }> = {
-  'demo-majority': { myActivity: { role: 'voter', at: '2026-12-13T10:00:00Z' }, outcome: '다수결 추천', counts: [2,1,0], winnerOptionIds: ['park'], myOptionId: 'museum', achievements: ['소수 의견'] },
-  'demo-joint': { outcome: '공동 추천', counts: [2,2,0], winnerOptionIds: ['park','museum'], achievements: [] },
-  'demo-consensus': { myActivity: { role: 'voter', at: '2026-12-15T10:00:00Z' }, outcome: '합의 추천', counts: [2,0,0], winnerOptionIds: ['park'], myOptionId: 'park', achievements: ['만장일치'] },
-  'demo-solo': { outcome: '단독 추천', counts: [0,1,0], winnerOptionIds: ['museum'], achievements: [] },
-  'demo-none': { myActivity: { role: 'owner', at: '2026-12-12T10:00:00Z' }, target: 3, outcome: '유효 투표 없음', counts: [0,0,0], winnerOptionIds: [], achievements: [] },
+const examples: Record<string, Pick<FinalResult, 'outcome' | 'winnerOptionIds' | 'myOptionId'> & { counts: number[]; myActivity?: { role: 'owner' | 'voter'; at: string }; target?: number }> = {
+  'demo-majority': { myActivity: { role: 'voter', at: '2026-12-13T10:00:00Z' }, outcome: '다수결 추천', counts: [2,1,0], winnerOptionIds: ['park'], myOptionId: 'museum' },
+  'demo-joint': { outcome: '공동 추천', counts: [2,2,0], winnerOptionIds: ['park','museum'] },
+  'demo-consensus': { myActivity: { role: 'voter', at: '2026-12-15T10:00:00Z' }, outcome: '합의 추천', counts: [2,0,0], winnerOptionIds: ['park'], myOptionId: 'park' },
+  'demo-solo': { outcome: '단독 추천', counts: [0,1,0], winnerOptionIds: ['museum'] },
+  'demo-none': { myActivity: { role: 'owner', at: '2026-12-12T10:00:00Z' }, target: 3, outcome: '유효 투표 없음', counts: [0,0,0], winnerOptionIds: [] },
 }
 const demoDeadline = new Date(Date.now() + 3600000).toISOString()
 export async function readResult(id: string): Promise<ResultView> {
@@ -23,7 +23,7 @@ export async function readResult(id: string): Promise<ResultView> {
     const validVotes = example.counts.reduce((a,b) => a+b,0)
     return { kind: 'final', title: '주말 나들이 장소', description: '오후에 가볍게 다녀올 곳을 골라주세요.',
       outcome: example.outcome, winnerOptionIds: example.winnerOptionIds, options, validVotes, totalVotes: validVotes,
-      myOptionId: example.myOptionId, achievements: example.achievements }
+      myOptionId: example.myOptionId }
   }
   const own = mockDecisions.find(d => d.id === id)
   if (own) return { kind: 'waiting', title: own.title, role: 'owner', status: 'voting', completed: 0, target: own.participantLimit, deadline: own.deadline }

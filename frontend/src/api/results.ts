@@ -1,17 +1,14 @@
 import { ApiError, list, request } from './client'
 import type { Detail, Summary } from './decisions'
 import { sampleActivity, sampleResult } from '../mocks/samples'
-import type { FinalResult, ResultView } from '../types/result'
+import type { ResultView } from '../types/result'
 
 const outcomes = {WINNER:'다수결 추천',JOINT:'공동 추천',CONSENSUS:'합의 추천',SINGLE:'단독 추천',NO_VOTES:'유효 투표 없음'} as const
-const marks = {CASTING_VOTE:'결정적 한 표',MINORITY:'소수 의견',UNANIMOUS:'만장일치'} as const
-type Badge = keyof typeof marks
 interface Result {
   verdict: keyof typeof outcomes
   winnerOptionIds:number[]
   tally:{optionId:number;votes:number;reasons:string[]}[]
   voteCount:number
-  badges:Badge[]
 }
 
 export async function readResult(id:string): Promise<ResultView> {
@@ -32,7 +29,6 @@ export async function readResult(id:string): Promise<ResultView> {
       outcome:outcomes[result.verdict],winnerOptionIds:result.winnerOptionIds.map(String),
       totalVotes:result.voteCount,validVotes:result.voteCount,myOptionId:row.myOptionId?.toString(),
       options:row.options.map(o=>({id:String(o.id),label:o.text,votes:tallies.get(o.id)?.votes??0,reasons:tallies.get(o.id)?.reasons??[]})),
-      achievements:result.badges.map(b=>marks[b]),
     }
   } catch (e) {
     if (e instanceof ApiError) {
@@ -49,7 +45,6 @@ interface VoteRecord {
   title:string
   status:Summary['status']
   votedAt:string
-  badges:Badge[]
 }
 interface Entry {
   id:string
@@ -57,7 +52,6 @@ interface Entry {
   role:'owner'|'voter'
   finished:boolean
   status:string
-  achievements?:FinalResult['achievements']
 }
 export type ActivityResponse = {kind:'list';items:Entry[]} | {kind:'login'}
 
@@ -69,7 +63,7 @@ export async function readMyActivity():Promise<ActivityResponse>{
   }))
   for(const v of votes){
     const entry:Entry={id:String(v.decisionId),title:v.title,role:'voter',finished:v.status==='CLOSED',
-      status:v.status==='CLOSED'?'완료':'진행 중',achievements:v.badges.map(b=>marks[b])}
+      status:v.status==='CLOSED'?'완료':'진행 중'}
     items.push(entry)
   }
   return {kind:'list',items:[...items,...sampleActivity]}

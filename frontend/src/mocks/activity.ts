@@ -1,7 +1,6 @@
 import { mockDecisions } from './decisions'
 import { myFinalHistory, readResult } from './results'
 import { myVoteHistory } from './voting'
-import type { FinalResult } from '../types/result'
 
 interface Entry {
   id: string
@@ -17,7 +16,6 @@ export interface ActivityItem extends Entry {
   finished: boolean
   count: number
   winners?: string[]
-  achievements?: FinalResult['achievements']
 }
 
 export type ActivityResponse = { kind: 'login' } | { kind: 'list'; items: ActivityItem[] }
@@ -38,8 +36,7 @@ export async function readMyActivity(): Promise<ActivityResponse> {
       items.push({ ...entry, title: result.title, finished: true, count: result.totalVotes,
         status: result.validVotes ? '완료' : '유효 투표 없음',
         winners: result.options.filter(o => result.winnerOptionIds.includes(o.id)).map(o => o.label),
-        choice: result.options.find(o => o.id === result.myOptionId)?.label,
-        achievements: result.achievements })
+        choice: result.options.find(o => o.id === result.myOptionId)?.label })
     }
   }
   return { kind: 'list', items: items.sort((a,b) => Date.parse(b.at) - Date.parse(a.at)) }

@@ -116,7 +116,7 @@ export async function renderVerdict(data: FinalResult, caseName: string) {
   text(data.description, 19, { lines: 30 })
   y += 24
 
-  text(`전체 투표 ${data.totalVotes}명`, 19, { weight: 700 })
+  text('투표 결과', 19, { weight: 700 })
   y += 9
   for (const option of data.options) {
     const winner = data.winnerOptionIds.includes(option.id)

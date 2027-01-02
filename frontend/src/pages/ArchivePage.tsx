@@ -42,7 +42,6 @@ function CaseSheet({ item, detail }: { item?: Summary; detail?: Detail }) {
         <p className="whitespace-pre-wrap">{detail.description}</p>
       </>}
     </div>
-    <p className="pt-4 text-sm">배심원 {item.voteCount} / {item.jurySize}명 참여</p>
   </article>
 }
 
