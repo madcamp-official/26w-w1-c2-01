@@ -63,8 +63,9 @@ function Final({ data }: { data: FinalResult }) {
 function ResultContent({ id }: { id: string }) {
   const { open } = useAuth()
   const navigate = useNavigate()
-  // Set by the case list, so the way back keeps its search and order.
-  const listPath: string | undefined = useLocation().state?.from
+  // Set by the case list, so the way back keeps its search and order, and by the profile.
+  const from: string | undefined = useLocation().state?.from
+  const listPath = from?.startsWith('/records') ? from : undefined
   const [data, setData] = useState<Awaited<ReturnType<typeof readResult>>>()
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -92,12 +93,14 @@ function ResultContent({ id }: { id: string }) {
         setError(false); setLoading(true); setRequest(n => n+1)
       }}>{error ? '다시 시도' : '상태 새로고침'}</Button>}
     </Card>
-    <nav className="flex flex-wrap gap-4">
+    {data?.kind === 'waiting' ? <nav className="flex flex-wrap gap-4">
+      <Link className="decision-secondary px-5 py-3" to={from ?? '/archive'}>돌아가기</Link>
+      {data.canDelete && <DeleteCaseButton id={id} title={data.title} deadline={data.deadline}
+        onDeleted={() => navigate('/profile', { replace: true })} />}
+    </nav> : (data || error) && <nav className="flex flex-wrap gap-4">
       <Button onClick={() => open('/match')}>다른 안건 참여하기</Button>
       <Link className="decision-secondary px-5 py-3" to={listPath ?? '/archive'}>{listPath ? '사건 목록으로 돌아가기' : '사건 기록실로 돌아가기'}</Link>
-      {data?.kind === 'waiting' && data.canDelete && <DeleteCaseButton id={id} title={data.title}
-        onDeleted={() => navigate('/profile', { replace: true })} />}
-    </nav>
+    </nav>}
   </section>
 }
 

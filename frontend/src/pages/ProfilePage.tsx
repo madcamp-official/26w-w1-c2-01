@@ -47,7 +47,7 @@ export default function ProfilePage() {
       {history.length === 0 ? <Card><p>아직 {tabs[role]} 기록이 없어요.</p>
         <Link className="underline" to={role === 'owner' ? '/create' : '/match'}>{role === 'owner' ? '고민 등록하기' : '투표 참여하기'}</Link></Card>
         : visible.length === 0 ? <Card>선택한 상태에 해당하는 기록이 없어요.</Card>
-        : visible.map(item => <Link key={item.id} className="file-entry" to={`/result/${item.id}`}>
+        : visible.map(item => <Link key={item.id} className="file-entry" to={`/result/${item.id}`} state={{ from: '/profile' }}>
           <div className="min-w-0 flex-1 space-y-2 break-words">
             <CaseReference name={item.name} status={item.finished ? undefined : item.status} />
             <h3 className="text-lg font-bold">{item.title}</h3>

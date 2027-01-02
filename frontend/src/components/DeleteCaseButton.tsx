@@ -4,13 +4,15 @@ import { deleteDecision } from '../api/decisions'
 import { PixelBook } from './PixelBook'
 import Button from './ui/Button'
 
-export default function DeleteCaseButton({ id, title, onDeleted }: { id: string; title: string; onDeleted: () => void }) {
+export default function DeleteCaseButton({ id, title, deadline, onDeleted }: { id: string; title: string; deadline: string; onDeleted: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   async function remove() {
+    // A closed case already has its number, and removing it would shift the later ones.
+    if (Date.now() >= Date.parse(deadline)) return setError('이미 마감되어 삭제할 수 없는 고민입니다.')
     setBusy(true)
     setError('')
     try {
@@ -28,7 +30,7 @@ export default function DeleteCaseButton({ id, title, onDeleted }: { id: string;
 
   return <>
     <Button variant="danger" className="sm:ml-auto"
-      onClick={() => { setError(''); dialog.current?.showModal() }}>고민 삭제</Button>
+      onClick={() => { setError(''); dialog.current?.showModal() }}>삭제</Button>
     <dialog ref={dialog} aria-labelledby={heading} className="pixel-book login-document" onCancel={e => { if (busy) e.preventDefault() }}><PixelBook />
       <h2 id={heading} className="text-2xl font-bold">이 고민을 삭제할까요?</h2>
       <p className="mt-5 font-bold break-words">{title}</p>
