@@ -21,6 +21,7 @@ export function AuthLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [session, setSession] = useState<Session>('checking')
+  const [pictureUrl, setPictureUrl] = useState<string>()
   const [attempt, setAttempt] = useState(0)
   const [requested, setTarget] = useState<string | null>(null)
   const routeTarget = location.state?.loginFor
@@ -43,8 +44,11 @@ export function AuthLayout() {
     const controller = new AbortController()
     async function check() {
       try {
-        const user = await request<{id:number}>('users/me', {signal:controller.signal})
-        if (!controller.signal.aborted) setSession(Number.isInteger(user.id) ? 'member' : 'unavailable')
+        const user = await request<{id:number; pictureUrl?:string|null}>('users/me', {signal:controller.signal})
+        if (controller.signal.aborted) return
+        // Absent until the backend asks Google for the profile picture.
+        setPictureUrl(user.pictureUrl ?? undefined)
+        setSession(Number.isInteger(user.id) ? 'member' : 'unavailable')
       } catch (e) {
         if (!controller.signal.aborted) setSession(e instanceof ApiError && e.status === 401 ? 'guest' : 'unavailable')
       }
@@ -84,7 +88,7 @@ export function AuthLayout() {
     navigate('/', { replace: true })
     startTransition(() => setSession('guest'))
   }
-  return <Auth.Provider value={{ session, open, signedOut }}>
+  return <Auth.Provider value={{ session, pictureUrl, open, signedOut }}>
     <Outlet />
     <dialog ref={dialog} aria-labelledby="welcome" className="pixel-book login-document" onCancel={dismiss} onClose={dismiss}><PixelBook />
       <h2 id="welcome" className="text-2xl font-bold">결정청에 오신 것을 환영합니다.</h2>
