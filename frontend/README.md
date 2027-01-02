@@ -13,8 +13,8 @@
 `index.html`에서 `src/main.tsx`를 불러옵니다. 화면 경로는 `src/App.tsx`에서 관리합니다.
 
 `vite.config.ts`에서 React, Tailwind CSS, 개발 서버를 설정합니다.
-`/api/` 요청과 `/api/socket` 연결은 기본적으로 `http://127.0.0.1:8080`으로 전달합니다.
-다른 서버를 사용할 때는 실행 전에 `API_PROXY_TARGET` 환경 변수를 지정합니다.
+`/api/` 요청과 `/api/socket` 연결은 기본적으로 배포된 백엔드 `https://test1206-api.madcamp-kaist.org`로 전달합니다.
+로컬 백엔드 등 다른 서버를 사용할 때는 실행 전에 `API_PROXY_TARGET` 환경 변수를 지정합니다. (예: `http://127.0.0.1:8080`)
 
 ## API 연결
 
