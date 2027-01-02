@@ -1,3 +1,5 @@
+import type { Category } from './category'
+
 export interface WaitingResult {
   kind: 'waiting'
   title: string
@@ -11,6 +13,7 @@ export interface WaitingResult {
 
 export interface FinalResult {
   kind: 'final'
+  category?: Category
   title: string
   description: string
   imageUrl?: string
@@ -18,8 +21,7 @@ export interface FinalResult {
   winnerOptionIds: string[]
   totalVotes: number
   validVotes: number
-  options: { id: string; label: string; votes: number }[]
-  reasons: string[]
+  options: { id: string; label: string; votes: number; reasons: string[] }[]
   myOptionId?: string
   achievements: ('결정적 한 표' | '소수 의견' | '만장일치')[]
 }

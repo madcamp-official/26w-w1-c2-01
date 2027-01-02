@@ -229,6 +229,9 @@ export default function CreatePage() {
       <p className="mt-2 text-gray-500">
         결정하기 어려운 고민을 다른 사람에게 맡겨보세요.
       </p>
+      <p className="mt-2 text-sm text-burgundy">
+        판정이 완료되면 고민 내용, 사진, 투표 결과와 추천 사유가 모두에게 공개됩니다. 개인정보는 적지 마세요.
+      </p>
 
       <form
         onSubmit={handleSubmit}

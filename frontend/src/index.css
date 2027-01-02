@@ -154,11 +154,6 @@ fieldset:disabled .jury-option { opacity:.65; cursor:default; }
 .file-index button { flex:1 1 9rem; }
 .file-entry { border-top:1px solid #bda477; padding:1rem 0; }
 
-.jury-stickers { padding-top:1rem; font-size:.875rem; }
-.jury-stickers > span { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.4rem; }
-.jury-stickers i { display:grid; place-items:center; width:2.4rem; height:2.4rem; border:2px dashed #b49a71; border-radius:50%; font:700 1rem var(--font-display); }
-.jury-stickers .is-filled { border:3px double var(--color-paper); background:var(--color-burgundy); color:var(--color-paper); box-shadow:1px 2px 3px #0005; rotate:-8deg; }
-.jury-stickers .is-filled:nth-child(even) { rotate:6deg; }
 .time-bar { font-size:.875rem; }
 .time-bar p { display:flex; justify-content:space-between; gap:1rem; font-variant-numeric:tabular-nums; }
 .verdict-meter .is-urgent { background:var(--color-burgundy); }

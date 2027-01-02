@@ -18,12 +18,12 @@ export async function readResult(id: string): Promise<ResultView> {
   const example = Object.hasOwn(examples,id) ? examples[id] : undefined
   if (example) {
     const options = [{id:'park',label:'공원'}, {id:'museum',label:'박물관'}, {id:'library',label:'도서관'}]
-      .map((o,i) => ({ ...o, votes: example.counts[i] }))
+      .map((o,i) => ({ ...o, votes: example.counts[i],
+        reasons: example.counts[i] > 1 ? ['가까워서 여유롭게 다녀올 수 있어요.'] : [] }))
     const validVotes = example.counts.reduce((a,b) => a+b,0)
     return { kind: 'final', title: '주말 나들이 장소', description: '오후에 가볍게 다녀올 곳을 골라주세요.',
       outcome: example.outcome, winnerOptionIds: example.winnerOptionIds, options, validVotes, totalVotes: validVotes,
-      myOptionId: example.myOptionId, achievements: example.achievements,
-      reasons: validVotes > 1 ? ['가까워서 여유롭게 다녀올 수 있어요.'] : [] }
+      myOptionId: example.myOptionId, achievements: example.achievements }
   }
   const own = mockDecisions.find(d => d.id === id)
   if (own) return { kind: 'waiting', title: own.title, role: 'owner', status: 'voting', completed: 0, target: own.participantLimit, deadline: own.deadline }

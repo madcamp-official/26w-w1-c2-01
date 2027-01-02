@@ -23,13 +23,13 @@ export async function readResult(id:string): Promise<ResultView> {
       status:'voting',role:row.myOptionId?'voter':'owner',
     }
     const result=await request<Result>(path+'/result')
-    const counts=new Map(result.tally.map(t=>[t.optionId,t.votes]))
+    const tallies=new Map(result.tally.map(t=>[t.optionId,t]))
     return {
-      kind:'final',title:row.title,description:row.description,imageUrl:row.imageUrls[0],
+      kind:'final',category:row.category,title:row.title,description:row.description,imageUrl:row.imageUrls[0],
       outcome:outcomes[result.verdict],winnerOptionIds:result.winnerOptionIds.map(String),
       totalVotes:result.voteCount,validVotes:result.voteCount,myOptionId:row.myOptionId?.toString(),
-      options:row.options.map(o=>({id:String(o.id),label:o.text,votes:counts.get(o.id)??0})),
-      reasons:result.tally.flatMap(t=>t.reasons),achievements:result.badges.map(b=>marks[b]),
+      options:row.options.map(o=>({id:String(o.id),label:o.text,votes:tallies.get(o.id)?.votes??0,reasons:tallies.get(o.id)?.reasons??[]})),
+      achievements:result.badges.map(b=>marks[b]),
     }
   } catch (e) {
     if (e instanceof ApiError) {

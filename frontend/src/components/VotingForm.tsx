@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import Button from './ui/Button'
-import JuryStickers from './JuryStickers'
 import TimeBar from './TimeBar'
 import CaseReference from './CaseReference'
 import Input from './ui/Input'
@@ -85,7 +84,7 @@ export default function VotingForm({ id, assignment, onNext }: Props) {
       <p className="whitespace-pre-wrap break-words">{data.description}</p>
       {data.imageUrl && <img src={data.imageUrl} alt="고민에 첨부된 이미지" className="max-h-72 w-full object-contain" />}
       {data.category && <p className="text-sm text-brown">분류 · {categories[data.category]}</p>}
-      <JuryStickers count={data.participantCount} total={data.participantLimit} />
+      <p className="text-sm text-gray-600">투표 완료 {data.participantCount} / {data.participantLimit}명</p>
       <TimeBar label="사건 마감" start={data.createdAt ? Date.parse(data.createdAt) : deadline - 86_400_000} end={deadline} now={now} />
       {phase === 'voted' ? <div className="space-y-3" role="status">
         <h3 className="font-bold">{justVoted ? '투표를 제출했어요.' : '이미 투표한 고민이에요.'}</h3>

@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router'
 import { ApiError, list } from '../api/client'
 import type { Summary } from '../api/decisions'
 import { useAuth } from '../components/auth'
-import JuryStickers from '../components/JuryStickers'
 import { categories } from '../types/category'
 import Button from '../components/ui/Button'
 
@@ -21,7 +20,7 @@ function CaseSheet({ item }: { item: Summary }) {
       <p className="mt-4 font-bold text-burgundy">{item.category ? categories[item.category] : '미분류'}</p>
       <h2 className="mt-2 text-2xl font-bold">{item.title}</h2>
     </div>
-    <JuryStickers count={item.voteCount} total={item.jurySize} />
+    <p className="pt-5 text-sm">배심원 {item.voteCount} / {item.jurySize}명 참여</p>
     <Link className="decision-primary mt-3 rounded p-3 text-center font-bold" to={'/result/'+item.id}>
       판정 결과 확인
     </Link>
