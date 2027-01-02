@@ -58,9 +58,8 @@ async function removeDraft(id: number, uploaderId: number, storageKey: string, r
 
 export function imageRouter(root = uploadDir) {
   const router = Router()
-  router.use(requireUser)
 
-  router.post('/', receiveFile, async (req, res) => {
+  router.post('/', requireUser, receiveFile, async (req, res) => {
     const data = await encodeImage(req.file!.buffer).catch(() => null)
     if (!data) return fail(res, 415, 'UNSUPPORTED_IMAGE', '지원하지 않는 이미지 형식입니다.')
 
@@ -86,9 +85,11 @@ export function imageRouter(root = uploadDir) {
     res.status(201).json({ id: image.id, url: `/api/images/${image.id}` })
   })
 
-  router.delete('/:id', async (req, res) => {
-    const id = Number(req.params.id)
-    if (!/^[1-9]\d*$/.test(req.params.id) || id > 0xffffffff) {
+  router.delete('/:id', requireUser, async (req, res) => {
+    const rawId = req.params.id
+    const idText = Array.isArray(rawId) ? rawId[0] : rawId
+    const id = Number(idText)
+    if (!/^[1-9]\d*$/.test(idText) || id > 0xffffffff) {
       return fail(res, 400, 'INVALID_REQUEST', '이미지 ID를 확인해 주세요.')
     }
     const uploaderId = res.locals.user.id
@@ -101,12 +102,13 @@ export function imageRouter(root = uploadDir) {
   })
 
   router.get('/:id', async (req, res, next) => {
-    const { id } = req.params
+    const rawId = req.params.id
+    const id = Array.isArray(rawId) ? rawId[0] : rawId
     const missing = () => fail(res, 404, 'NOT_FOUND', '이미지를 찾을 수 없습니다.')
     if (!/^[1-9]\d*$/.test(id) || Number(id) > 0xffffffff) {
       return fail(res, 400, 'INVALID_REQUEST', '이미지 ID를 확인해 주세요.')
     }
-    const userId: number = res.locals.user.id
+    const userId: number | null = res.locals.user?.id ?? null
     const now = new Date()
     const image = await getDb().image.findUnique({
       where: { id: Number(id) },
@@ -116,6 +118,7 @@ export function imageRouter(root = uploadDir) {
     const allowed = image.decision
       ? canReadDecision(image.decision, userId, now)
       : image.uploaderId === userId
+    if (!allowed && userId === null) return fail(res, 401, 'UNAUTHENTICATED', '로그인이 필요합니다.')
     if (!allowed) return fail(res, 403, 'FORBIDDEN', '접근 권한이 없습니다.')
 
     res.set('X-Content-Type-Options', 'nosniff')

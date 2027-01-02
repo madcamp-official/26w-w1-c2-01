@@ -14,14 +14,24 @@ export function readToken(req: Request, name: string): string | undefined {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : undefined
 }
 
-export async function requireUser(req: Request, res: Response, next: NextFunction) {
+async function sessionUser(req: Request) {
   const access = readToken(req, 'accessToken')
   const session = access && await getDb().session.findUnique({
     where: { accessTokenHash: digest(access), revokedAt: null, expiresAt: { gt: new Date() } },
     select: { user: { select: { id: true, username: true } } },
   })
-  if (!session) return fail(res, 401, 'UNAUTHENTICATED', '로그인이 필요합니다.')
-  res.locals.user = session.user
+  return session ? session.user : null
+}
+
+export async function optionalUser(req: Request, res: Response, next: NextFunction) {
+  if (req.method === 'GET' || req.method === 'HEAD') res.locals.user = await sessionUser(req)
+  next()
+}
+
+export async function requireUser(req: Request, res: Response, next: NextFunction) {
+  const user = res.locals.user ?? await sessionUser(req)
+  if (!user) return fail(res, 401, 'UNAUTHENTICATED', '로그인이 필요합니다.')
+  res.locals.user = user
   next()
 }
 

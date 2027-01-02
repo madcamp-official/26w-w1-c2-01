@@ -38,7 +38,7 @@
 경로의 `{id}`와 요청·응답의 모든 내부 ID는 정수형이다.
 
 - 시간은 UTC ISO 8601 형식이다.
-- 로그인과 콜백은 브라우저 이동으로 처리한다. 나머지 요청은 서비스 인증 쿠키를 사용한다. 갱신은 갱신 쿠키를 사용한다.
+- 로그인과 콜백은 브라우저 이동으로 처리한다. 종료된 고민의 목록·상세·결과·이미지는 로그인 없이 조회할 수 있다. 인증이 필요한 요청은 서비스 인증 쿠키를 사용한다. 갱신은 갱신 쿠키를 사용한다.
 - 요청 본문은 JSON이 기본이다. 이미지 업로드는 multipart/form-data를 사용한다. 본문 표시가 없는 요청은 빈 본문으로 보낸다.
 
 **오류 응답**
@@ -268,6 +268,7 @@ Location: /login?error=access_denied
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
 | `title` | string | O | 앞뒤 공백 제거 후 1~100자 |
+| `category` | string | X | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC · 기본 ETC |
 | `description` | string | O | 빈 문자열 불가, UTF-8 최대 65,535바이트 |
 | `options` | string[] | O | 서로 다른 선택지 2개 이상, 각 1~255자 |
 | `jurySize` | integer | X | 배심원 정원 1~65,535명, 기본 3명 |
@@ -277,6 +278,7 @@ Location: /login?error=access_denied
 ```json
 {
   "title": "비 오는 주말에 뭘 할까요?",
+  "category": "LEISURE",
   "description": "실내에서 두 시간 정도 보내고 싶어요.",
   "options": ["전시 관람", "영화 보기", "북카페 가기"],
   "jurySize": 3,
@@ -291,11 +293,13 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 생성한 고민 ID |
 | `status` | string | O | 등록 즉시 VOTING |
+| `category` | string | O | 카테고리 |
+| `createdAt` | string | O | 등록 시각 |
 
 #### 고민 등록 성공: `201 Created`
 
 ```json
-{"id": 1, "status": "VOTING"}
+{"id": 1, "status": "VOTING", "category": "LEISURE", "createdAt": "2027-02-01T10:00:00Z"}
 ```
 
 #### 선택지가 부족하거나 중복된 경우: `400 Bad Request`
@@ -316,7 +320,9 @@ Location: /login?error=access_denied
 
 `GET /api/decisions`
 
-최신 ID부터 조회한다. 마지막 페이지의 `nextCursor`는 null이다. 목록 조회로 배심원이 배정되지는 않는다. 작성자와 후보별 득표 수는 공개하지 않는다.
+`GET /api/decisions?status=CLOSED&category=FOOD`로 종료된 음식 고민만 조회할 수 있다. 등록되지 않은 카테고리는 `400 Bad Request`를 반환한다.
+
+최신 ID부터 조회한다. 마지막 페이지의 `nextCursor`는 null이다. 목록 조회로 배심원이 배정되지는 않는다. 비로그인 시 종료된 고민만 반환하며 `status=VOTING` 요청은 `401 Unauthorized`로 처리한다. 작성자와 후보별 득표 수는 공개하지 않는다.
 
 목록·상세·진행 상태 조회에서 마감 시각이 지난 고민은 `CLOSED`로 표시한다. 조회 요청은 판정을 저장하지 않는다.
 
@@ -326,7 +332,8 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
 | `limit` | integer | X | 1~100개, 기본 20개 |
-| `status` | string | X | VOTING, CLOSED 중 하나. 생략하면 전체 조회 |
+| `status` | string | X | VOTING, CLOSED 중 하나. 생략하면 열람 가능한 전체 조회 |
+| `category` | string | X | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC 중 하나 |
 
 **items 항목**
 
@@ -334,6 +341,8 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 고민 ID |
 | `title` | string | O | 고민 제목 |
+| `category` | string | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC |
+| `createdAt` | string | O | 등록 시각 |
 | `status` | string | O | VOTING 투표 중, CLOSED 종료 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
@@ -347,6 +356,8 @@ Location: /login?error=access_denied
     {
       "id": 1,
       "title": "비 오는 주말에 뭘 할까요?",
+      "category": "LEISURE",
+      "createdAt": "2027-02-01T10:00:00Z",
       "status": "VOTING",
       "voteCount": 1,
       "jurySize": 3,
@@ -361,7 +372,7 @@ Location: /login?error=access_denied
 
 `GET /api/decisions/{id}`
 
-작성자, 유효한 배정을 가진 배심원, 투표자만 조회할 수 있다. 그 외 사용자는 `403 FORBIDDEN`, 존재하지 않는 고민은 `404 NOT_FOUND`를 반환한다.
+종료된 안건은 누구나 조회할 수 있다. 진행 중 안건은 작성자, 유효한 배정을 가진 배심원, 투표자만 조회할 수 있다. 비로그인은 `401 UNAUTHENTICATED`, 권한이 없는 로그인 사용자는 `403 FORBIDDEN`, 존재하지 않는 고민은 `404 NOT_FOUND`를 반환한다.
 
 **응답 필드**
 
@@ -369,6 +380,8 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 고민 ID |
 | `title` | string | O | 고민 제목 |
+| `category` | string | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC |
+| `createdAt` | string | O | 등록 시각 |
 | `status` | string | O | VOTING 투표 중, CLOSED 종료 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
@@ -386,6 +399,8 @@ Location: /login?error=access_denied
 {
   "id": 1,
   "title": "비 오는 주말에 뭘 할까요?",
+  "category": "LEISURE",
+  "createdAt": "2027-02-01T10:00:00Z",
   "status": "VOTING",
   "voteCount": 1,
   "jurySize": 3,
@@ -448,7 +463,7 @@ Location: /login?error=access_denied
 
 `GET /api/images/{id}`
 
-첨부 전에는 업로더만, 첨부 후에는 고민 상세 조회 권한이 있는 사용자만 열 수 있다.
+종료된 고민의 첨부 이미지는 누구나 볼 수 있다. 첨부 전에는 업로더만, 첨부 후에는 고민 상세 조회 권한이 있는 사용자만 열 수 있다.
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|:---:|---|
@@ -502,7 +517,7 @@ Location: /login?error=access_denied
 
 `POST /api/matching`
 
-배정 즉시 투표할 수 있다. 참여자가 부족하거나 마감이 임박한 고민을 우선 배정한다. 본인 작성·투표·건너뛰기 항목은 제외한다.
+배정 즉시 투표할 수 있다. 자격이 있는 고민 중 무작위로 배정한다. 본인 작성·투표·건너뛰기 항목은 제외한다.
 
 **응답 필드**
 
@@ -636,7 +651,7 @@ Location: /login?error=access_denied
 
 `GET /api/decisions/{id}/result`
 
-정원이 차거나 마감 시각이 되면 자동 판정한다. 작성자, 투표자만 결과를 조회할 수 있다.
+정원이 차거나 마감 시각이 되면 자동 판정한다. 종료 후 누구나 결과를 조회할 수 있다. 비로그인 시 `myOptionId`는 null, `badges`는 빈 배열이다.
 
 **응답 필드**
 
@@ -723,6 +738,7 @@ Location: /login?error=access_denied
 | `cursor` | string | X | 이전 응답의 nextCursor. 첫 조회는 생략 |
 | `limit` | integer | X | 1~100개, 기본 20개 |
 | `status` | string | X | VOTING, CLOSED 중 하나 |
+| `category` | string | X | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC 중 하나 |
 
 **items 항목**
 
@@ -730,6 +746,8 @@ Location: /login?error=access_denied
 |---|---|:---:|---|
 | `id` | integer | O | 고민 ID |
 | `title` | string | O | 고민 제목 |
+| `category` | string | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC |
+| `createdAt` | string | O | 등록 시각 |
 | `status` | string | O | VOTING 투표 중, CLOSED 종료 |
 | `voteCount` | integer | O | 제출된 투표 수 |
 | `jurySize` | integer | O | 배심원 정원 |
@@ -743,6 +761,8 @@ Location: /login?error=access_denied
     {
       "id": 1,
       "title": "비 오는 주말에 뭘 할까요?",
+      "category": "LEISURE",
+      "createdAt": "2027-02-01T10:00:00Z",
       "status": "VOTING",
       "voteCount": 1,
       "jurySize": 3,

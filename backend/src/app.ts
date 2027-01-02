@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser'
 import express, { type ErrorRequestHandler } from 'express'
 import { callbackPath, googleProvider } from './google.js'
-import { digest, fail, login, logout, randomToken, readToken, refresh } from './session.js'
+import { digest, fail, login, logout, randomToken, readToken, refresh, optionalUser } from './session.js'
 import { users } from './users.js'
 import { imageRouter } from './images.js'
 import { decisions } from './decisions.js'
@@ -77,10 +77,9 @@ export function createApp(
   app.post('/api/auth/refresh', (req, res) => refresh(req, res, settings(req).cookies))
   app.use('/api/users', users)
   app.use('/api/matching', matching)
-  app.use('/api/decisions', juryDecisions)
-  app.use('/api/decisions', decisions)
+  app.use('/api/decisions', optionalUser, juryDecisions, decisions)
   app.use('/api/notifications', notifications)
-  app.use('/api/images', imageRouter(uploadDir))
+  app.use('/api/images', optionalUser, imageRouter(uploadDir))
   app.use('/api', (_req, res) => fail(res, 404, 'NOT_FOUND', '요청한 대상을 찾을 수 없습니다.'))
 
   const onError: ErrorRequestHandler = (error, _req, res, next) => {

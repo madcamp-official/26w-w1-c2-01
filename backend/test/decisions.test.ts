@@ -17,7 +17,7 @@ test('decision API with MySQL', async t => {
   const future = new Date(Date.now() + 3600000)
   const past = new Date(Date.now() - 3600000)
   const data = {
-    title: '주말 계획', description: '혼자 쉬고 싶어요.',
+    title: '주말 계획', description: '혼자 쉬고 싶어요.', category: 'LEISURE',
     options: [' 독서 ', '영화'], closesAt: future.toISOString(),
   }
 
@@ -59,10 +59,12 @@ test('decision API with MySQL', async t => {
   })
 
   await t.test('requires a session and validates inputs', async () => {
-    for (const path of [base, mine, base + '/1', base + '/1/status']) await api.get(path).expect(401)
+    for (const path of [mine, base + '/1/status']) await api.get(path).expect(401)
+    await api.get(base).expect(200)
+    await api.get(base + '?status=VOTING').expect(401)
     await api.post(base).send(data).expect(401)
     for (const change of [
-      { title: ' ' }, { description: '' }, { jurySize: -1 },
+      { title: ' ' }, { category: 'UNKNOWN' }, { description: '' }, { jurySize: -1 },
       { closesAt: past.toISOString() }, { closesAt: 'invalid' }, { imageIds: [1, 1] },
     ]) await register({ ...data, ...change }).expect(400)
     for (const options of [['a'], ['a', ' a '], ['a', 'A'], ['a', ' ']]) {
@@ -91,12 +93,16 @@ test('decision API with MySQL', async t => {
   await t.test('preserves display order, defaults and ownership', async () => {
     const { body } = await api.get(firstUrl).set('Cookie', author.cookie).expect(200)
     assert.equal(body.jurySize, 3)
+    assert.equal(body.category, 'LEISURE')
+    assert.equal(typeof body.createdAt, 'string')
+    assert.ok(body.createdAt)
     assert.equal(body.closesAt, data.closesAt)
     assert.deepEqual(body.imageUrls, [`/api/images/${two.id}`, `/api/images/${one.id}`])
     assert.deepEqual(body.options.map((x: { text: string }) => x.text), ['독서', '영화'])
     assert.equal(body.myOptionId, null)
     assert.equal(body.voteCount, 0)
     await register({ ...data, imageIds: [one.id] }).expect(400)
+    await api.get(firstUrl).expect(401)
     await api.get(firstUrl).set('Cookie', other.cookie).expect(403)
     await api.get(base + '/4294967295').set('Cookie', other.cookie).expect(404)
   })
@@ -115,7 +121,7 @@ test('decision API with MySQL', async t => {
     await api.get(mine).set('Cookie', other.cookie).expect(200, { items: [], nextCursor: null })
     const all = await api.get(base + '?status=VOTING').set('Cookie', other.cookie).expect(200)
     const row = all.body.items.find((item: { id: number }) => item.id === decisionId)
-    assert.deepEqual(Object.keys(row).sort(), ['closesAt', 'id', 'jurySize', 'status', 'title', 'voteCount'])
+    assert.deepEqual(Object.keys(row).sort(), ['category', 'closesAt', 'createdAt', 'id', 'jurySize', 'status', 'title', 'voteCount'])
     assert.ok(all.body.items.every((x: { status: string }) => x.status === 'VOTING'))
   })
 
@@ -151,6 +157,7 @@ test('decision API with MySQL', async t => {
         expiresAt: past,
       },
     })
+    await api.get(firstUrl).expect(401)
     await api.get(firstUrl).set('Cookie', other.cookie).expect(403)
   })
 
@@ -160,6 +167,10 @@ test('decision API with MySQL', async t => {
       const r = await api.get(path).set('Cookie', author.cookie).expect(200)
       assert.equal(r.body.status, 'CLOSED')
     }
+    const guest = await api.get(base).expect(200)
+    assert.deepEqual(guest.body.items.map((item: { id: number }) => item.id), [decisionId])
+    const detail = await api.get(url).expect(200)
+    assert.equal(detail.body.myOptionId, null)
     const closed = await api.get(mine + '?status=CLOSED').set('Cookie', author.cookie).expect(200)
     assert.equal(closed.body.items[0].id, decisionId)
     const open = await api.get(mine + '?status=VOTING').set('Cookie', author.cookie).expect(200)

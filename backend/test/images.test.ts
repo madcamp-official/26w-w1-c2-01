@@ -100,6 +100,8 @@ test('local image storage and ID-based access', async t => {
     await api.get(url).set('Cookie', other.cookie).expect(200)
     await db.matching.update({ where: { id: matching.id }, data: { status: 'SKIPPED' } })
     await api.get(url).set('Cookie', other.cookie).expect(403)
+    await db.decision.update({ where: { id: decisionId }, data: { closesAt: new Date(0) } })
+    await api.get(url).expect(200)
     await unlink(join(root, image.storageKey))
     await api.get(url).set('Cookie', owner.cookie).expect(404)
   })

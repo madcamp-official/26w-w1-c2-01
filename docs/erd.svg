@@ -39,7 +39,7 @@
 <text x="34" y="350" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
 <text x="400" y="349" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
 <text x="476" y="349" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
-<rect x="552" y="575" width="466" height="414" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M552 624h466 M552 660h466 M552 696h466 M552 732h466 M552 768h466 M552 804h466 M552 840h466 M552 876h466 M552 912h466 M552 948h466 M802 624V989 M940 624V989" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
+<rect x="552" y="575" width="466" height="450" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M552 624h466 M552 660h466 M552 696h466 M552 732h466 M552 768h466 M552 804h466 M552 840h466 M552 876h466 M552 912h466 M552 948h466 M552 984h466 M802 624V1025 M940 624V1025" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
 <text x="566" y="608" font-size="25" font-weight="700" fill="#494949" text-anchor="start">decisions</text>
 <text x="564" y="649" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
 <text x="930" y="648" font-size="16" font-weight="400" fill="#494949" text-anchor="end">INT</text>
@@ -71,6 +71,9 @@
 <text x="564" y="973" font-size="19" font-weight="400" fill="#202020" text-anchor="start">created_at</text>
 <text x="930" y="972" font-size="16" font-weight="400" fill="#494949" text-anchor="end">DATETIME(3)</text>
 <text x="1006" y="972" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
+<text x="564" y="1009" font-size="19" font-weight="400" fill="#202020" text-anchor="start">category</text>
+<text x="930" y="1008" font-size="16" font-weight="400" fill="#494949" text-anchor="end">ENUM</text>
+<text x="1006" y="1008" font-size="15" font-weight="700" fill="#494949" text-anchor="end"></text>
 <rect x="22" y="826" width="466" height="270" fill="none" stroke="#939ba4" stroke-width="1.4"/><path d="M22 875h466 M22 911h466 M22 947h466 M22 983h466 M22 1019h466 M22 1055h466 M272 875V1096 M410 875V1096" fill="none" stroke="#939ba4" stroke-opacity=".65" stroke-width="1.2"/>
 <text x="36" y="859" font-size="25" font-weight="700" fill="#494949" text-anchor="start">images</text>
 <text x="34" y="900" font-size="19" font-weight="400" fill="#202020" text-anchor="start">id</text>
