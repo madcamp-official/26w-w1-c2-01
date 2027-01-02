@@ -18,7 +18,9 @@ export function createApp(
   const localGoogle = origin === localOrigin ? google :
     googleProvider(localOrigin, process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET)
   function settings(req: express.Request) {
-    const local = process.env.NODE_ENV !== 'production' && req.headers.host === 'localhost:3000'
+    // The Vite proxy replaces Host when it targets the deployed API, so it sends the original in X-Dev-Host.
+    const local = process.env.NODE_ENV !== 'production' &&
+      (req.headers.host === 'localhost:3000' || req.headers['x-dev-host'] === 'localhost:3000')
     const site = local ? localOrigin : origin
     const cookies = { httpOnly: true, sameSite: 'lax' as const, secure: site.startsWith('https:') }
     return { site, cookies, flowCookie: { ...cookies, path: callbackPath }, google: local ? localGoogle : google }
