@@ -1,12 +1,12 @@
 import type { Prisma } from './generated/prisma/client.js'
 
 // Load only the caller's participation, shared by detail and attachment reads.
-export function decisionAccess(userId: number, now: Date) {
+export function decisionAccess(userId: number | null, now: Date) {
   return {
     authorId: true, status: true, closesAt: true,
     matchings: {
       where: {
-        userId,
+        userId: userId ?? { in: [] },
         OR: [
           { status: 'ACTIVE', expiresAt: { gt: now } },
           { vote: { isNot: null } },
@@ -19,9 +19,7 @@ export function decisionAccess(userId: number, now: Date) {
 
 type Access = Prisma.DecisionGetPayload<{ select: ReturnType<typeof decisionAccess> }>
 
-export function canReadDecision(row: Access, userId: number, now: Date) {
-  const open = row.status !== 'CLOSED' && row.closesAt > now
-  return row.authorId === userId || row.matchings.some(m =>
-    m.vote || (open && m.status === 'ACTIVE'),
-  )
+export function canReadDecision(row: Access, userId: number | null, now: Date) {
+  if (row.status === 'CLOSED' || row.closesAt <= now) return true
+  return userId !== null && (row.authorId === userId || row.matchings.length > 0)
 }

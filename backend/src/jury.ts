@@ -69,7 +69,7 @@ matching.post('/', async (_req, res) => {
       AND NOT EXISTS (SELECT 1 FROM matchings old WHERE old.decision_id = d.id AND old.user_id = ${userId})
     GROUP BY d.id, d.status, d.jury_size, d.closes_at
     HAVING COUNT(m.id) < d.jury_size
-    ORDER BY COUNT(m.id) / d.jury_size ASC, d.closes_at ASC, d.id ASC
+    ORDER BY RAND()
     LIMIT 20
   `)
   for (const candidate of candidateRows) {
@@ -132,9 +132,7 @@ matching.post('/:id/skip', async (req, res) => {
 })
 
 export const juryDecisions = Router()
-juryDecisions.use(requireUser)
-
-juryDecisions.post('/:id/votes', async (req, res) => {
+juryDecisions.post('/:id/votes', requireUser, async (req, res) => {
   const parsedId = id.safeParse(req.params.id)
   const body = voteInput.safeParse(req.body)
   if (!parsedId.success || !body.success) return fail(res, 400, 'INVALID_REQUEST', '투표 내용을 확인해 주세요.')
@@ -176,7 +174,7 @@ juryDecisions.post('/:id/votes', async (req, res) => {
 juryDecisions.get('/:id/result', async (req, res) => {
   const parsedId = id.safeParse(req.params.id)
   if (!parsedId.success) return fail(res, 400, 'INVALID_REQUEST', '고민 ID를 확인해 주세요.')
-  const userId: number = res.locals.user.id
+  const userId: number | null = res.locals.user?.id ?? null
   const now = new Date()
   const row = await getDb().decision.findUnique({ where: { id: parsedId.data }, select: {
     authorId: true, status: true, closesAt: true, jurySize: true, verdict: true,
@@ -185,16 +183,17 @@ juryDecisions.get('/:id/result', async (req, res) => {
       select: { userId: true, vote: { select: { id: true, optionId: true, reason: true } } } },
   } })
   if (!row) return fail(res, 404, 'NOT_FOUND', '고민을 찾을 수 없습니다.')
-  if (row.authorId !== userId && !row.matchings.some(matching => matching.userId === userId)) return fail(res, 403, 'FORBIDDEN', '접근 권한이 없습니다.')
-  if (row.status !== 'CLOSED' && row.closesAt > now) return fail(res, 409, 'RESULT_PENDING', '종료 후 결과를 확인해 주세요.')
+  const closed = row.status === 'CLOSED' || row.closesAt <= now
+  if (!closed && (userId === null || (row.authorId !== userId && !row.matchings.some(matching => matching.userId === userId)))) return fail(res, userId === null ? 401 : 403, userId === null ? 'UNAUTHENTICATED' : 'FORBIDDEN', userId === null ? '로그인이 필요합니다.' : '접근 권한이 없습니다.')
+  if (!closed) return fail(res, 409, 'RESULT_PENDING', '종료 후 결과를 확인해 주세요.')
   const votes = row.matchings.flatMap(matching => matching.vote ? [{ ...matching.vote, userId: matching.userId }] : [])
   const tally = row.options.map(option => ({ optionId: option.id, votes: votes.filter(vote => vote.optionId === option.id).length,
     reasons: votes.filter(vote => vote.optionId === option.id && vote.reason).map(vote => vote.reason!) }))
   const highest = Math.max(0, ...tally.map(item => item.votes))
   const winnerOptionIds = tally.filter(item => item.votes === highest && highest > 0).map(item => item.optionId)
   const verdict = row.verdict ?? (highest === 0 ? 'NO_VOTES' : votes.length === 1 ? 'SINGLE' : winnerOptionIds.length > 1 ? 'JOINT' : votes.length < row.jurySize ? 'CONSENSUS' : 'WINNER')
-  const myVote = votes.find(vote => vote.userId === userId)
-  const badges = badgesFor(votes, row.jurySize, myVote)
+  const myVote = userId === null ? undefined : votes.find(vote => vote.userId === userId)
+  const badges = userId === null ? [] : badgesFor(votes, row.jurySize, myVote)
   res.json({ verdict, winnerOptionIds, voteCount: votes.length, jurySize: row.jurySize, tally,
     myOptionId: myVote?.optionId ?? null, badges })
 })

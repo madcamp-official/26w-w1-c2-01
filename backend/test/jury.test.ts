@@ -63,6 +63,9 @@ test('jury workflow, results, activity and notifications with MySQL', async t =>
     .send({ optionId: option.id }).expect(410)
   assert.equal(duplicate.body.error.code, 'DECISION_CLOSED')
 
+  const publicResult = await api.get(`${base}/${decisionId}/result`).expect(200)
+  assert.equal(publicResult.body.myOptionId, null)
+  assert.deepEqual(publicResult.body.badges, [])
   const result = await api.get(`${base}/${decisionId}/result`).set('Cookie', jurorCookie).expect(200)
   assert.equal(result.body.verdict, 'SINGLE')
   assert.deepEqual(result.body.winnerOptionIds, [option.id])

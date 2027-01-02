@@ -76,6 +76,7 @@ CREATE TABLE sessions (
 | `author_id` | INT UNSIGNED | O | 작성자. users 참조 |
 | `title` | VARCHAR(100) | O | 고민 제목 |
 | `description` | TEXT | O | 상황 설명 |
+| `category` | ENUM | O | FOOD, FASHION, LEISURE, SHOPPING, CAREER, RELATIONSHIP, ETC · 기본 ETC |
 | `jury_size` | SMALLINT UNSIGNED | O | 배심원 정원. 기본 3, 1 이상 |
 | `status` | ENUM | O | 상태 |
 | `closes_at` | DATETIME(3) | O | 작성자가 설정한 마감 시각 |
@@ -89,6 +90,7 @@ CREATE TABLE decisions (
 	author_id          INT UNSIGNED        NOT NULL,
 	title              VARCHAR(100)        NOT NULL,
 	description        TEXT                NOT NULL,
+	category           ENUM('FOOD', 'FASHION', 'LEISURE', 'SHOPPING', 'CAREER', 'RELATIONSHIP', 'ETC') NOT NULL DEFAULT 'ETC',
 	jury_size          SMALLINT UNSIGNED   NOT NULL DEFAULT 3,
 	status             ENUM('VOTING', 'CLOSED') NOT NULL,
 	closes_at          DATETIME(3)         NOT NULL,
