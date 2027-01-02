@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { PixelBook } from '../components/PixelBook'
 import TimeBar from '../components/TimeBar'
+import DeleteCaseButton from '../components/DeleteCaseButton'
 import ShareButton from '../components/ShareButton'
 import CaseReference from '../components/CaseReference'
 import { useAuth } from '../components/auth'
@@ -61,6 +62,7 @@ function Final({ data }: { data: FinalResult }) {
 
 function ResultContent({ id }: { id: string }) {
   const { open } = useAuth()
+  const navigate = useNavigate()
   // Set by the case list, so the way back keeps its search and order.
   const listPath: string | undefined = useLocation().state?.from
   const [data, setData] = useState<Awaited<ReturnType<typeof readResult>>>()
@@ -93,6 +95,8 @@ function ResultContent({ id }: { id: string }) {
     <nav className="flex flex-wrap gap-4">
       <Button onClick={() => open('/match')}>다른 안건 참여하기</Button>
       <Link className="decision-secondary px-5 py-3" to={listPath ?? '/archive'}>{listPath ? '사건 목록으로 돌아가기' : '사건 기록실로 돌아가기'}</Link>
+      {data?.kind === 'waiting' && data.canDelete && <DeleteCaseButton id={id} title={data.title}
+        onDeleted={() => navigate('/profile', { replace: true })} />}
     </nav>
   </section>
 }

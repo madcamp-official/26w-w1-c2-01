@@ -2,6 +2,8 @@ export interface WaitingResult {
   kind: 'waiting'
   title: string
   role: 'owner' | 'voter'
+  /** Set only for the author; a juror who has not voted yet can open the case too. */
+  canDelete?: boolean
   status: 'voting' | 'extra'
   completed: number
   target: number

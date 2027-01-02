@@ -12,6 +12,11 @@ interface Result {
   voteCount:number
 }
 
+async function isMine(id:number) {
+  const mine=await list<Summary>('users/me/decisions').catch(()=>[])
+  return mine.some(item=>item.id===id)
+}
+
 async function loadResult(id:string): Promise<ResultView> {
   const sample=sampleResult(id)
   if (sample) return sample
@@ -22,6 +27,7 @@ async function loadResult(id:string): Promise<ResultView> {
     if (row.status!=='CLOSED') return {
       kind:'waiting',title:row.title,description:row.description,imageUrl:row.imageUrls[0],deadline:row.closesAt,createdAt:row.createdAt,completed:row.voteCount,target:row.jurySize,
       status:'voting',role:row.myOptionId?'voter':'owner',
+      canDelete:!row.myOptionId&&await isMine(row.id),
     }
     const result=await request<Result>(path+'/result')
     const tallies=new Map(result.tally.map(t=>[t.optionId,t]))

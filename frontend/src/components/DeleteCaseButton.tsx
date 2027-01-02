@@ -27,15 +27,15 @@ export default function DeleteCaseButton({ id, title, onDeleted }: { id: string;
   }
 
   return <>
-    <Button variant="secondary" className="shrink-0 px-3! py-1.5! text-sm" aria-label={`${title} 삭제`}
-      onClick={() => { setError(''); dialog.current?.showModal() }}>삭제</Button>
+    <Button variant="danger" className="sm:ml-auto"
+      onClick={() => { setError(''); dialog.current?.showModal() }}>고민 삭제</Button>
     <dialog ref={dialog} aria-labelledby={heading} className="pixel-book login-document" onCancel={e => { if (busy) e.preventDefault() }}><PixelBook />
       <h2 id={heading} className="text-2xl font-bold">이 고민을 삭제할까요?</h2>
       <p className="mt-5 font-bold break-words">{title}</p>
       <p className="mt-2 mb-5">삭제한 고민은 되돌릴 수 없습니다.</p>
       {error && <p role="alert" className="mb-5 text-burgundy">{error}</p>}
       <div className="flex flex-wrap gap-3">
-        <Button disabled={busy} onClick={remove}>{busy ? '삭제 중…' : '삭제하기'}</Button>
+        <Button variant="danger" disabled={busy} onClick={remove}>{busy ? '삭제 중…' : '삭제하기'}</Button>
         <Button variant="secondary" disabled={busy} onClick={() => dialog.current?.close()}>취소</Button>
       </div>
     </dialog>

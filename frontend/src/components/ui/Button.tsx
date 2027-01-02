@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react'
 
 interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'danger'
 }
 
 export default function Button({
@@ -15,6 +15,7 @@ export default function Button({
   const styles = {
     primary: 'decision-primary',
     secondary: 'decision-secondary',
+    danger: 'decision-secondary is-danger',
   }
 
   return (
