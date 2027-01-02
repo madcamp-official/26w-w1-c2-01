@@ -1,10 +1,10 @@
 # DB 스키마
 
-[API 명세](api.md) · MySQL / Prisma 설계안 · 11개 테이블
+[API 명세](api.md) · MySQL / Prisma 설계안 · 13개 테이블
 
 ## ERD
 
-[![핵심 테이블 ERD · 신고·차단·공감은 아래 표 참조](erd.svg)](erd.svg)
+[![핵심 테이블 ERD · 신고·차단·공감·성향은 아래 표 참조](erd.svg)](erd.svg)
 
 화살표는 FK에서 참조 테이블로 향한다. PK는 기본 키, FK는 외래 키, UK는 고유 키다.
 
@@ -382,4 +382,86 @@ ALTER TABLE `decision_likes` ADD CONSTRAINT `decision_likes_user_id_fkey` FOREIG
 
 ALTER TABLE `decision_likes` ADD CONSTRAINT `decision_likes_decision_id_fkey` FOREIGN KEY (`decision_id`) REFERENCES `decisions`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
 
+```
+
+## personality_analyses · 성향 기록
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| id | INT UNSIGNED | 분석 ID (PK) |
+| user_id | INT UNSIGNED | 사용자 (FK) |
+| mbti | CHAR(4) | 성향 코드 |
+| title | VARCHAR(50) | 칭호 |
+| scores | JSON | E·S·T·J 점수 |
+| description | TEXT | 성향 설명 |
+| traits | JSON | 특징 3개 |
+| vote_count | INT UNSIGNED | 분석한 누적 투표 수 |
+| last_vote_id | INT UNSIGNED | 집계 시점의 마지막 투표 ID |
+| created_at | DATETIME(3) | 분석 시각 |
+
+## personality_profiles · 대표 성향 및 중복 요청 방지
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| user_id | INT UNSIGNED | 사용자 (PK, FK) |
+| analysis_id | INT UNSIGNED | 대표 분석 (FK, 미설정 시 NULL) |
+| lock_token | CHAR(36) | 진행 중인 요청 식별자 |
+| locked_until | DATETIME(3) | 잠금 만료 시각 |
+
+```sql
+CREATE TABLE `personality_analyses` (
+    `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` INTEGER UNSIGNED NOT NULL,
+    `mbti` CHAR(4) NOT NULL,
+    `title` VARCHAR(50) NOT NULL,
+    `scores` JSON NOT NULL,
+    `description` TEXT NOT NULL,
+    `traits` JSON NOT NULL,
+    `vote_count` INTEGER UNSIGNED NOT NULL,
+    `last_vote_id` INTEGER UNSIGNED NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `personality_analyses_user_id_vote_count_key`(`user_id`, `vote_count`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `personality_profiles` (
+    `user_id` INTEGER UNSIGNED NOT NULL,
+    `analysis_id` INTEGER UNSIGNED NULL,
+    `lock_token` CHAR(36) NULL,
+    `locked_until` DATETIME(3) NULL,
+
+    UNIQUE INDEX `personality_profiles_analysis_id_key`(`analysis_id`),
+    PRIMARY KEY (`user_id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `personality_analyses` ADD CONSTRAINT `personality_analyses_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `personality_profiles` ADD CONSTRAINT `personality_profiles_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE RESTRICT;
+
+ALTER TABLE `personality_profiles` ADD CONSTRAINT `personality_profiles_analysis_id_fkey` FOREIGN KEY (`analysis_id`) REFERENCES `personality_analyses`(`id`) ON DELETE SET NULL ON UPDATE RESTRICT;
+```
+
+## 선택지 가중치
+
+| 테이블 | 필드 | 타입 | 필수 | 설명 |
+|---|---|---|:---:|---|
+| decisions | weight_due_at | DATETIME(3) | X | 가중치 계산 또는 재시도 예정 시각 |
+| options | weight_e | TINYINT | X | E(+) / I(−) |
+| options | weight_s | TINYINT | X | S(+) / N(−) |
+| options | weight_t | TINYINT | X | T(+) / F(−) |
+| options | weight_j | TINYINT | X | J(+) / P(−) |
+
+각 가중치는 −10~+10 정수다. NULL은 계산 전, 0은 중립이다. 투표와 선택지를 연결해 사용자별로 합산한다.
+
+```sql
+ALTER TABLE options
+    ADD weight_e TINYINT NULL,
+    ADD weight_s TINYINT NULL,
+    ADD weight_t TINYINT NULL,
+    ADD weight_j TINYINT NULL;
+
+ALTER TABLE decisions
+    ADD weight_due_at DATETIME(3) NULL,
+    ADD INDEX decisions_weight_due_at_idx (weight_due_at);
 ```

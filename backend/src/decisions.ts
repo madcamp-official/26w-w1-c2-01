@@ -33,7 +33,7 @@ async function create(authorId: number, input: z.infer<typeof newDecision>) {
   return getDb().$transaction(async tx => {
     const decision = await tx.decision.create({
       data: {
-        ...fields, authorId,
+        ...fields, authorId, weightDueAt: new Date(),
         status: 'VOTING',
         options: { createMany: { data: options.map((text, position) => ({ text, position })) } },
       },

@@ -13,6 +13,13 @@
 | 사용자 | GET | `/api/users/me` | [현재 로그인한 사용자 정보 조회](#현재-로그인한-사용자-정보-조회) | O |
 | 사용자 | GET | `/api/users/duplication?username=test` | [아이디 중복 확인](#아이디-중복-확인) | O |
 | 사용자 | PUT | `/api/users/me/username` | [아이디 최초 등록](#아이디-최초-등록) | O |
+| 성향 | GET | `/api/users/me/personality/status` | [분석 가능 여부](#배심원-성향-분석) | O |
+| 성향 | POST | `/api/users/me/personality` | [성향 분석](#배심원-성향-분석) | O |
+| 성향 | GET | `/api/users/me/personality` | [최근 결과](#배심원-성향-분석) | O |
+| 성향 | GET | `/api/users/me/personality/history` | [분석 기록](#배심원-성향-분석) | O |
+| 성향 | GET | `/api/users/me/personality/profile` | [대표 결과 조회](#배심원-성향-분석) | O |
+| 성향 | PUT | `/api/users/me/personality/profile` | [대표 결과 설정](#배심원-성향-분석) | O |
+| 성향 | DELETE | `/api/users/me/personality/profile` | [대표 결과 해제](#배심원-성향-분석) | O |
 | 고민 | POST | `/api/decisions` | [고민 등록](#고민-등록) | O |
 | 고민 | GET | `/api/decisions` | [고민 목록 조회](#고민-목록-조회) | O |
 | 고민 | GET | `/api/decisions/{id}` | [고민 상세 조회](#고민-상세-조회) | O |
@@ -264,6 +271,8 @@ Location: /login?error=access_denied
 ## 고민
 
 ### 고민 등록
+
+등록 후 서버가 카테고리와 선택지 텍스트를 Gemini에 보내 선택지별 성향 가중치를 계산한다. 처리 중에도 투표할 수 있다.
 
 `POST /api/decisions`
 
@@ -1104,3 +1113,102 @@ REST 목록의 각 항목과 WebSocket 이벤트는 같은 JSON 형식을 사용
 
 - 서버는 최종 판정과 알림을 같은 트랜잭션에 저장하고 커밋 후 이벤트를 전송한다. 수신자·고민·이벤트 조합당 한 건만 저장한다.
 - 첫 연결과 재접속 시 알림 목록과 읽지 않은 개수를 다시 조회한다. 동일한 `notificationId`는 한 번만 표시한다.
+
+## 배심원 성향 분석
+
+기본 경로는 `/api/users/me/personality`이며 로그인한 본인만 이용한다. 최초 15표부터, 이후 직전 분석보다 5표 이상 늘면 다시 요청할 수 있다. 매번 요청 시점까지의 전체 투표를 집계한다.
+
+### GET /status
+
+14표를 투표한 경우: `200 OK`
+
+```json
+{"voteCount":14,"requiredVoteCount":15,"remainingVoteCount":1,"analyzing":false,"canAnalyze":false,"lastAnalyzedAt":null}
+```
+
+### POST /api/users/me/personality
+
+| Body | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| consent | boolean | O | Gemini에 집계 수치 전송 동의. true만 허용 |
+
+선택지마다 E/I, S/N, T/F, J/P 가중치를 각각 **−10~+10 정수**로 저장한다. 양수는 앞 글자, 음수는 뒤 글자, 0은 중립이다. 같은 선택지는 모든 배심원에게 같은 점수를 준다.
+
+축별 점수는 50에 평균 가중치의 5배를 더한 값이다. 50에서 떨어진 거리를 반올림한다. 예를 들어 15표의 E 합계가 −60이면 E 점수는 30이다. 결과 설명을 만들 때는 Gemini에 투표 수와 네 점수만 전송한다.
+
+기존 고민의 가중치가 없으면 첫 분석 요청에서 계산을 예약한다. 준비가 끝난 뒤 같은 요청을 다시 보낸다. 추가 투표는 필요 없다.
+
+가중치를 준비 중인 경우: `409 Conflict`
+
+```json
+{"error":{"code":"WEIGHTS_PENDING","message":"선택지 가중치를 준비 중입니다. 잠시 후 다시 시도해 주세요."}}
+```
+
+분석에 성공한 경우: `201 Created`
+
+```json
+{
+  "id": 3, "voteCount": 15, "createdAt": "2027-01-02T10:00:00.000Z",
+  "mbti": "INTJ", "title": "냉철한 전략 판사",
+  "scores": {"E":25,"S":30,"T":70,"J":60},
+  "description": "효율을 중시하는 편이에요. 미리 계획하는 선택을 자주 했어요.",
+  "traits": ["효율 중시","계획적","독립적"]
+}
+```
+
+각 점수가 50 초과면 E·S·T·J, 미만이면 I·N·F·P, 50이면 X로 표시한다. 재미로 보는 투표 성향이다.
+
+동의하지 않은 경우: `400 Bad Request`
+
+```json
+{"error":{"code":"CONSENT_REQUIRED","message":"분석에 동의해 주세요."}}
+```
+
+투표가 부족한 경우: `409 Conflict`
+
+```json
+{"error":{"code":"MORE_VOTES_REQUIRED","message":"투표가 더 필요합니다."}}
+```
+
+이미 분석 중인 경우: `409 Conflict`
+
+```json
+{"error":{"code":"ANALYSIS_BUSY","message":"이미 분석 중입니다."}}
+```
+
+집계 중 내역이 변경되면 `409 VOTES_CHANGED`, 요청 한도 초과 시 `429 AI_RATE_LIMIT`, 응답 오류 시 `502 AI_INVALID_RESPONSE`, 연결 실패나 키 미설정 시 `503 AI_UNAVAILABLE`을 반환한다. 실패한 분석은 저장되지 않는다.
+
+### GET /api/users/me/personality · GET /profile
+
+각각 최신 결과와 직접 선택한 대표 결과를 반환한다. 재분석해도 대표 결과는 유지된다.
+
+조회한 경우: `200 OK` (분석 결과와 동일한 JSON, 없으면 `null`)
+
+### GET /history
+
+| Query | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| cursor | string | X | 직전 응답의 nextCursor |
+| limit | number | X | 1~100, 기본 20 |
+
+최신순으로 분석 결과를 반환한다. 기록이 없는 경우: `200 OK`
+
+```json
+{"items":[],"nextCursor":null}
+```
+
+### PUT /profile · DELETE /profile
+
+| PUT Body | 타입 | 필수 | 설명 |
+|---|---|:---:|---|
+| analysisId | number | O | 본인의 분석 결과 ID |
+
+설정한 경우: `200 OK` (선택한 분석 결과 JSON)
+
+본인 기록에 없는 경우: `404 Not Found`
+
+```json
+{"error":{"code":"NOT_FOUND","message":"분석 기록을 찾을 수 없습니다."}}
+```
+
+DELETE로 대표 지정을 해제한 경우: `204 No Content` (기록 유지)

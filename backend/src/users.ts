@@ -1,3 +1,4 @@
+import { personality } from './personality.js'
 import { badgesFor } from './badges.js'
 import { Router, type Response } from 'express'
 import { z } from 'zod'
@@ -8,6 +9,7 @@ import { fail, requireUser } from './session.js'
 
 export const users = Router()
 users.use(requireUser)
+users.use('/me/personality', personality)
 users.get('/me/decisions', listMyDecisions)
 users.get('/me/votes', listMyVotes)
 

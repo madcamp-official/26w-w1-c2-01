@@ -1,3 +1,4 @@
+import { prepareWeights } from './personality-ai.js'
 import { createServer } from 'node:http'
 import { createApp } from './app.js'
 import { finalizeExpiredDecisions } from './jury.js'
@@ -28,3 +29,14 @@ async function runCleanup() {
 }
 
 void runCleanup()
+
+async function runWeights() {
+  try {
+    await prepareWeights()
+  } catch (error) {
+    console.error('Option weighting failed', error instanceof Error ? error.name : 'unknown error')
+  } finally {
+    setTimeout(runWeights, 5000).unref()
+  }
+}
+void runWeights()

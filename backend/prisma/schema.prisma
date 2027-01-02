@@ -58,6 +58,8 @@ model User {
   reports       Report[]
   blocks        AuthorBlock[] @relation("Blocker")
   blockedBy     AuthorBlock[] @relation("BlockedAuthor")
+  analyses      PersonalityAnalysis[]
+  personality   PersonalityProfile?
 
   @@map("users")
 }
@@ -77,6 +79,7 @@ model Session {
 }
 
 model Decision {
+  weightDueAt DateTime? @map("weight_due_at") @db.DateTime(3)
   id              Int            @id @default(autoincrement()) @db.UnsignedInt
   authorId        Int            @map("author_id") @db.UnsignedInt
   title           String         @db.VarChar(100)
@@ -97,6 +100,7 @@ model Decision {
   reports         Report[]
   sourceBlocks    AuthorBlock[]
 
+  @@index([weightDueAt])
   @@index([status, closesAt])
   @@index([authorId, id])
   @@map("decisions")
@@ -137,6 +141,10 @@ model Matching {
 }
 
 model Option {
+  weightE Int? @map("weight_e") @db.TinyInt
+  weightS Int? @map("weight_s") @db.TinyInt
+  weightT Int? @map("weight_t") @db.TinyInt
+  weightJ Int? @map("weight_j") @db.TinyInt
   id                   Int       @id @default(autoincrement()) @db.UnsignedInt
   decisionId           Int       @map("decision_id") @db.UnsignedInt
   text                 String    @db.VarChar(255)
@@ -234,4 +242,33 @@ model DecisionLike {
   @@unique([userId, decisionId])
   @@index([decisionId])
   @@map("decision_likes")
+}
+
+model PersonalityAnalysis {
+  id         Int      @id @default(autoincrement()) @db.UnsignedInt
+  userId     Int      @map("user_id") @db.UnsignedInt
+  mbti       String   @db.Char(4)
+  title      String   @db.VarChar(50)
+  scores     Json
+  description String  @db.Text
+  traits     Json
+  voteCount  Int      @map("vote_count") @db.UnsignedInt
+  lastVoteId Int      @map("last_vote_id") @db.UnsignedInt
+  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  profile    PersonalityProfile?
+
+  @@unique([userId, voteCount])
+  @@map("personality_analyses")
+}
+
+model PersonalityProfile {
+  userId      Int      @id @map("user_id") @db.UnsignedInt
+  analysisId  Int?     @unique @map("analysis_id") @db.UnsignedInt
+  lockToken   String?  @map("lock_token") @db.Char(36)
+  lockedUntil DateTime? @map("locked_until") @db.DateTime(3)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  analysis    PersonalityAnalysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+
+  @@map("personality_profiles")
 }
