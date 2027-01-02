@@ -109,3 +109,17 @@ export async function logout(req: Request, res: Response, cookies: CookieOptions
   res.clearCookie('refreshToken', { ...cookies, path: '/api/auth' })
   res.sendStatus(204)
 }
+
+export async function cleanSessions(now = new Date()) {
+  await getDb().session.deleteMany({
+    where: {
+      OR: [
+        { revokedAt: { not: null } },
+        {
+          expiresAt: { lte: now },
+          OR: [{ refreshExpiresAt: null }, { refreshExpiresAt: { lte: now } }],
+        },
+      ],
+    },
+  })
+}

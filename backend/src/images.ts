@@ -56,6 +56,28 @@ async function removeDraft(id: number, uploaderId: number, storageKey: string, r
   })
 }
 
+export async function cleanDraftImages(now = new Date(), root = uploadDir) {
+  const cutoff = new Date(now.getTime() - 24 * 60 * 60_000)
+  let after = 0
+  for (;;) {
+    const drafts = await getDb().image.findMany({
+      where: { id: { gt: after }, decisionId: null, createdAt: { lte: cutoff } },
+      select: { id: true, uploaderId: true, storageKey: true },
+      orderBy: { id: 'asc' }, take: 100,
+    })
+    for (const draft of drafts) {
+      // removeDraft checks attachment again in the DELETE, in case registration won the race.
+      try {
+        await removeDraft(draft.id, draft.uploaderId, draft.storageKey, root)
+      } catch (error) {
+        console.error('Draft cleanup failed', draft.id, error instanceof Error ? error.name : 'unknown')
+      }
+    }
+    if (drafts.length < 100) return
+    after = drafts[drafts.length - 1].id
+  }
+}
+
 export function imageRouter(root = uploadDir) {
   const router = Router()
 
@@ -123,8 +145,13 @@ export function imageRouter(root = uploadDir) {
 
     res.set('X-Content-Type-Options', 'nosniff')
     if (!/^[0-9a-f-]{36}\.webp$/.test(image.storageKey)) return missing()
-    res.sendFile(image.storageKey, { root, cacheControl: false }, error => {
+    const closed = image.decision && (image.decision.status === 'CLOSED' || image.decision.closesAt <= now)
+    res.sendFile(image.storageKey, {
+      root, cacheControl: false,
+      headers: closed ? { 'Cache-Control': 'private, max-age=86400' } : {},
+    }, error => {
       if (!error) return
+      if (!res.headersSent) res.set('Cache-Control', 'no-store')
       if (!res.headersSent && 'code' in error && error.code === 'ENOENT') return missing()
       next(error)
     })

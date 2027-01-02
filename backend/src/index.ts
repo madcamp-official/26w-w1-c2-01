@@ -1,6 +1,8 @@
 import { createServer } from 'node:http'
 import { createApp } from './app.js'
 import { finalizeExpiredDecisions } from './jury.js'
+import { cleanDraftImages } from './images.js'
+import { cleanSessions } from './session.js'
 import { attachSocket } from './socket.js'
 
 const origin = new URL(process.env.APP_ORIGIN || 'http://localhost:3000').origin
@@ -13,3 +15,16 @@ const finalizeTimer = setInterval(() => {
   void finalizeExpiredDecisions().catch(error => console.error('Decision finalization failed', error instanceof Error ? error.message : 'unknown error'))
 }, 10_000)
 finalizeTimer.unref()
+
+async function runCleanup() {
+  for (const task of [cleanSessions, cleanDraftImages]) {
+    try {
+      await task()
+    } catch (error) {
+      console.error(task.name, error instanceof Error ? error.name : 'unknown error')
+    }
+  }
+  setTimeout(runCleanup, 60 * 60_000).unref()
+}
+
+void runCleanup()
